@@ -1,0 +1,55 @@
+# VLM Token Lab
+
+同一幅图，换一个问题，视觉语言模型应该保留哪些区域？本项目在单卡上研究问题引导的视觉标记筛选、局部特征融合及推理开销。
+
+**当前阶段为原型验证。** 用一幅含红方形、蓝圆形的合成图检查从模型读取注意力、缩短视觉序列及重新生成答案的全过程。提取注意力需要额外运行一次完整前向传播，此版本不能用来证明推理提速。正式实验计划使用 LLaVA-1.5 和 GQA。
+
+- [第一次实验的读图指南](docs/first-experiment.md) 解释图中两组保留位置的含义。
+- [实验计划](docs/plan.md) 记录对照组、评测方法和进入下一阶段的条件。
+- [原始记录](examples/probe.json) 包含实际问题、每种方法的回答和保留的位置。
+
+## 只看示例
+
+在仓库根目录运行下面的命令，再用浏览器打开 runs/example.html。只需要 Python 3.12 标准库。
+
+~~~powershell
+python -m vlm_lab.report examples/probe.json --output runs/example.html
+~~~
+
+## 在新电脑复现模型实验
+
+以下命令适用于 Windows PowerShell。使用 Python 3.12 和 NVIDIA GPU。纯 CPU 环境把第一条安装命令中的 cu128 换成 cpu。
+
+~~~powershell
+python -m venv .venv
+$py = ".\.venv\Scripts\python.exe"
+& $py -m pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cu128
+& $py -m pip install -r requirements.txt -i https://pypi.org/simple
+& $py -m pytest -q
+~~~
+
+下列命令默认从 ModelScope 下载指定的模型文件并校验摘要，模型权重约 513 MB。也可为下载命令添加 --source huggingface 从原站下载。模型文件不纳入版本管理。
+
+~~~powershell
+& $py -m vlm_lab.download
+& $py -m vlm_lab.probe --model models/smolvlm --count 32 --output runs/probe.json
+& $py -m vlm_lab.report runs/probe.json --output runs/report.html
+~~~
+
+## 实现边界
+
+| 文件 | 功能 |
+| --- | --- |
+| vlm_lab/compression.py | 固定数量或累计注意力筛选，邻域匹配和特征融合，图像占位符同步缩短 |
+| vlm_lab/probe.py | 提取问题对应的注意力，执行原始生成、全量回放、仅筛选、融合、交换选区 |
+| vlm_lab/report.py | 将保存的 JSON 转成可切换实验条件的离线页面 |
+| tests/test_compression.py | 检查输入、排序、融合权重、位置一致性和 CPU/GPU 数值一致性 |
+
+本阶段仅支持单张 512 × 512 合成图、单条问题和无填充提示词。模型原始输入有 64 个视觉位置。固定数量便于公平交换两个问题的选区。自适应方案当前只记录累计注意力达到 65% 时的候选数量，尚未参与生成。视觉位置按原顺序保留，语言模型中的序列位置随之压紧。
+
+## 参考资料
+
+- [SmolVLM-256M-Instruct](https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct) 用于原型验证，权重遵循上游许可。
+- [SparseVLM](https://proceedings.mlr.press/v267/zhang25s.html) 提供文本引导筛选思路。
+- [VisionZip](https://doi.org/10.1109/CVPR52734.2025.01843) 是后续拟对比的视觉压缩方法。
+- [GQA](https://cs.stanford.edu/people/dorarad/gqa/) 是计划采用的真实图像问答数据集。
