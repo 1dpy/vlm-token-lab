@@ -2,7 +2,10 @@
 
 同一幅图，换一个问题，视觉语言模型应该保留哪些区域？本项目在单卡上研究问题引导的视觉标记筛选、局部特征融合及推理开销。
 
-**当前阶段为原型验证。** 用一幅含红方形、蓝圆形的合成图检查从模型读取注意力、缩短视觉序列及重新生成答案的全过程。提取注意力需要额外运行一次完整前向传播，此版本不能用来证明推理提速。正式实验计划使用 LLaVA-1.5 和 GQA。
+**当前阶段为原型验证。** 已在 48 张合成图、96 道颜色题上比较 5 种筛选方法。保持 32/64 个标记，整句打分答对 45 题，目标词打分答对 48 题，固定棋盘格答对 55 题，未压缩答对 70 题。提取注意力额外运行一次完整前向传播，此版本不能证明推理提速。正式实验计划使用 LLaVA-1.5 和 GQA。
+
+- [实验 02 · 从两张图看懂这次对照](docs/02-results.md) 对照第 4、5 张图学习控制变量与结果解读。
+- [实验 02 · 评测方案](docs/02-protocol.md) 记录评测前固定的控制条件和指标。
 
 - [第一次实验的读图指南](docs/first-experiment.md) 解释图中两组保留位置的含义。
 - [实验计划](docs/plan.md) 记录对照组、评测方法和进入下一阶段的条件。
@@ -10,10 +13,11 @@
 
 ## 只看示例
 
-在仓库根目录运行下面的命令，再用浏览器打开 runs/example.html。只需要 Python 3.12 标准库。
+下载仓库后可直接在浏览器打开 examples/paired.html，切换图片、打分方式和交换选区对照。可用下面的命令从逐题记录重新生成两次实验的页面，只需 Python 3.12 标准库。
 
 ~~~powershell
 python -m vlm_lab.report examples/probe.json --output runs/example.html
+python -m vlm_lab.paired_report examples/paired.json --output runs/paired.html
 ~~~
 
 ## 在新电脑复现模型实验
@@ -36,6 +40,13 @@ $py = ".\.venv\Scripts\python.exe"
 & $py -m vlm_lab.report runs/probe.json --output runs/report.html
 ~~~
 
+运行实验 02。调试时可在第一条命令末尾加 --limit 2，只跑前两张图。第二条命令会生成离线页面及同名的 .summary.json 汇总。
+
+~~~powershell
+& $py -m vlm_lab.paired --model models/smolvlm --output runs/paired.json
+& $py -m vlm_lab.paired_report runs/paired.json --output runs/paired.html
+~~~
+
 ## 实现边界
 
 | 文件 | 功能 |
@@ -43,6 +54,8 @@ $py = ".\.venv\Scripts\python.exe"
 | vlm_lab/compression.py | 固定数量或累计注意力筛选，邻域匹配和特征融合，图像占位符同步缩短 |
 | vlm_lab/probe.py | 提取问题对应的注意力，执行原始生成、全量回放、仅筛选、融合、交换选区 |
 | vlm_lab/report.py | 将保存的 JSON 转成可切换实验条件的离线页面 |
+| vlm_lab/paired.py | 生成颜色与方位平衡的题对，按词选择、分区、交换选区并生成回答 |
+| vlm_lab/paired_report.py | 从原始输出重算答对数、选区重合与目标覆盖，生成实验 02 的页面 |
 | tests/test_compression.py | 检查输入、排序、融合权重、位置一致性和 CPU/GPU 数值一致性 |
 
 本阶段仅支持单张 512 × 512 合成图、单条问题和无填充提示词。模型原始输入有 64 个视觉位置。固定数量便于公平交换两个问题的选区。自适应方案当前只记录累计注意力达到 65% 时的候选数量，尚未参与生成。视觉位置按原顺序保留，语言模型中的序列位置随之压紧。

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>实验 02 · 哪些词决定保留区域？</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f3;color:#1e3433;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1080px;margin:auto;padding:36px 24px 50px}header,small,figcaption{color:#506463}header{letter-spacing:2px;font-size:12px;font-weight:bold}
+h1{font-size:clamp(24px,4vw,34px);letter-spacing:-.6px;margin:7px 0}h2{font-size:19px;margin:0 0 10px}
+p{margin:4px 0}button,select{font:inherit;color:inherit;background:white;border:1px solid #bdceca;border-radius:8px;padding:6px 12px;cursor:pointer}
+button[aria-pressed=true]{background:#14675a;color:white;border-color:#14675a}button:hover,select:hover{border-color:#14675a}
+nav,.row{display:flex;flex-wrap:wrap;gap:7px;align-items:center}nav{margin-top:22px}.row{margin:14px 0}
+select{max-width:100%}.toggle{margin-left:auto;cursor:pointer}input{accent-color:#14675a}aside{border-left:3px solid #338b77;background:#e5efeb;padding:10px 14px;margin:12px 0}
+#pair{display:grid;grid-template-columns:1fr 1fr;gap:15px}article,.panel{background:white;border:1px solid #dae4df;border-radius:14px;padding:18px 20px;min-width:0}
+article h2{margin:0}article p[lang]{font-size:14px;color:#425c58}mark{background:#fff0be;color:#352d10;border-radius:3px}
+figure{margin:15px 0 10px;text-align:center}svg{width:min(248px,100%);display:block;margin:0 auto 10px;border:1px solid #c2cfd5}figcaption,small{font-size:13px}
+.output{display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-top:1px solid #e2eae6;padding-top:12px}
+.output strong{font-size:18px;margin-right:auto;overflow-wrap:anywhere}.ok{color:#07674e}.miss{color:#a83826}
+#note{padding:10px 0 17px;font-size:14px}.panel{margin-top:9px}.table{overflow:auto}table{font-variant-numeric:tabular-nums;border-collapse:collapse;min-width:800px;width:100%;font-size:14px}
+th,td{padding:9px;text-align:right;white-space:nowrap;border-bottom:1px solid #e5eae6}td:first-child,th:first-child{text-align:left}th{color:#536664}
+tr.active{background:#e5f2ee}details{margin-top:16px}summary{font-weight:700;cursor:pointer}footer{margin-top:18px;color:#566866;font-size:13px}
+@media(max-width:680px){main{padding:22px 12px}#pair{grid-template-columns:1fr}button,select{font-size:14px;padding:6px 9px}.toggle{margin:0}.panel,article{padding:14px}.row{gap:6px}select{max-width:65%}article p[lang]{font-size:13px}}
+</style>
+<main>
+<header>VLM TOKEN LAB　 /　实验 02</header>
+<h1>换个问题，模型留下的区域变了吗？</h1>
+<p id="sub"></p>
+<nav aria-label="选择打分方法"></nav>
+<aside id="guide"></aside>
+<div class="row">
+<button id="prev" aria-label="上一张">←</button>
+<select id="scene" aria-label="图片"></select>
+<button id="next" aria-label="下一张">→</button>
+<label class="toggle"><input id="swap" type="checkbox"> 交换两题的选区</label>
+</div>
+<div id="pair" aria-live="polite"></div>
+<div id="note"></div>
+<div class="panel">
+<h2>全部图片的结果</h2>
+<p><small>表中各列按原始选区统计，只有“交换后答对”使用交换选区的结果。小屏可左右滑动。</small></p>
+<div class="table"><table>
+<thead><tr><th>方法</th><th>答对题数</th><th>两题全对</th><th>平均重合数</th><th>选区相同</th><th>目标覆盖优势</th><th>交换后答对</th></tr></thead>
+<tbody></tbody></table></div>
+<details open><summary>如何读懂这张表</summary>
+<p>每张图有一个方形、一个圆形，两者颜色不同。一直猜同一种颜色也可能答对一道，因此还要看多少张图上两题都答对。</p>
+<p>平均重合数指同一张图中两题共同保留的格数。“选区相同”统计两套位置完全一致的图片数。重合越少，选择变化越大，但不保证选对。</p>
+<p>目标覆盖优势是保留区域覆盖目标图形的像素比例减去覆盖另一图形的像素比例，单位为百分点。接近零表示平均来看没有明显偏向。网格仅表示向量的原始位置，编码时已经混入上下文信息。</p></details>
+</div>
+<footer id="about"></footer>
+</main>
+<script type="application/json" id="payload">__RUN_DATA__</script>
+<script>
+const {data,summary,labels}=JSON.parse(document.getElementById("payload").textContent);
+const get=s=>document.querySelector(s);
+const colors={red:"红",green:"绿",blue:"蓝",yellow:"黄"}, sides={left:"左",right:"右",top:"上",bottom:"下"};
+const shapes=["square","circle"];
+const tips={
+ original:"完整保留 64 个位置。先看模型原本能否答对两题，再看压缩后改变了什么。",
+ full:"黄色标出参与打分的文字。整句都参与，包括两题共有的答题指令。深色格子是未保留的位置。",
+ body:"只用问号之前的正文及问号打分。答题指令仍然发给模型，但不参与选区。",
+ noun:"只用 square 或 circle 的注意力打分。比较两题的网格，看看选区是否更偏向被问的图形。",
+ checker:"不读问题，固定保留棋盘格中的一半位置。这组对照能帮助判断用问题打分有没有用。",
+ local:"先用目标词打分，再在每个 2 × 2 小区内选分数最高的两格，避免保留区域过于集中。"
+};
+const esc=v=>String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+let method="full";
+const idx=get("#scene"), sw=get("#swap");
+get("#sub").textContent=summary.images+" 张合成图 · "+summary.questions+" 道颜色题。切换方法，再用左右箭头换图。页面展示已保存的模型输出。";
+get("#about").textContent=data.model+"　/　第 "+(data.layer_zero_based+1)+" 层　/　"+data.device+"。提取注意力额外运行了一次完整前向。本实验不测速度，不代表真实图像问答成绩。";
+for(const [key,name] of Object.entries(labels)){
+ const btn=document.createElement("button");btn.textContent=name;btn.dataset.key=key;
+ btn.onclick=()=>{method=key;sw.checked=false;draw()};get("nav").append(btn);
+}
+data.scenes.forEach((s,i)=>idx.add(new Option((i+1)+" · "+colors[s.square]+"方 / "+colors[s.circle]+"圆（方形在"+sides[s.square_side]+"）",i)));
+for(const r of summary.rows){
+ const tr=document.createElement("tr");tr.id="r-"+r.method;
+ const values=[labels[r.method],r.correct+"/"+summary.questions,r.both_correct+"/"+summary.images];
+ if(r.method==="original")values.push("—","—","—","—");
+ else values.push(r.mean_shared.toFixed(2)+" / 32",r.identical_pairs+"/"+summary.images,r.target_minus_other_pp.toFixed(2),r.swapped_correct+"/"+summary.questions);
+ for(const v of values){const td=document.createElement("td");td.textContent=v;tr.append(td)}
+ get("tbody").append(tr);
+}
+function grid(s,keep){
+ const [x,y]=data.centers[s.square_side];
+ let cells="";
+ for(let i=0;i<64;i++){
+  cells+='<rect x="'+i%8*64+'" y="'+Math.floor(i/8)*64+'" width="64" height="64" fill="'+(keep.includes(i)?"none":"#11253add")+'" stroke="#94a7b7" stroke-width="1.5"/>';
+ }
+ return '<svg role="img" aria-label="合成图及保留网格" viewBox="0 0 512 512"><rect x="'+(x-80)+'" y="'+(y-80)+'" width="160" height="160" fill="'+data.colors[s.square]+'"/><circle cx="'+(512-x)+'" cy="'+(512-y)+'" r="80" fill="'+data.colors[s.circle]+'"/>'+cells+'</svg>';
+}
+function draw(){
+ const s=data.scenes[+idx.value], orig=method==="original";
+ sw.disabled=orig; get("#guide").textContent=tips[method];
+ document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.key===method));
+ document.querySelectorAll("tbody tr").forEach(t=>t.classList.toggle("active",t.id==="r-"+method));
+ const pos=shapes.map(k=>orig?Array.from({length:64},(_,i)=>i):s.cases[k].methods[method].keep);
+ const common=pos[0].filter(i=>pos[1].includes(i)).length;
+ get("#pair").innerHTML=shapes.map((k,i)=>{
+  const c=s.cases[k], keep=pos[sw.checked?1-i:i], hits=s.pixel_counts[k];
+  const covered=100*keep.reduce((a,j)=>a+hits[j],0)/hits.reduce((a,v)=>a+v,0);
+  const a=orig?c.original:c.methods[method][sw.checked?"swapped":"answer"];
+  const ok=a.toLowerCase().replace(/^[\s\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]+|[\s\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]+$/g,"")===s[k];
+  let q=esc(c.prompt);
+  if(method==="full")q="<mark>"+q+"</mark>";
+  if(method==="body")q="<mark>"+q.replace("?","?</mark>");
+  if(method==="noun"||method==="local")q=q.replace(k,"<mark>"+k+"</mark>");
+  return "<article><h2>"+(i?"圆形":"方形")+"是什么颜色？</h2><p lang='en'>"+q+"</p><figure>"+grid(s,keep)+"<figcaption>保留 "+keep.length+" / 64　·　目标覆盖 "+covered.toFixed(1)+"%</figcaption></figure><div class='output'>回答 <strong class='"+(ok?"ok":"miss")+"'>"+esc(a||"（空）")+(ok?" ✓":" ✗")+"</strong>参考 "+esc(s[k])+"</div></article>";
+ }).join("");
+ get("#note").textContent="本图两题重合 "+common+" / "+pos[0].length+" 格。"+(orig?"":"深色格子未保留。")+(sw.checked?" 已交换选区，文字问题保持不变。":"")+(common===32?" 两题选区相同，交换不会改变输入。":"");
+}
+idx.onchange=draw;sw.onchange=draw;
+function step(n){idx.selectedIndex=(idx.selectedIndex+n+idx.length)%idx.length;draw()}
+get("#prev").onclick=()=>step(-1);get("#next").onclick=()=>step(1);draw();
+</script></html>
