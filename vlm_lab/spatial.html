@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>实验 03 · 一幅图如何变成 32 行向量</title>
+<style>
+:root{--ink:#162d3c;--green:#06665b;--grey:#486172;--line:#d5e0e3}
+*{box-sizing:border-box}body{margin:0;background:#f3f6f6;color:var(--ink);font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1080px;margin:auto;padding:30px 22px}header{font-size:12px;font-weight:700;letter-spacing:2px;color:var(--green)}
+h1{font-size:clamp(23px,3vw,32px);margin:4px 0}h2{font-size:19px;margin:0 0 5px}p{margin:6px 0}
+.small,small,footer{color:var(--grey);font-size:13px}.panel{padding:20px;background:white;border-radius:14px;border:1px solid var(--line);margin:15px 0}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:15px}
+.flow div{padding:10px 14px;background:#e2edee;border-radius:9px}.flow b{display:block;font:700 20px/1.5 Consolas,monospace}
+.flow div:nth-child(3){background:#10655e;color:white}.controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0}
+button,select{padding:7px 11px;border-radius:7px;font:inherit;color:inherit;border:1px solid #afc5c8;background:white;cursor:pointer;max-width:100%}
+button:hover,select:hover{border-color:var(--green)}button[aria-pressed=true]{background:var(--green);color:white}
+.lab{display:grid;grid-template-columns:1fr 1fr;gap:20px}.card{padding:16px;background:#f5f8f9;border-radius:10px;min-width:0}
+.card b{font-size:17px}.grid{position:relative;width:min(100%,294px);margin:14px auto;background:white}
+.grid svg{display:block;width:100%;height:auto}.tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr)}
+.tiles button{border-radius:0;background:transparent;box-shadow:inset 0 0 0 .5px #526a8080;border:none;padding:0}
+.tiles button.dim{background:#0a233ad4}.tiles button:hover,.tiles button.pick{outline:3px solid #f49c14;outline-offset:-3px;z-index:2}
+.tiles button.anchor{box-shadow:inset 0 0 0 3px #21d2ad}.verdict{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.yes{color:var(--green)}.no{color:#b63529}.explain{background:#e4f1ed;border-left:3px solid var(--green);padding:10px 14px;margin-top:14px}
+code{font:14px Consolas,monospace}.table{overflow:auto}table{border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line)}th{color:var(--grey)}th:first-child,td:first-child{text-align:left}
+tr.highlight{background:#e5f2ee}.bar{display:inline-block;width:95px;height:8px;background:#e1eaed;text-align:left;margin-right:13px;border-radius:6px;overflow:hidden}
+.bar i{display:block;background:#328778;height:100%}summary{cursor:pointer;font-weight:bold;color:var(--green)}details{margin:14px 0}
+@media(max-width:730px){main{padding:16px 10px}.panel{padding:13px}.flow{grid-template-columns:1fr 1fr}.lab{grid-template-columns:1fr}.controls{gap:6px}
+button,select{font-size:14px;padding:7px}h1{text-wrap:balance}.flow b{font-size:18px}.card{padding:12px}select{max-width:100%}}
+</style>
+<main>
+<header>VLM TOKEN LAB　 /　 实验 03</header>
+<h1>把 64 个视觉标记压到 32 个，会丢掉什么？</h1>
+<p id="intro"></p>
+<div class="flow" id="flow"></div>
+<details><summary>这些数字怎么读？</summary>
+<p id="trace"></p><p>“张量”可以先理解成有多个维度的数字表。shape 记录每个维度的长度。例如视觉特征的第一维表示图像位置数，第二维表示每个位置的特征数。压缩时只减少行数。</p>
+<p>筛选分数的计算使用第 3 层的注意力。先把各注意力头的分数取平均，再计算目标词对每个位置的相对偏好。分区差值用目标词的归一化分数减去共同前缀的归一化分数，分数允许为负。</p></details>
+<section class="panel">
+<h2>换大小、换问题，观察同一幅图</h2>
+<div class="controls">
+<select id="scene" aria-label="选择布局"></select>
+<button id="small">小图形 96</button><button id="large">大图形 192</button>
+<select id="ask" aria-label="选择问题"><option value="square">问方形颜色</option><option value="circle">问圆形颜色</option></select>
+</div>
+<div class="controls"><label for="method">压缩方法</label><select id="method"></select><span class="small">深色格子未单独保留，橙框为所选位置。</span></div>
+<div class="controls" id="demo" hidden><button id="jump">试一试 · 同一布局的两种结果</button><small id="guide"></small></div>
+<p id="tip" class="small"></p>
+<div class="lab" id="lab"></div>
+<div id="readout" class="explain" aria-live="polite"></div>
+<p id="fusion" class="small"></p>
+</section>
+<section class="panel">
+<h2>同一方法对大小图形的表现</h2>
+<p class="small">各列均为答对数，最后一列统计一张图上两题都答对的次数。底色标出当前方法。小屏可横向滑动。</p>
+<div class="table"><table><thead id="head"></thead><tbody id="scores"></tbody></table></div>
+<p class="small" id="mean"></p>
+</section>
+<section class="panel">
+<h2>一项改动能改对几题，又改错几题？</h2>
+<div class="table"><table><thead><tr><th>改变的条件</th><th>错变对</th><th>对变错</th><th>净变化（百分点）</th><th>探索性 95% 区间</th></tr></thead>
+<tbody id="diffs"></tbody></table></div>
+<p class="small">以整个布局为单位重采样 5000 次，每次保留该布局的两种大小、两道问题。区间跨过 0 时，暂时无法判断改动是否带来稳定提升。该区间仅反映这组布局的抽样变化。</p>
+</section>
+<footer id="about"></footer>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const $=s=>document.querySelector(s);
+const {data:d,result:r,labels}=JSON.parse($('#data').textContent);
+const colors={red:"红",yellow:"黄",green:"绿",blue:"蓝"};
+const info={
+ even:"棋盘格 A 固定保留行号与列号之和为偶数的位置，完全不读问题。",
+ odd:"棋盘格 B 恰好保留 A 舍弃的 32 个位置。两者使用同样数量的标记。",
+ global:"整句打分后在 64 格里选最高的 32 格，没有区域配额。",
+ local:"整句打分后，每个 2 × 2 区域各选两格。",
+ noun:"只用问题中的 square 或 circle 打分，每个 2 × 2 区域各选两格。",
+ delta:"减去共同前缀的影响后，每个 2 × 2 区域保留差值最高的两格。",
+ fused:"沿用差值选区。部分未保留的向量会融入相似的邻居。点深色格子查看去向，绿色框标出接收位置。",
+ swapped:"换用同一张图中另一题的差值选区，保持输入问题不变。不做融合。"
+};
+let size=96,cell=27;
+const trace=d.trace[0], N=r.layouts;
+$('#intro').textContent=N+' 种布局，每种布局只改变图形大小。下面是本机实测的张量形状和已保存的回答。';
+$('#flow').innerHTML=[['视觉特征',trace.visual_vectors],['问题到图像的注意力',trace.question_to_image],['筛选后的视觉特征',trace.kept_vectors],['完整输入长度',[trace.input_ids[1],trace.compressed_ids[1]]]].map(([k,v],i)=>'<div>'+k+'<b>'+v.join(i===3?' → ':' × ')+'</b></div>').join('');
+const [heads,words,visual]=trace.question_to_image;
+$('#trace').textContent='这个英文问题包含 '+words+' 个文字标记。第 3 层有 '+heads+' 个注意力头，每个头记录每个文字标记对 '+visual+' 个视觉位置的关注程度。除此之外还有格式等标记。文字和格式标记都保留，所以总长度从 '+trace.input_ids[1]+' 变成 '+trace.compressed_ids[1]+'。';
+for(const s of d.scenes.filter(s=>s.size===96))$('#scene').add(new Option('布局 '+s.layout+' · '+colors[s.square]+'方 / '+colors[s.circle]+'圆',s.layout));
+for(const key of Object.keys(info))$('#method').add(new Option(labels[key],key));
+$('#method').value='fused';
+if(N>=15){
+ $('#demo').hidden=false;
+ $('#guide').textContent='布局 15 的位置 28 会融入哪一格？切换大小，观察回答变化。';
+ $('#jump').onclick=()=>{$('#scene').value='15';$('#ask').value='circle';$('#method').value='fused';size=96;cell=28;draw()};
+}else{$('#demo').remove()}
+const fmt=v=>v>0?'+'+v:String(v);
+const esc=text=>String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+$('#head').innerHTML='<tr><th>方法</th><th>总计 / '+4*N+'</th><th>小图形 / '+2*N+'</th><th>大图形 / '+2*N+'</th><th>两题全对 / '+2*N+'</th></tr>';
+$('#scores').innerHTML=r.tables.all.map((a,i)=>'<tr id="stat-'+a.method+'"><td>'+labels[a.method]+'</td><td><span class="bar"><i style="width:'+100*a.correct/a.questions+'%"></i></span>'+a.correct+'</td><td>'+r.tables.small[i].correct+'</td><td>'+r.tables.large[i].correct+'</td><td>'+a.both+'</td></tr>').join('');
+$('#mean').textContent='两套棋盘格平均答对 '+r.grid_mean_correct.all+' / '+4*N+'。这个平均值用于比较固定网格的表现，没有为每题挑选更好的网格。';
+$('#diffs').innerHTML=r.comparisons.map(c=>'<tr><td>'+labels[c.before]+' → '+labels[c.after]+'</td><td>'+c.fixed+'</td><td>'+c.broken+'</td><td>'+fmt(c.difference_pp)+'</td><td>['+c.interval_pp.join(', ')+']</td></tr>').join('');
+$('#about').textContent=d.model+' · '+d.device+' · 合成图诊断。模型先运行完整前向提取注意力，再用精简序列生成，不能据此推算加速。网格表示向量对应的位置，视觉编码器已经处理了完整图片。';
+function draw(){
+ const key=$('#method').value, shape=$('#ask').value;
+ const s=d.scenes.find(x=>x.layout===Number($('#scene').value)&&x.size===size);
+ const q=s.cases[shape],a=q.methods[key],keep=a.keep;
+ const [x,y]=s.centers.square,[u,v]=s.centers.circle,R=size/2;
+ const svg='<svg viewBox="0 0 512 512" role="img" aria-label="几何图形"><rect x="'+(x-R)+'" y="'+(y-R)+'" width="'+size+'" height="'+size+'" fill="'+d.colors[s.square]+'"/><circle cx="'+u+'" cy="'+v+'" r="'+R+'" fill="'+d.colors[s.circle]+'"/></svg>';
+ $('#small').setAttribute('aria-pressed',size===96);$('#large').setAttribute('aria-pressed',size===192);
+ $('#tip').textContent=info[key];$('#lab').innerHTML='';
+ for(const orig of [true,false]){
+  const name=orig?'原始输入':labels[key],txt=orig?q.original:a.answer;
+  const ok=txt.toLowerCase().replace(/^[\s\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]+|[\s\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]+$/g,'')===s[shape];
+  const el=document.createElement('div');el.className='card';
+  el.innerHTML='<b>'+name+' · '+(orig?64:32)+' 个标记</b><div class="small">'+esc(q.prompt)+'</div><div class="grid">'+svg+'<div class="tiles"></div></div><div class="verdict"><strong class="'+(ok?'yes':'no')+'">回答 '+esc(txt||'（空）')+(ok?' ✓':' ✗')+'</strong><span>参考 '+esc(s[shape])+'</span></div>';
+  const layer=el.querySelector('.tiles');
+  for(let i=0;i<64;i++){
+    const b=document.createElement('button');b.setAttribute('aria-label',name+' 位置 '+i);
+    if(!orig&&!keep.includes(i))b.classList.add('dim');
+    if(i===cell)b.classList.add('pick');
+    if(!orig&&key==='fused'&&q.owners[cell]===i&&cell!==i)b.classList.add('anchor');
+    b.onclick=()=>{cell=i;draw()};layer.append(b);
+  }
+  $('#lab').append(el);
+ }
+ const owner=q.owners[cell],row=keep.indexOf(cell);
+ $('#fusion').textContent='差值选区对照　·　融合前回答 '+q.methods.delta.answer+'　→　融合后回答 '+q.methods.fused.answer+'　·　另有 '+q.owners.filter((v,i)=>v>=0 && v!==i).length+' 个位置参与融合。';
+ let message=row>=0?'保留为第 '+(row+1)+' 行，每行 '+trace.kept_vectors[1]+' 个数值。':'该位置没有单独保留。';
+ if(key==='fused'&&row<0)message+=owner===-1?'没有相似度达标的邻居，未参与融合。':'它的特征融入了位置 '+owner+'。';
+ if(key==='fused'&&row>=0)message+='它还接收了 '+(q.owners.filter(j=>j===cell).length-1)+' 个相邻位置的特征。';
+ if(key==='delta'||key==='fused')message+=' 该位置的差值分数为 '+q.delta[cell].toFixed(6)+'。';
+ $('#readout').textContent='点任意网格查看去向。位置 '+cell+'（原始编号从 0 开始）在第 '+(1+Math.floor(cell/8))+' 行、第 '+(cell%8+1)+' 列。'+message;
+ document.querySelectorAll('#scores tr').forEach(t=>t.classList.toggle('highlight',t.id==='stat-'+key));
+}
+$('#small').onclick=()=>{size=96;draw()};$('#large').onclick=()=>{size=192;draw()};
+for(const el of document.querySelectorAll('select'))el.onchange=draw;
+draw();
+</script></html>
