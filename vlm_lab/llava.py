@@ -92,11 +92,15 @@ class Runner:
 
     @torch.inference_mode()
     def run(self, image, question, mode="full", cfg=Policy(), budget=192, override=None,
-            limit=6, profile=False, score_only=False, *, guide=None):
+            limit=6, profile=False, score_only=False, *, guide=None, matched_count=None):
         if mode not in MODES or (mode == "swap") != (override is not None):
             raise ValueError("Specify an override only for swap")
         if guide is not None and (mode != "adaptive" or score_only):
             raise ValueError("Contrast selection requires adaptive answer generation")
+        if matched_count is not None and (mode not in ("adaptive","fusion") or score_only or
+                                          not cfg.minimum <= matched_count <= cfg.maximum):
+            raise ValueError("Invalid matched count for image ablation")
+        budget_check = None
         if not 1 <= limit <= 32:
             raise ValueError("Invalid answer length")
         torch.cuda.synchronize()
@@ -147,18 +151,28 @@ class Runner:
             scores = question_score(q, keys, sal, cfg)
             if score_only:
                 return scores.cpu()
+            if matched_count is not None:
+                # Calibration used CPU float32 cumulative sums. Inspect both
+                # paths before replaying the exact, pre-recorded integer K.
+                budget_check = {}
+                for key, s in (("cpu", scores.cpu()), ("device", scores)):
+                    ranked = s[torch.argsort(s, descending=True, stable=True)]
+                    cdf = (ranked.float()/ranked.float().sum()).cumsum(0)
+                    k = int(((cdf < cfg.mass).sum()+1).clamp(cfg.minimum, cfg.maximum))
+                    budget_check[key] = dict(count=k, boundary=float(cdf[matched_count-1]),
+                                             previous=float(cdf[matched_count-2]))
             if guide is not None:
                 # Keep the established budget rule. Only the locations and
                 # source-to-destination assignments differ across ablations.
                 raw = question_score(q, keys, sal, replace(cfg, prior=0.))
-                plan = guide.select(visual, raw, len(select(scores, cfg)))
+                plan = guide.select(visual, raw, matched_count or len(select(scores, cfg)))
                 kept = torch.tensor(plan.kept, device=device, dtype=torch.long)
             elif mode == "swap":
                 if len(override) != budget or len(set(override)) != budget or min(override) < 0 or max(override) >= PATCHES:
                     raise ValueError("Invalid swapped patches")
                 kept = torch.tensor(sorted(override), device=device)
             else:
-                kept = select(scores, cfg, budget if mode == "fixed" else None)
+                kept = select(scores, cfg, budget if mode == "fixed" else matched_count)
             count = len(kept)
             indices = torch.cat([positions[:first], first+kept, positions[end:]])
             positions = indices
@@ -194,6 +208,8 @@ class Runner:
         if plan is not None:
             result.update(links=plan.links, swaps=plan.swaps, response=plan.response.tolist(),
                           score=plan.score.tolist())
+        if budget_check is not None:
+            result["budget_check"] = budget_check
         return result
 
     @torch.inference_mode()

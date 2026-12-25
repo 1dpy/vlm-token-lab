@@ -1,0 +1,17 @@
+{
+  "adaptive": {
+    "iou": 93.5957,
+    "coverage": 55.9173,
+    "other_coverage": 55.2577
+  },
+  "single": {
+    "iou": 68.5327,
+    "coverage": 62.023,
+    "other_coverage": 59.2045
+  },
+  "joint": {
+    "iou": 66.5643,
+    "coverage": 62.1833,
+    "other_coverage": 59.2871
+  }
+}

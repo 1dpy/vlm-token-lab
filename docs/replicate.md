@@ -20,7 +20,7 @@ $py = ".\.venv\Scripts\python.exe"
 & $py -m pip install -r requirements-real.txt
 & $py -m vlm_lab.get_llava
 & $py -m vlm_lab.gqa
-& $py -m pytest -q
+& $py -m pytest -q tests/test_real.py tests/test_image_transfer.py
 ~~~
 
 模型文件从 ModelScope 上 llava-hf/llava-1.5-7b-hf 仓库获取，下载后比对 vlm_lab/llava_files.json 中的 SHA-256。若上游更新导致清单不匹配，先核对版本。程序不执行远程仓库的 Python 代码。固定使用 Transformers 4.56.2 的语言层与动态缓存接口。
@@ -54,3 +54,25 @@ $py = ".\.venv\Scripts\python.exe"
 ~~~
 
 第二条命令开启 http://127.0.0.1:8765/ 。勾选遮罩、网格或对象框，切换问题和策略。上传新图片需要本地模型和 CUDA，首次提交会加载权重。仅接受 8 MB 以内、1600 万像素以内的 JPEG、PNG、WebP 和短英文问题。阈值只对两种自适应策略生效。服务串行处理请求，不写入上传文件。按 Ctrl+C 退出并释放模型。
+
+## 合并导出图像和视频演示
+
+先按上文准备 GQA，再按[视频复现说明](07-replicate.md)安装依赖并准备视频。使用仓库中的实验归档和本地素材导出，不会重新推理。图像页展示实验 05 的七组条件，视频页展示实验 07 的十组条件。实验 08 的 24 张开发图另列在总览中。
+
+~~~powershell
+& $py -m vlm_lab.export_demo
+~~~
+
+打开 runs/showcase/00 实验总览.html。三份 HTML 可一起移动，保持同一目录和原文件名即可。回放包含本地媒体和题干，默认输出目录已从 Git 排除。演示时可以断开网络，已有样本回放不需要 GPU。
+
+## 验证图像上的成对保留
+
+实验 08 使用 05 的开发图编号和已校准预算，在相同位置分别运行删除和选择性融合。默认使用 examples/gqa/design.json。复现者也可将 --design 指向自己生成的 runs/final/design.json。
+
+~~~powershell
+& $py -m vlm_lab.image_transfer --out runs/image-transfer
+& $py -m vlm_lab.image_transfer --verify runs/image-transfer
+& $py -m vlm_lab.transfer_geometry runs/image-transfer
+~~~
+
+通用提示按图计算一次。该实验不单列首标记时延，不能用实验 05 的时延代替。records.json 保存按原图配对的每题答案、保留格、配对和融合关系。summary.json 保存同一开发集内的改对改错数。

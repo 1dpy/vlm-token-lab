@@ -53,6 +53,22 @@ def summarize(pairs):
     return dict(questions=len(rows), mean_k=sum(r["k"] for r in rows)/len(rows), modes=summary)
 
 
+def verify_results(records, design, data):
+    dev = develop(design, data)
+    for i, (p, expected) in enumerate(zip(records, dev, strict=True)):
+        if p["image"] != expected["image"]:
+            raise ValueError("Unexpected image")
+        for j,(r,q) in enumerate(zip(p["rows"], expected["items"], strict=True)):
+            if r["qid"] != q["qid"] or r["k"] != design["dev_counts"][2*i+j]:
+                raise ValueError("Question or budget mismatch")
+            if set(r["modes"]) != {"adaptive", "fusion", *VARIANTS}:
+                raise ValueError("Incomplete ablation")
+            for x in r["modes"].values():
+                if x["correct"] != (clean(x["prediction"]) == clean(q["answer"])):
+                    raise ValueError("Incorrect grade")
+    return summarize(records)
+
+
 def run(design, out):
     data = develop(design, read(ROOT/"pairs.json"))
     cfg = Policy(**design["config"])
@@ -70,7 +86,12 @@ def run(design, out):
             for name in ("adaptive","fusion",*VARIANTS):
                 guide = ImageGuide(neutral,name) if name in VARIANTS else None
                 mode = "adaptive" if guide else name
-                result = runner.run(image, q["question"], mode, cfg, guide=guide)
+                result = runner.run(image, q["question"], mode, cfg, guide=guide, matched_count=k)
+                check = result.pop("budget_check")
+                if row.setdefault("budget_check",check) != check:
+                    raise RuntimeError("Unstable scores across conditions")
+                if name=="adaptive" and any(z["count"]!=k for z in check.values()):
+                    print("threshold",q["qid"],"frozen",k,check,flush=True)
                 if result["count"] != k:
                     raise ValueError("Matched budget drift")
                 # A neutral probe is shared by this image. No latency claims.
@@ -92,7 +113,7 @@ def run(design, out):
         print(i+1, "of", len(data), flush=True)
     save(out/"design.json", dict(prompt=REFERENCE, model="LLaVA-1.5-7B",
                                  policy=asdict(cfg), settings=asdict(Settings()), split="dev"))
-    summary = summarize(records)
+    summary = verify_results(records, design, read(ROOT/"pairs.json"))
     save(out/"summary.json", summary)
     print(summary)
 
@@ -101,5 +122,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--design", type=Path, default=Path("examples/gqa/design.json"))
     parser.add_argument("--out", type=Path, default=Path("runs/image-transfer"))
+    parser.add_argument("--verify", type=Path, help="Regrade an archive with original local labels")
     args = parser.parse_args()
-    run(read(args.design),args.out)
+    if args.verify:
+        stats = verify_results(read(args.verify/"records.json"), read(args.design), read(ROOT/"pairs.json"))
+        if stats != read(args.verify/"summary.json"):
+            raise ValueError("Recomputed summary differs")
+        print("Verified",stats["questions"],"questions")
+    else:
+        run(read(args.design),args.out)

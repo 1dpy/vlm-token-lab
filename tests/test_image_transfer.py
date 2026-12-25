@@ -5,6 +5,7 @@ import torch
 
 from vlm_lab.image_transfer import ImageGuide, VARIANTS, summarize
 from vlm_lab.results import load
+from vlm_lab.transfer_geometry import compute
 
 
 def test_three_pairs_of_masks_on_image_grid():
@@ -22,6 +23,15 @@ def test_three_pairs_of_masks_on_image_grid():
         ImageGuide(neutral, "swap").select(visual, question, 172)
 
 
+def test_object_area_and_mask_iou():
+    def row(qid, selection):
+        return dict(qid=qid, modes={key:dict(kept=selection) for key in ("adaptive","single","joint")})
+    pairs = [dict(rows=[row("a",[1,3]),row("b",[2,3])])]
+    weights = {"a":np.array([0.,1.,0.,0.]),"b":np.array([0.,0.,.75,.25])}
+    result = compute(pairs, weights)
+    assert result["joint"]==dict(iou=33.3333,coverage=100.,other_coverage=12.5)
+
+
 def test_llava_transfer_development_only():
     folder = Path("examples/image-transfer")
     design = load(Path("examples/gqa/design.json"))
@@ -35,6 +45,8 @@ def test_llava_transfer_development_only():
         assert expected["qids"] == [r["qid"] for r in pair["rows"]]
         for j,row in enumerate(pair["rows"]):
             assert row["k"] == design["dev_counts"][i*2+j]
+            assert row["budget_check"]["cpu"]["count"] == row["k"]
+            assert abs(row["budget_check"]["device"]["count"]-row["k"]) <= 1
             modes, gap, score = row["modes"], row["response"], np.asarray(row["score"])
             assert len(score)==len(gap)==576 and np.isclose(score.sum(),1)
             assert set(modes) == {"adaptive","fusion",*VARIANTS}

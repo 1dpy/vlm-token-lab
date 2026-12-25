@@ -1,8 +1,24 @@
 # VLM Token Lab
 
-同一幅图，换一个问题，视觉语言模型应该保留哪些区域？本项目在单卡上研究问题引导的视觉标记筛选、局部特征融合及推理开销。
+同一张图换一个问题，哪些区域应该留下？视频倒放后，哪些相似画面仍值得区分？本项目在一张 RTX 4060 Laptop GPU 上研究问题引导的视觉标记压缩与局部特征融合。分别在 128 张真实图像和 72 对正反视频上做成对对照，保留逐题结果、负结果和复测记录。
 
-**视频留出实验已完成。** 将同一段视频的帧特征分别按正向和反向阅读，对齐两次的问题响应。任一方向有明显差异时尝试保留两个相似图块，仅在两个方向都接近时融合。按源视频划分开发集和留出集，避免同一视频的不同版本跨集合。
+## 图像问答
+
+|LLaVA-1.5-7B · GQA 留出子集|后续层平均视觉标记|答对 / 256|两题全对 / 128|复测首标记中位数|
+|---|---:|---:|---:|---:|
+|未压缩|576|197|74|627.5 ms|
+|VisionZip 重实现|185|184|61|315.2 ms|
+|固定数量问题筛选|185|188|67|353.1 ms|
+|自适应删除|185.20|187|64|380.0 ms|
+|自适应融合|185.20|185|63|382.0 ms|
+
+图像分支在第 4 层后收缩序列和键值缓存。自适应融合比未压缩少保留 67.85% 视觉标记，复测首标记中位时延下降 39.13%，准确率下降 4.69 个百分点。相对只删除，融合改错 2 题，没有新增答对题。[查看两道错题和全部七种条件](docs/05-results.md)。
+
+[实验 08 · 成对保留迁移至 LLaVA](docs/08-transfer-results.md) 使用另外 24 张开发图，按相同预算比较六种条件。换问题后的平均选区交并比由 93.60% 降至 66.56%，题干对象框覆盖率由 55.92% 升至 62.18%。组合方法与原方法都答对 33/48。该开发结果与上方留出集分开报告。
+
+## 视频问答
+
+将同一段视频的帧特征分别按正向和反向阅读，对齐两次的问题响应。任一方向有明显差异时尝试保留两个相似图块，仅在两个方向都接近时融合。按源视频划分开发集和留出集，避免同一视频的不同版本跨集合。
 
 |SmolVLM2-256M · TempCompass 留出集|平均视觉标记|答对 / 144|两边全对 / 72|复测首标记中位数|
 |---|---:|---:|---:|---:|
@@ -15,7 +31,13 @@
 - [实验 07 · 视频留出集结果](docs/07-video-results.md) 收录十种条件、两轮计时、失败案例与填充区分析。[事先固定的方案](docs/07-video-protocol.md) · [生成交互回放](docs/07-replicate.md) · [逐题记录](examples/video-test/scores.csv)。
 
 - [图像与视频成对保留实验](docs/06-paired-media.md) 包含设计、消融、数据划分与离线回放生成方式。[逐题索引与回答](examples/paired-media/records.json)。
-- [LLaVA-1.5 与 GQA 复现说明](docs/replicate.md) 及[预先确定的图像实验设计](docs/05-protocol.md)。旧版主实验保留了部分本地断点，完整统计尚未归档。
+- [LLaVA-1.5 与 GQA 复现说明](docs/replicate.md) · [预先确定的图像实验设计](docs/05-protocol.md) · [图像逐题记录](examples/gqa/scores.csv)。
+
+## 离线演示
+
+按[图像](docs/replicate.md)和[视频](docs/07-replicate.md)说明安装依赖并准备本地数据后，运行 `python -m vlm_lab.export_demo`，打开 `runs/showcase/00 实验总览.html`。可切换同一张图的两个问题，比较删除与融合，也可播放视频的正放与倒放帧，检查哪些相似位置被保留。无需在线接口。模型、原始素材及带有题干的回放网页均不上传。
+
+## 早期实验
 - [实验 04 · 注意力头与区域覆盖](docs/04-results.md)。打开 examples/heads/index.html 查看模型实际权重和残差核对结果。
 
 - [实验 03 · 看懂向量和融合](docs/03-results.md) 与[预先固定的实验方案](docs/03-protocol.md)。打开本地 examples/spatial.html，点“试一试”，观察同一布局中融合前后的答案。
@@ -27,7 +49,7 @@
 - [实验计划](docs/plan.md) 记录对照组、评测方法和进入下一阶段的条件。
 - [原始记录](examples/probe.json) 包含实际问题、每种方法的回答和保留的位置。
 
-## 只看示例
+### 只看合成样本示例
 
 下载仓库后可直接在浏览器打开 examples/spatial.html 或 examples/paired.html，切换图片和打分方式。可用下面的命令从逐题记录重新生成三次实验的页面，只需 Python 3.12 标准库。
 
@@ -37,7 +59,7 @@ python -m vlm_lab.paired_report examples/paired.json --output runs/paired.html
 python -m vlm_lab.spatial_report examples/spatial.json --output runs/spatial.html
 ~~~
 
-## 在新电脑复现模型实验
+### 在新电脑复现合成样本实验
 
 以下命令适用于 Windows PowerShell。使用 Python 3.12 和 NVIDIA GPU。纯 CPU 环境把第一条安装命令中的 cu128 换成 cpu。
 
@@ -46,7 +68,7 @@ python -m venv .venv
 $py = ".\.venv\Scripts\python.exe"
 & $py -m pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cu128
 & $py -m pip install -r requirements.txt -i https://pypi.org/simple
-& $py -m pytest -q
+& $py -m pytest -q tests/test_compression.py tests/test_paired.py tests/test_spatial.py tests/test_heads.py tests/test_report.py
 ~~~
 
 下列命令默认从 ModelScope 下载指定的模型文件并校验摘要，模型权重约 513 MB。也可为下载命令添加 --source huggingface 从原站下载。模型文件不纳入版本管理。

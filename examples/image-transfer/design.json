@@ -1,0 +1,1 @@
+{"prompt":"Describe this image.","model":"LLaVA-1.5-7B","policy":{"depth":4,"mass":0.894210934638977,"prior":0.25,"minimum":64,"maximum":320,"similarity":0.65,"mix":0.25},"settings":{"mass":0.6,"similarity":0.6,"reserve":0.15,"protect_gap":0.85,"merge_gap":0.3,"mix":0.25,"max_loss":0.01},"split":"dev"}
