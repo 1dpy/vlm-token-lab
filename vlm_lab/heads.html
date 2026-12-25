@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第二阶段 · 跟着一个问题看 Transformer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f4;color:#162e3a;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1090px;margin:auto;padding:34px 22px 60px}header,.tag{font-size:12px;letter-spacing:1.8px;color:#036658;font-weight:750}
+h1{font-size:clamp(24px,3.1vw,36px);letter-spacing:-1px;line-height:1.35;margin:8px 0;text-wrap:balance}h2{font-size:21px;margin:2px 0 6px}h3{font-size:16px;margin:0 0 4px}
+p{margin:6px 0}small,.hint,footer{font-size:13px;color:#506571}.panel{background:white;border:1px solid #d8e3df;border-radius:16px;margin:15px 0;padding:22px}
+.path{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:18px 0 0}.path div{border-radius:10px;padding:13px 16px;background:#e4edea;font-size:14px}
+.path div:nth-child(3){background:#104f49;color:white}.path b{display:block;font-weight:700;font-size:19px}.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:15px 0}
+button,select{cursor:pointer;border:1px solid #b8c9c9;background:white;color:inherit;border-radius:8px;padding:8px 13px;font:inherit;max-width:100%}
+button[aria-pressed="true"]{background:#066658;color:#fff;border-color:#066658}button:hover,select:hover{border-color:#066658}
+.actions label{margin-left:6px}.layout{display:grid;grid-template-columns:1fr 1.05fr;gap:16px;align-items:stretch}
+.figure,.calc{padding:18px;background:#f5f8f8;border-radius:12px;min-width:0}
+.map{position:relative;background:white;margin:12px auto;width:min(292px,100%)}svg{display:block;width:100%}
+#tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr)}
+#tiles button{padding:0;border-radius:0;border:0;box-shadow:inset 0 0 0 .5px #687d8b88}
+#tiles button.on,#tiles button:hover{outline:3px solid #142f3d;outline-offset:-3px;z-index:1}
+.legend{display:inline-block;width:70px;height:9px;background:linear-gradient(to right,#fff,#fa9f12);margin:0 5px}
+.summary{display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px}.num,code{font-family:Consolas,monospace;font-variant-numeric:tabular-nums}
+.calc>div{padding:9px 0;border-top:1px solid #d5e0de}
+.calc b{font-size:17px}.highlight{padding:11px 15px;border-left:3px solid #0e7265;background:#e6f2ec;margin:14px 0 0}
+details{margin-top:12px}summary{font-weight:650;cursor:pointer;color:#085f55}
+.table{overflow-x:auto;margin-top:12px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+th,td{text-align:right;padding:9px 11px;border-bottom:1px solid #e1e9e8}th{color:#536873}th:first-child,td:first-child{text-align:left}
+tr.focus{background:#e4f2ed}#heads td{font-size:13px;text-align:center;padding:5px 9px;border:2px solid white;border-radius:5px}
+#heads td.chosen{outline:2px solid #104f49;outline-offset:-2px;font-weight:bold}#heads th{text-align:center}
+#quiz fieldset{border:0;border-top:1px solid #dce6e4;padding:10px 0;margin:8px 0}
+#quiz label{display:block;padding:3px 0;cursor:pointer}input{accent-color:#066658}output{display:block;color:#075e54;margin-top:6px;font-weight:600}
+@media(max-width:740px){main{padding:18px 10px}.panel{padding:14px}.path{grid-template-columns:1fr 1fr}.path div{padding:9px}.path b{font-size:16px}.layout{grid-template-columns:1fr}.actions button,select{padding:6px 9px;font-size:14px}.figure,.calc{padding:13px}.actions label{margin:0}h2{font-size:19px}}
+</style>
+<main>
+<header>VLM TOKEN LAB　 /　第二阶段　 /　实验 04</header>
+<h1>模型读到“方形”时，注意力落在哪里？</h1>
+<p>沿着同一张图片，追踪一次真实推理。先换问题和注意力头，再点任意网格看这一格的计算。</p>
+<div class="path"><div>① 视觉编码<b>1,024 × 768</b>12 层视觉编码器</div><div>② 视觉连接层<b>64 × 576</b>每 4 × 4 组块合并</div><div>③ 文本解码器<b>86 × 576</b>30 层，查看第 6 层</div><div>④ 输出词表<b>49,280 个分数</b>每个位置预测下一词元</div></div>
+<section class="panel">
+<div class="tag">01　/　观察一层</div>
+<h2>9 个查询头，3 组共享的键和值</h2>
+<p class="hint">画面展示第 6 层中目标词对 64 个视觉位置的注意力。这里还没有做筛选。每张热图按自己的最大值着色，跨头比较请看数字。</p>
+<div class="actions"><button id="square">问方形</button><button id="circle">问圆形</button>
+<label for="head">查询头</label><select id="head"></select><button id="max">定位最高权重格</button></div>
+<div class="layout">
+<div class="figure"><h3 id="prompt"></h3><div class="hint" id="qshape"></div>
+<div class="map">
+<svg viewBox="0 0 512 512" role="img" aria-label="测试集首张图的几何示意"><rect id="sq"/><circle id="ci"/></svg>
+<div id="tiles"></div></div>
+<div class="summary"><small>低<span class="legend"></span>高　·　深框为所点格</small><small id="mass"></small></div>
+</div>
+<div class="calc" aria-live="polite"><h3 id="pos"></h3>
+<div><b>Q　想找什么？</b><p id="query"></p></div>
+<div><b>K　这个位置与问题多匹配？</b><p id="key"></p></div>
+<div><b>Softmax　分配多少权重？</b><p id="prob"></p></div>
+<div><b>V　从这里读出什么内容？</b><p id="value"></p></div>
+<small id="total"></small></div></div>
+<div class="highlight" id="explain"></div>
+<details><summary>从这个头回到整个 Transformer</summary>
+<p>第 6 层先对输入做归一化，再投影出 Q、K、V。将位置信息加入 Q 和 K 后，计算 Q 与 K 的点积，除以 √64。因果掩码挡住未来标记，Softmax 把剩余分数转成权重。每个头按权重将 V 相加，再把 9 个头的输出拼成 576 维并做输出投影。</p>
+<p>接下来有两次残差相加。第一次把注意力的输出加回层输入。第二次把归一化后的前馈网络输出加回前一步。前馈网络中间维度为 1536。下一层接收相同长度的序列，重复这一过程。</p>
+<p id="checks"></p></details></section>
+<section class="panel"><div class="tag">02　/　选择注意力头</div>
+<h2>先用 24 张校准图选头，再锁定名单</h2>
+<p>每个头都给图像位置打分。对每个 2 × 2 小区保留两格，再统计所问图形的像素覆盖率减去另一图形的像素覆盖率。下表单位为百分点，深框标出校准集上排在前三的头。</p>
+<div class="table"><table id="heads"></table></div><p id="chosen" class="hint"></p>
+</section>
+<section class="panel"><div class="tag">03　/　检验方法</div><h2>选区更偏向目标，答题会更准吗？</h2>
+<p>以下 48 张图没有参与选头。各压缩方法都保留 32 格。先读“目标覆盖”和“覆盖优势”，再对照最后两列。</p>
+<div class="table"><table><thead><tr><th>方法</th><th>目标覆盖</th><th>覆盖优势（百分点）</th><th>两题重合格数</th><th>答对 / 96</th><th>两题全对 / 48</th></tr></thead><tbody id="score"></tbody></table></div>
+<p class="hint">“同层全部头”使用同样的三个层，每层纳入 9 个头。“交换三头选区”保留原问题，改用另一道题选中的位置。重合格数是两道题保留位置的平均交集大小。</p>
+<div class="highlight" id="contrast"></div>
+<p>这组结果说明覆盖优势不能代替问答表现。一个方法即使少看了不相关图形，也可能同时少看了目标。这里只观察到了现象，还不能断定错误的原因。</p>
+</section>
+<section class="panel"><div class="tag">04　/　自测</div><h2>如果答辩老师追问，你能解释吗？</h2>
+<p class="hint">先自己判断，再点选答案查看解释。练习只在本页运行。</p>
+<div id="quiz"></div><button id="reset">重新练习</button></section>
+<footer>SmolVLM-256M-Instruct · RTX 4060 Laptop GPU · 页面展示离线实测记录。采用合成图和固定模板，先提取完整注意力再回放，不能据此判断真实图像表现或加速效果。</footer>
+</main>
+<script id="record" type="application/json">__HEADS__</script>
+<script>
+const $=s=>document.querySelector(s);
+const {scores,chosen,trace,labels,results,colors,sample}=JSON.parse($('#record').textContent);
+let noun='square',cell=0;
+const fmt=(x,n=5)=>x.toFixed(n);
+function attr(el,attrs){for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v)}
+const [x,y]=sample.centers.square,[u,v]=sample.centers.circle,r=sample.size/2;
+attr($('#sq'),{x:x-r,y:y-r,width:r*2,height:r*2,fill:colors[sample.square]});
+attr($('#ci'),{cx:u,cy:v,r,fill:colors[sample.circle]});
+for(let i=0;i<9;i++)$('#head').add(new Option('第 '+(i+1)+' 头',i));
+$('#head').value=trace.head_zero_based;
+for(let i=0;i<64;i++){
+ const btn=document.createElement('button');btn.onclick=()=>{cell=i;paint(false)};
+ $('#tiles').append(btn);
+}
+function paint(max){
+ const h=Number($('#head').value),c=trace.cases[noun],a=c.heads[h];
+ const peak=Math.max(...a.prob);
+ if(max)cell=a.prob.indexOf(peak);
+ for(const k of ['square','circle'])$('#'+k).setAttribute('aria-pressed',k===noun);
+ $('#prompt').textContent=c.prompt;
+ $('#qshape').textContent='第 '+(h+1)+' 个查询头　·　共享第 '+(a.kv+1)+' 组 K、V';
+ [...$('#tiles').children].forEach((b,i)=>{
+  b.classList.toggle('on',i===cell);
+  b.style.backgroundColor='rgba(248,156,8,'+(.83*Math.sqrt(a.prob[i]/peak))+')';
+  b.title='格 '+i+' · '+fmt(a.prob[i]*100,6)+'%';
+  b.setAttribute('aria-label',b.title);
+ });
+ $('#mass').textContent='图像共占 '+fmt(a.visual_mass*100,3)+'%';
+ $('#pos').textContent='位置 '+cell+'　/　第 '+(1+Math.floor(cell/8))+' 行，第 '+(cell%8+1)+' 列';
+ $('#query').textContent='“'+noun+'” 的查询向量有 64 个数，前四个为 '+a.query_first4.map(z=>fmt(z,3)).join('、')+'。';
+ $('#key').textContent='这个查询与第 '+cell+' 格的键做点积，再除以 8，得到 '+fmt(a.score[cell],4)+'。';
+ $('#prob').textContent='在该词可见的全部位置中，第 '+cell+' 格分到 '+fmt(a.prob[cell]*100,6)+'% 的权重。';
+ $('#value').textContent='看第一个分量。V 的值为 '+fmt(a.value0[cell])+'，乘权重后，这格贡献 '+fmt(a.prob[cell]*a.value0[cell],8)+'。';
+ $('#total').textContent='64 个图像位置的这一分量合计 '+fmt(a.image_sum0)+'。加上文字等位置后，模型该头的实际输出为 '+fmt(a.output0)+'（半精度舍入）。';
+ $('#explain').textContent='同一问题下，切换到第 '+(a.kv*3+(h%3+1)%3+1)+' 头。它与当前头共享 K、V，但 Q 不同。固定格子，观察 V 的第一个数和权重各有什么变化。';
+ $('#checks').textContent='本题实测最大绝对误差：注意力权重 '+c.errors.attention+'，拼接输出 '+c.errors.heads_to_output+'，残差相加后的输出 '+c.errors.residual+'。检查范围仅限这张图的这一层。';
+}
+for(const k of ['square','circle'])$('#'+k).onclick=()=>{noun=k;paint(false)};
+$('#head').onchange=()=>paint(false);$('#max').onclick=()=>paint(true);paint(true);
+const grid=$('#heads'),first=grid.insertRow();
+['层 / 头',1,2,3,4,5,6,7,8,9].forEach(x=>{let e=document.createElement('th');e.textContent=x;first.append(e)});
+scores.forEach((row,i)=>{
+ const tr=grid.insertRow();tr.insertCell().textContent='第 '+(i+1)+' 层';
+ row.forEach((v,j)=>{
+  const td=tr.insertCell();td.textContent=fmt(v*100,1);
+  td.classList.toggle('chosen',chosen.includes(i*9+j));
+  td.style.backgroundColor='rgba('+(v>0?'35,174,144':'228,135,74')+','+Math.min(.45,Math.abs(v)*2.8)+')';
+ });
+});
+$('#chosen').textContent='选定顺序为 '+chosen.map(i=>'第 '+(Math.floor(i/9)+1)+' 层第 '+(i%9+1)+' 头').join('、')+'。使用了校准图的位置标注，没有修改模型参数。';
+for(const row of results.rows){
+ const tr=$('#score').insertRow();tr.classList.toggle('focus',row.method==='focused');
+ for(const item of [labels[row.method],row.target_pct===undefined?'—':row.target_pct+'%',row.advantage_pp??'—',row.shared??'—',row.correct,row.both])tr.insertCell().textContent=item;
+}
+const c=results.comparisons[0];$('#contrast').textContent='三头相对同层全部头，改对 '+c.fixed+' 题，改错 '+c.broken+' 题。准确率变化 '+c.difference_pp+' 个百分点。按布局重采样的探索性 95% 区间为 ['+c.interval_pp.join(', ')+'] 个百分点。';
+const quiz=[
+ ['模型输入中有 64 个视觉位置、22 个其他位置。若保留一半视觉位置，序列多长？',['43','54','32'],1,'文字和格式位置仍保留，所以是 32 + 22 = 54。'],
+ ['两个头共用同一组 K 和 V，为什么权重不同？',['它们有不同的 Q','其中一个头没有使用 V'],0,'Q 和 K 一起决定匹配分数。V 参与后续加权求和。'],
+ ['某头的 64 个图像权重为什么加起来不到 1？',['归一化失败','它还可以关注文字和格式位置'],1,'模型对所有可见位置做 Softmax。筛选时另外对图像部分归一化。'],
+ ['覆盖优势增加，就能说问题回答得更好吗？',['能','还需要看独立问答测试'],1,'目标和非目标覆盖率之差变大，也可能是非目标覆盖率下降得更多。'],
+ ['为什么此实验不能直接宣称提速？',['先做过完整前向，再生成答案','因为不能在本地运行'],0,'还需要把筛选放入单次前向并测量含筛选开销的实际时延。']
+];
+function reset(){
+ $('#quiz').replaceChildren();
+ quiz.forEach(([q,opts,key,note],j)=>{
+  const field=document.createElement('fieldset'),out=document.createElement('output');
+  const label=document.createElement('b');label.textContent=(j+1)+'．'+q;field.append(label);
+  opts.forEach((opt,i)=>{
+   const l=document.createElement('label'),b=document.createElement('input');
+   b.type='radio';b.name='qa'+j;b.onchange=()=>{out.textContent=(i===key?'答对了。':'再想一下。')+note};
+   l.append(b,' '+opt);field.append(l);
+  });field.append(out);$('#quiz').append(field);
+ });
+}
+$('#reset').onclick=reset;reset();
+</script></html>

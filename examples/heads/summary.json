@@ -1,0 +1,99 @@
+{
+  "rows": [
+    {
+      "method": "original",
+      "correct": 87,
+      "both": 39,
+      "questions": 96
+    },
+    {
+      "method": "even",
+      "correct": 59,
+      "both": 11,
+      "questions": 96,
+      "target_pct": 50.25,
+      "advantage_pp": 0.0,
+      "shared": 32
+    },
+    {
+      "method": "odd",
+      "correct": 68,
+      "both": 20,
+      "questions": 96,
+      "target_pct": 49.75,
+      "advantage_pp": 0.0,
+      "shared": 32
+    },
+    {
+      "method": "delta",
+      "correct": 61,
+      "both": 14,
+      "questions": 96,
+      "target_pct": 61.52,
+      "advantage_pp": 0.51,
+      "shared": 26.88
+    },
+    {
+      "method": "pooled",
+      "correct": 54,
+      "both": 11,
+      "questions": 96,
+      "target_pct": 60.23,
+      "advantage_pp": 6.56,
+      "shared": 25.92
+    },
+    {
+      "method": "focused",
+      "correct": 53,
+      "both": 6,
+      "questions": 96,
+      "target_pct": 52.99,
+      "advantage_pp": 23.62,
+      "shared": 22.81
+    },
+    {
+      "method": "swapped",
+      "correct": 52,
+      "both": 8,
+      "questions": 96,
+      "target_pct": 29.37,
+      "advantage_pp": -23.62,
+      "shared": 22.81
+    }
+  ],
+  "comparisons": [
+    {
+      "before": "pooled",
+      "after": "focused",
+      "fixed": 10,
+      "broken": 11,
+      "difference_pp": -1.04,
+      "interval_pp": [
+        -8.33,
+        7.29
+      ]
+    },
+    {
+      "before": "swapped",
+      "after": "focused",
+      "fixed": 10,
+      "broken": 9,
+      "difference_pp": 1.04,
+      "interval_pp": [
+        -10.42,
+        12.5
+      ]
+    },
+    {
+      "before": "delta",
+      "after": "focused",
+      "fixed": 20,
+      "broken": 28,
+      "difference_pp": -8.33,
+      "interval_pp": [
+        -19.79,
+        2.08
+      ]
+    }
+  ]
+}
