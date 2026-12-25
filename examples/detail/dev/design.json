@@ -1,0 +1,234 @@
+{
+  "phase": "dev",
+  "model": "LLaVA-1.5-7B NF4",
+  "config": {
+    "depth": 4,
+    "mass": 0.894210934638977,
+    "prior": 0.25,
+    "minimum": 64,
+    "maximum": 320,
+    "similarity": 0.65,
+    "mix": 0.25
+  },
+  "weights": "929adcc3227b4b4dc577d3afe1ee33529334ce5c1ab62088548122dcc17c6285",
+  "inputs": [
+    {
+      "image": "2341884",
+      "sha256": "4d654824979bb5afc23df1241abaf03014c2c61937f4df0e4966c001317ad46e",
+      "qids": [
+        "04932395",
+        "04932505"
+      ]
+    },
+    {
+      "image": "1159303",
+      "sha256": "b645fcb268c11cc6bb0b75618bd4e427a875f8fc9f3444031e85ac17e56226e1",
+      "qids": [
+        "061024791",
+        "061024849"
+      ]
+    },
+    {
+      "image": "2347450",
+      "sha256": "fca9e3ca12bf78fb4b3469a1f5ea80ef2feb3af912bcef12481c9e845e2e3c31",
+      "qids": [
+        "10960090",
+        "10960369"
+      ]
+    },
+    {
+      "image": "2374944",
+      "sha256": "664e6a26c4d0841303d8eb30b7c1df97052dfd4610a5daa60936ec686c67d264",
+      "qids": [
+        "187377",
+        "187398"
+      ]
+    },
+    {
+      "image": "2410898",
+      "sha256": "951cae730fa05602778815c18db55f9b91c6fa6b9f32d90ff03f434d948a09b9",
+      "qids": [
+        "02524435",
+        "02524467"
+      ]
+    },
+    {
+      "image": "2345454",
+      "sha256": "091bdee14c72b81aea68af4facbd5ac024979fb451a48ed4027155d1e47f3f26",
+      "qids": [
+        "04246104",
+        "04246211"
+      ]
+    },
+    {
+      "image": "2365993",
+      "sha256": "cbf098efd59e6cca5a1f7a6bde3ab8882e4f6c5badedc6aaac0d3844efea042e",
+      "qids": [
+        "09617963",
+        "09618393"
+      ]
+    },
+    {
+      "image": "2410441",
+      "sha256": "2178c29cba1230c4383c4e7acd67592dc537982c85bdafe0f6b18de124a0f08b",
+      "qids": [
+        "10947342",
+        "10947406"
+      ]
+    },
+    {
+      "image": "2342752",
+      "sha256": "bdd442d9c9a72d1b2f19f3aecc3c908502f74a0dd306b16085a9f0e1d21cffe3",
+      "qids": [
+        "09954156",
+        "09954287"
+      ]
+    },
+    {
+      "image": "2327900",
+      "sha256": "2440c163a52b0c52eecd4aca3710b518536adac6828fda209da45d3ac86f0bc0",
+      "qids": [
+        "0492921",
+        "0492955"
+      ]
+    },
+    {
+      "image": "2398893",
+      "sha256": "a0ae67022d725d8afb93df74b246013e49baec0c67e739e8519174c0d5028766",
+      "qids": [
+        "17719549",
+        "17719621"
+      ]
+    },
+    {
+      "image": "2369640",
+      "sha256": "447439c6795bb00f8a921cb0fdbdb5cd85a8b828800101b37b4ba4f67d8359cb",
+      "qids": [
+        "05177030",
+        "05177599"
+      ]
+    },
+    {
+      "image": "2399798",
+      "sha256": "5104b5eb98ce55c0266f5827ad5eed192962c020098d20c63573cd50dc245c55",
+      "qids": [
+        "05343646",
+        "05343677"
+      ]
+    },
+    {
+      "image": "2389091",
+      "sha256": "0e40dad44a93d0c9ef6449265412e98c9bfbcec2af9f165fb0c88b916df880d3",
+      "qids": [
+        "01613143",
+        "01613157"
+      ]
+    },
+    {
+      "image": "2381307",
+      "sha256": "67b95b412a4c8b17519cbfc4676cdd367044cd7b1467d1a11c67f179a819067c",
+      "qids": [
+        "19718136",
+        "19718339"
+      ]
+    },
+    {
+      "image": "2409472",
+      "sha256": "a817d1426b4d4f7bfd2113abb99472e8e6b2af5cdd04b99a0607d96941c55e8f",
+      "qids": [
+        "02409182",
+        "02409217"
+      ]
+    },
+    {
+      "image": "2376818",
+      "sha256": "ea90972b241b42ffb4d3ff7282211ae47d6a77e0025b6b3dc496436428f16c27",
+      "qids": [
+        "063258",
+        "063309"
+      ]
+    },
+    {
+      "image": "2385184",
+      "sha256": "932624414695a9b9171af924d4c5cc65a41b89c852f21b77a7967c3e2b3671fe",
+      "qids": [
+        "01346877",
+        "01346994"
+      ]
+    },
+    {
+      "image": "2372693",
+      "sha256": "53b63486b8f4f39b0c0539469e7dc019076d54f117fe7a0f925ff2b98245f4ef",
+      "qids": [
+        "09229761",
+        "09230111"
+      ]
+    },
+    {
+      "image": "2368941",
+      "sha256": "0bc6d001af29793cc7e6e2a594c5a58285a192068ee5f8d3784f4fba653069ef",
+      "qids": [
+        "04822977",
+        "04822990"
+      ]
+    },
+    {
+      "image": "1159605",
+      "sha256": "3b8015739294173c8c15f2aaaad4ad53ad0608f9a00a2be0a5c573c5293ec602",
+      "qids": [
+        "07463529",
+        "07463566"
+      ]
+    },
+    {
+      "image": "2410143",
+      "sha256": "ac321e28b9605c87f2d241e2003c0a2585eef791b232210a6b7f8b363462795c",
+      "qids": [
+        "19618108",
+        "19618192"
+      ]
+    },
+    {
+      "image": "285868",
+      "sha256": "cb18780ea5714623dbda7ee72bbbe1b523aa2d3d6688de5204123226ecd75e70",
+      "qids": [
+        "12953607",
+        "12953610"
+      ]
+    },
+    {
+      "image": "2397963",
+      "sha256": "dce1f9fdbd74da5ef54989e1149a8318024cc800fb7bbd1665af58fdd7aa575f",
+      "qids": [
+        "1526642",
+        "1526658"
+      ]
+    }
+  ],
+  "modes": [
+    "full",
+    "joint",
+    "content",
+    "guard",
+    "other",
+    "drop"
+  ],
+  "methods": {
+    "detail_head.py": "22d733a908936a3a6f2ae199830ca79e95a3b24d71d87b94d2db7f513501390d",
+    "detail.py": "873df9f33f33053a921e69412ef10bafaac11abdc5c39fcdfed00d71de3e5f0e",
+    "fit_detail.py": "fda289bf9056e66a5ffdbd21452ba1878ea634f776ca3f28392016ee193a29f7",
+    "detail_data.py": "9a6f88e15eb44bc571363a8b409d6c431e782dab6ab64753bca45f0d73a42bc7",
+    "detail_study.py": "4acfff750d1415da444bca90c197adf16872e266e432fbc284ecf727cfb85594",
+    "llava.py": "c4861f4dbc04a5888a8b48fc93008a1511f4afadca59711f6ce38309fa82f7d2",
+    "evidence.py": "43fa185fe2316a9f3f2963a47863e5fe8a142ea5263c620ee8d18d12f08f66c9",
+    "policy.py": "e7123eeaedc38f6cde4ae8984d334bc015b7df229073781a2db55da5b7bc905a",
+    "diagnostics.py": "e8000970a4f94f7da7687731d8fa28cc6e56065298d43356c65320ded6fc519f",
+    "benchmark.py": "2c7368bbf6407970ef93e261f48a131237b87d50c57e36e01ca7c602eabf2e26",
+    "image_transfer.py": "e96771f981e9d250a6c71fa1285df5afc1caac1f7517d5d16d6ed80c06b78350"
+  },
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "torch": "2.8.0+cu128",
+  "transformers": "4.56.2",
+  "limit": 6,
+  "small_threshold": 0.02
+}
