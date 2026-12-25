@@ -1,0 +1,4 @@
+-r requirements-real.txt
+av==16.0.1
+num2words==0.5.14
+pyarrow==20.0.0

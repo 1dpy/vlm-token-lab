@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>时空证据对照台 · VLM Token Lab</title>
+<style>
+:root{font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;background:#eff3f2;color:#102b39;--green:#006b60;--line:#d5e1de}
+*{box-sizing:border-box}body{margin:0}header{background:#102b39;color:white}
+main,.inner{margin:auto;max-width:1190px;padding:0 28px}.inner,.flex,nav,.group{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.inner{padding-block:14px;font-size:13px;color:#b5dedb}.inner b{letter-spacing:1.8px;color:white;font-size:15px}
+h1{margin:22px 0 2px;font-size:30px;letter-spacing:-.5px}p{margin:0}.hint,small{color:#526770;font-size:13px}
+nav,article,section{background:white;padding:18px;border:1px solid var(--line);border-radius:13px}nav{margin:17px 0 14px;padding:13px}.group{justify-content:start;gap:6px}
+button,select{cursor:pointer;border:1px solid #b5ceca;border-radius:7px;background:white;color:inherit;font:inherit;padding:7px 13px;max-width:100%;font-size:14px}
+button:hover,select:hover{border-color:var(--green)}button.active{color:white;background:var(--green);border-color:var(--green)}
+button:focus-visible,select:focus-visible{outline:3px solid #ffa14b}h2{font-size:17px;margin:0 0 6px}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr);gap:14px}
+#q{white-space:pre-line;font-size:16px;font-weight:550;line-height:1.62;overflow-wrap:anywhere}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}.panes b{font-size:14px}canvas{width:100%;border-radius:5px;display:block;margin-top:7px;background:#dbe2e3}
+#strip{display:grid;gap:5px;grid-template-columns:repeat(8,1fr);margin:13px 0 0}#strip button{padding:3px;font-size:12px;border:2px solid transparent;line-height:1.4}#strip button.active{border-color:var(--green)}
+#strip img{width:100%;aspect-ratio:1.33;object-fit:contain;display:block;background:#dfe5e6;border-radius:3px}
+.rule{border-top:1px solid var(--line);margin:14px 0}.legend{display:flex;gap:15px;flex-wrap:wrap;margin:11px 0;font-size:13px}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;background:var(--c);border-radius:2px}
+.note{background:#eff7f5;margin-top:12px;padding:11px;font-size:13px;border-radius:7px;color:#174940}.nums{display:flex;gap:24px;flex-wrap:wrap}.nums b{font-size:23px;display:block}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}td,th{padding:8px;border-bottom:1px solid #e8eded;text-align:right}th{font-weight:500;color:#4a656a}td:first-child,th:first-child{text-align:left}td:nth-child(2){white-space:normal;overflow-wrap:anywhere}
+tr.focus{background:#e7f5f0}.ok{color:#007564}.err{color:#ad4228}.scroll{overflow:auto}section{margin:15px 0}footer{padding:6px 0 35px}
+#pair{max-width:100%}#paired{margin-top:8px}#paired button{font-size:12px;padding:4px 8px}input{accent-color:var(--green)}
+[hidden]{display:none!important}@media(max-width:920px){.grid{grid-template-columns:1fr}main,.inner{padding-inline:14px}}
+@media(max-width:500px){h1{font-size:24px}.panes{gap:6px}.panes b{font-size:12px}article,section,nav{padding:12px}#strip{grid-template-columns:repeat(4,1fr)}button,select{padding:7px 9px}td,th{padding:6px}.legend{gap:9px}.grid{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><div class="inner"><b>VLM TOKEN LAB</b><span>SmolVLM2-256M　/　开发集回放</span></div></header>
+<main><h1>哪些相似的画面值得同时保留？</h1>
+<p class="hint">对照单点筛选和成对保留的结果，查看被换入的图块、对应的另一端和被换出的位置。</p>
+<nav><div class="group"><button id="video">视频</button><button id="image">图片</button></div>
+<div class="group"><button id="prev">上一组</button><select id="source" aria-label="选择样本"></select><button id="next">下一组</button></div>
+<div class="group"><button id="zero">正放</button><button id="one">倒放</button></div></nav>
+<div class="grid">
+<article><div class="flex"><h2 id="name"></h2><label class="hint"><input type="checkbox" checked id="mask">调暗未保留图块</label></div>
+<div class="panes"><div><b id="capa"></b><canvas id="a" width="640" height="640" aria-label="保留位置"></canvas></div>
+<div><b id="capb"></b><canvas id="b" width="640" height="640" aria-label="另一个位置"></canvas></div></div>
+<div id="strip"></div>
+<div class="legend"><span style="--c:#11bba5">原保留格</span><span style="--c:#ffb033">新换入格</span><span style="--c:#f4527c">换出格</span></div>
+<div class="group"><button id="play">播放抽帧</button><button id="compare">同帧对照</button><select id="pair" aria-label="查看标记对"></select></div>
+<div class="note" id="explain"></div></article>
+<article><div class="flex"><strong id="data"></strong><small id="id"></small></div><div class="rule"></div><div id="q"></div>
+<p id="ref" class="ok"></p><div class="rule"></div><div class="nums">
+<div><small>保留标记</small><b id="num"></b></div><div><small>换入</small><b id="swap"></b></div><div><small>融合来源</small><b id="merge"></b></div></div>
+<div class="rule"></div><div class="scroll"><table><thead><tr><th>方案</th><th>模型回答</th><th>判分</th></tr></thead><tbody id="methods"></tbody></table></div>
+<p class="hint" id="methodnote"></p></article>
+</div>
+<section><div class="flex"><h2 id="title"></h2><small>开发样本，用于定位方法问题</small></div>
+<div class="scroll"><table><thead><tr><th>方案</th><th>答对题数</th><th>两题全对</th><th>平均标记数</th><th>平均换入数</th></tr></thead><tbody id="total"></tbody></table></div>
+<p class="hint" style="margin-top:10px">每题的压缩方案共用同一保留数。无损失限制组允许替换最多 15% 的位置，完整策略额外限制总得分损失不超过原选区的 1%。该限制约束内部得分，答题准确率仍需实测。</p></section>
+<footer class="hint">视频取自 TempCompass，图片取自 GQA。页面仅使用本地抽帧和保存的实际预测，未连接远程服务。格号从 0 开始，亮区是保留位置，暗区仍可能参与融合。</footer>
+</main>
+<script>
+const D=/*DATA*/null,$=id=>document.getElementById(id);
+const labels={full:'未压缩',frame:'逐帧等额',single:'单点筛选',pair:'只成对保留',merge:'只融合',unguarded:'无损失限制',joint:'完整策略'};
+let mode='video',list=[],idx=0,j=0,r,f=0,active=-1,clock=null,drawId=0;
+function pause(){clearInterval(clock);clock=null;$('play').textContent='播放抽帧'}
+function row(body,values,focus=false){const tr=$(body).insertRow();if(focus)tr.className='focus';for(const val of values)tr.insertCell().textContent=val;return tr}
+function init(m){
+ mode=m;idx=j=0;list=D.filter(v=>v.media===m);const video=m==='video';
+ $('video').classList.toggle('active',video);$('image').classList.toggle('active',!video);
+ $('zero').textContent=video?'正放':'问题 A';$('one').textContent=video?'倒放':'问题 B';
+ $('source').replaceChildren();for(let n=0;n<list.length;n+=2)$('source').add(new Option((n/2+1)+' / '+(list.length/2)+'　'+list[n].source,n/2));
+ $('play').hidden=$('strip').hidden=!video;$('total').replaceChildren();
+ $('title').textContent=(video?'视频':'图片')+'开发集　'+list.length+' 题';
+ for(const [k,label] of Object.entries(labels)){
+ if(!list[0].results[k])continue;let ok=0,both=0,tokens=0,swaps=0;
+ list.forEach((v,i)=>{const a=v.results[k];ok+=Number(a.correct);tokens+=a.kept.length;swaps+=a.swaps.length;if(i%2&&a.correct&&list[i-1].results[k].correct)both++});
+ row('total',[label,ok+' / '+list.length,both+' / '+list.length/2,(tokens/list.length).toFixed(1),(swaps/list.length).toFixed(1)],k==='joint')
+ }refresh()
+}
+function refresh(){
+ pause(); r=list[idx*2+j];f=0;$('source').value=idx;$('zero').classList.toggle('active',!j);$('one').classList.toggle('active',!!j);
+ const v=mode==='video',a=r.results.joint;
+ $('name').textContent=v?'8 帧时序对照':'同图换问';$('data').textContent=v?'TempCompass':'GQA';$('id').textContent=r.member;
+ $('q').textContent=r.question;$('ref').textContent='参考答案　'+r.truth;
+ $('num').textContent=r.k+' / '+r.results.full.kept.length;$('swap').textContent=a.swaps.length;$('merge').textContent=a.links.length;
+ $('methodnote').textContent=v?'按备选字母的首标记得分判定。正放与倒放使用相同题干和选项。':'按归一化英文短答精确匹配。';
+ $('methods').replaceChildren();for(const [k,n] of Object.entries(labels)){const m=r.results[k];if(!m)continue;
+ row('methods',[n,m.pred||'空回答',m.correct?'答对':'答错'],k==='joint').lastChild.className=m.correct?'ok':'err'}
+ $('strip').replaceChildren();r.photos.forEach((uri,n)=>{const btn=document.createElement('button'),im=new Image();im.src=uri;btn.append(im,document.createTextNode(r.timestamp[n].toFixed(1)+'s'));btn.onclick=()=>{pause();active=-1;f=n;paint()};$('strip').append(btn)});
+ $('pair').replaceChildren(new Option('查看标记对','-1'));
+ a.swaps.forEach(([u,v],n)=>$('pair').add(new Option('第 '+(n+1)+' 对　'+(Math.floor(u/64)===Math.floor(v/64)?'同帧':'跨帧'),n)));
+ active=a.swaps.findIndex(([u,v])=>Math.floor(u/64)!==Math.floor(v/64));
+ if(active<0&&a.swaps.length)active=0;
+ $('pair').disabled=!a.swaps.length;paint()
+}
+function paint(){
+ const tag=++drawId,swaps=r.results.joint.swaps,sel=swaps[active],name=t=>mode==='video'?'第 '+(t+1)+' 帧':'图像';
+ $('pair').value=active;
+ if(sel)f=Math.floor(sel[0]/64);
+ function draw(id,t,res,marks){
+  const canvas=$(id),c=canvas.getContext('2d'),im=new Image();
+  im.onload=()=>{if(tag!==drawId)return;
+   c.fillStyle='#808080';c.fillRect(0,0,640,640);
+   const m=640/Math.max(im.width,im.height),w=im.width*m,h=im.height*m;
+   c.drawImage(im,(640-w)/2,(640-h)/2,w,h);
+   const visible=new Set(res.kept);
+   for(let i=0;i<64;i++){
+    const x=i%8*80,y=Math.floor(i/8)*80,k=t*64+i;
+    if($('mask').checked&&!visible.has(k)){c.fillStyle='rgba(5,23,32,.77)';c.fillRect(x,y,80,80)}
+    c.lineWidth=1;c.strokeStyle='rgba(255,255,255,.28)';c.strokeRect(x,y,80,80)
+   }
+   for(const [k,color] of marks){if(Math.floor(k/64)!==t)continue;c.strokeStyle=color;c.lineWidth=7;c.strokeRect(k%8*80+4,Math.floor(k%64/8)*80+4,72,72)}
+  };im.src=r.photos[t]
+ }
+ if(sel){
+  const [u,v,w]=sel,g=Math.floor(v/64),resp=r.response;
+  $('capa').textContent=name(f)+' · 原保留格 '+u%64;$('capb').textContent=name(g)+' · 配对格 '+v%64;
+  draw('a',f,r.results.single,[[u,'#11bba5'],[w,'#f4527c']]);draw('b',g,r.results.joint,[[v,'#ffb033'],[w,'#f4527c']]);
+  $('explain').textContent='两格标准化问题响应分别为 '+resp[u].toFixed(2)+' 和 '+resp[v].toFixed(2)+'，相差 '+Math.abs(resp[u]-resp[v]).toFixed(2)+'。为保留第二格，换出'+name(Math.floor(w/64))+'的第 '+w%64+' 格。'
+ }else{
+  $('capa').textContent=name(f)+' · 单点筛选';$('capb').textContent=name(f)+' · 完整策略';
+  draw('a',f,r.results.single,swaps.map(s=>[s[2],'#f4527c']));draw('b',f,r.results.joint,swaps.flatMap(s=>[[s[0],'#11bba5'],[s[1],'#ffb033']]));
+  $('explain').textContent='两侧保留总量相同。'+(swaps.length?'左侧红框为换出格，右侧绿框和橙框为受保护的位置。':'当前样本没有满足全部条件的替换。')
+ }
+ Array.from($('strip').children).forEach((el,i)=>el.classList.toggle('active',i===f||!!sel&&i===Math.floor(sel[1]/64)))
+}
+$('prev').onclick=()=>{idx=(idx+list.length/2-1)%(list.length/2);refresh()};$('next').onclick=()=>{idx=(idx+1)%(list.length/2);refresh()};
+$('zero').onclick=()=>{j=0;refresh()};$('one').onclick=()=>{j=1;refresh()};$('video').onclick=()=>init('video');$('image').onclick=()=>init('image');
+$('source').onchange=()=>{idx=Number($('source').value);refresh()};$('pair').onchange=()=>{pause();active=Number($('pair').value);paint()};
+$('mask').onchange=paint;$('compare').onclick=()=>{pause();active=-1;paint()};
+$('play').onclick=()=>{if(clock){pause();return}active=-1;f=0;paint();$('play').textContent='暂停';clock=setInterval(()=>{f=(f+1)%r.photos.length;paint()},700)};
+init('video')
+</script></body></html>
