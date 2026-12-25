@@ -38,7 +38,7 @@ footer{margin:20px 0 36px}summary{cursor:pointer;font-weight:600}details p{margi
 <div class="title"><div><h1>同一张图，换个问题会留下哪些区域？</h1><p class="hint" id="intro"></p></div>
 <div class="actions"><button id="history" class="on">实验回放</button><button id="live">本机推理</button></div></div>
 <section id="custom" class="panel" hidden><h2>用自己的图片提问</h2>
-<p id="offline">本页可离线回放全部记录。要处理新图片，请双击交付目录中的“启动本机推理.cmd”，在打开的本地页面选择本机推理。</p>
+<p id="offline">本页可离线回放全部记录。处理新图时，在项目目录用已配置的 Python 运行 <code>python -m vlm_lab.demo --records examples/gqa --port 8765</code>，再访问 http://127.0.0.1:8765/。</p>
 <form hidden id="form"><input type="file" accept="image/png,image/jpeg,image/webp" id="upload" required>
 <input type="text" id="prompt" placeholder="What color is the car?" maxlength="240" required aria-label="英文问题">
 <label>累计阈值 <input id="mass" type="number" min=".1" max=".99" step="any" style="width:90px"></label><button class="primary" id="submit">运行对比</button></form>
@@ -49,11 +49,12 @@ footer{margin:20px 0 36px}summary{cursor:pointer;font-weight:600}details p{margi
 <div class="layout" id="case"><article class="panel">
 <div class="flex"><strong id="imageId"></strong><span id="kind" class="hint"></span></div>
 <div class="views">
-<figure><div class="caption"><b>未压缩</b><span>576 个</span></div><canvas width="720" height="720" id="before" aria-label="完整图像"></canvas>
+<figure><div class="caption"><b id="leftMethod">未压缩</b><span id="leftCount">576 个</span></div><canvas width="720" height="720" id="before" aria-label="对照图像"></canvas>
 <div class="answer" id="a0"></div><figcaption id="t0"></figcaption></figure>
 <figure><div class="caption"><b id="method"></b><span id="k"></span></div><canvas width="720" height="720" id="after" aria-label="保留区域"></canvas>
 <div class="answer" id="a1"></div><figcaption id="t1"></figcaption></figure></div>
 <div class="checks"><label><input type="checkbox" id="shade" checked> 调暗未选区域</label><label id="blabel"><input type="checkbox" id="box"> 标出题干对象</label><label><input type="checkbox" id="grid"> 网格</label></div>
+<label id="matched"><input type="checkbox" id="compare"> 左侧改用相同选区直接删除，单独看融合的影响</label>
 <p id="legend" class="hint"></p></article>
 <article class="panel"><div class="flex"><div class="actions" id="qs"><button id="q0">问题 A</button><button id="q1">问题 B</button></div><small id="qid"></small></div>
 <p id="qtext"></p><div id="truth"></div><div class="line"></div>
@@ -62,7 +63,7 @@ footer{margin:20px 0 36px}summary{cursor:pointer;font-weight:600}details p{margi
 </article></div>
 <section class="panel"><div class="flex"><h2 id="heading">整组实验</h2><small>单图单问 · 贪心短答</small></div>
 <div class="table"><table><thead><tr><th>策略</th><th>答对</th><th>准确率</th><th>平均标记数</th><th>首标记中位数</th><th>峰值显存</th></tr></thead><tbody id="rows"></tbody></table></div>
-<p class="hint" style="margin-top:12px">时延包括图像预处理、传输、视觉编码与压缩。交换组需要另一问题的选区，表中省略其独立计时。显存取 PyTorch 已分配峰值。</p></section>
+<p class="hint" style="margin-top:12px">时延包括图像预处理、传输、视觉编码与压缩。主实验分两次运行，设备负载有波动，性能比较另见复测。交换组需要另一问题的选区，表中省略其独立计时。显存取 PyTorch 已分配峰值。</p></section>
 <footer><details><summary>数据与评测口径</summary><p class="hint">图像来自 Stanford GQA 验证集的同图双问子集。题干对象框互不相交，标注框只参与抽样和展示。答案按小写、去首尾标点、合并空白、去开头冠词后精确比对。即使语义接近，词形不同也可能判错。矩形框指向题干提到的物体，不能概括回答所需的全部区域。图像经居中补方和缩放，背景填充也占据网格。自定义图片仅在本机处理。</p></details></footer>
 </main>
 <script>
@@ -88,7 +89,7 @@ function draw(p,q,r){
  const [w,h]=p.size,z=720/Math.max(w,h),x=Math.floor((Math.max(w,h)-w)/2)*z,y=Math.floor((Math.max(w,h)-h)/2)*z;
  for(const name of ['before','after']){
   const c=$(name).getContext('2d');c.fillStyle='#7a7468';c.fillRect(0,0,720,720);c.drawImage(img,x,y,w*z,h*z);
-  if(name==='after'&&$('shade').checked){const k=new Set(r.kept);c.fillStyle='rgba(5,20,32,.79)';for(let b=0;b<576;b++)if(!k.has(b))c.fillRect(b%24*30,Math.floor(b/24)*30,30,30)}
+  if((name==='after'||(!$('matched').hidden&&$('compare').checked))&&$('shade').checked){const k=new Set(r.kept);c.fillStyle='rgba(5,20,32,.79)';for(let b=0;b<576;b++)if(!k.has(b))c.fillRect(b%24*30,Math.floor(b/24)*30,30,30)}
   if($('grid').checked){c.strokeStyle='rgba(255,255,255,.33)';c.lineWidth=1;for(let b=0;b<576;b++)c.strokeRect(b%24*30,Math.floor(b/24)*30,30,30)}
   if(q.box&&$('box').checked){const [a,b,d,e]=q.box;c.lineWidth=6;c.strokeStyle='#ffd44a';c.strokeRect(x+a*w*z,y+b*h*z,d*w*z,e*h*z)}
  }}; img.src=p.photo
@@ -99,7 +100,10 @@ function show(){
  $('case').hidden=!p||!p.rows[j].results[m];$('qs').hidden=$('blabel').hidden=live;
  if(!live)$('index').textContent=pool.length?(i+1)+' / '+pool.length:'无匹配';
  if($('case').hidden)return;
- const q=p.rows[j],base=q.results.full,r=q.results[m];
+ $('matched').hidden=live||m!=='fusion';
+ const compare=!$('matched').hidden&&$('compare').checked;
+ const q=p.rows[j],base=q.results[compare?'adaptive':'full'],r=q.results[m];
+ $('leftMethod').textContent=compare?'直接删除':'未压缩';$('leftCount').textContent=base.count+' 个';
  $('q0').classList.toggle('on',j===0);$('q1').classList.toggle('on',j===1);
  $('qtext').textContent=q.question;$('imageId').textContent=live?p.image:'GQA　'+p.image;$('kind').textContent=q.kind;$('qid').textContent=live?'英文短答':'题号 '+q.qid;
  $('truth').textContent=live?'无参考答案':'参考答案　'+q.answer;
@@ -115,10 +119,10 @@ function show(){
 }
 function match(q){const a=q.results;return ({all:true,gain:a.fusion.correct&&!a.adaptive.correct,loss:!a.fusion.correct&&a.adaptive.correct,swap:a.fixed.correct!==a.swap.correct,flip:a.full.correct!==a.fusion.correct})[$('filter').value]}
 function move(step){if(pool.length){i=(i+step+pool.length)%pool.length;j=pool[i].rows.findIndex(match)}show()}
-$('filter').onchange=()=>{pool=pairs.filter(p=>p.rows.some(match));i=0;$('mode').value=$('filter').value==='swap'?'swap':'fusion';move(0)};
+$('filter').onchange=()=>{pool=pairs.filter(p=>p.rows.some(match));i=0;$('compare').checked=['gain','loss'].includes($('filter').value);$('mode').value=$('filter').value==='swap'?'swap':'fusion';move(0)};
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 $('q0').onclick=()=>{j=0;show()};$('q1').onclick=()=>{j=1;show()};
-for(const key of ['grid','box','shade','mode'])$(key).onchange=show;
+for(const key of ['grid','box','shade','mode','compare'])$(key).onchange=show;
 function switchView(flag){
  if(flag&&!D.nonce){$('custom').hidden=false;return}
  live=flag;j=0;$('live').classList.toggle('on',live);$('history').classList.toggle('on',!live);$('custom').hidden=!live;
