@@ -1,6 +1,7 @@
 """LLaVA-1.5-7B batch-one inference with a single prefill and aligned KV cache."""
 import time
 from contextlib import contextmanager
+from dataclasses import replace
 from pathlib import Path
 
 import torch
@@ -91,9 +92,11 @@ class Runner:
 
     @torch.inference_mode()
     def run(self, image, question, mode="full", cfg=Policy(), budget=192, override=None,
-            limit=6, profile=False, score_only=False):
+            limit=6, profile=False, score_only=False, *, guide=None):
         if mode not in MODES or (mode == "swap") != (override is not None):
             raise ValueError("Specify an override only for swap")
+        if guide is not None and (mode != "adaptive" or score_only):
+            raise ValueError("Contrast selection requires adaptive answer generation")
         if not 1 <= limit <= 32:
             raise ValueError("Invalid answer length")
         torch.cuda.synchronize()
@@ -129,6 +132,7 @@ class Runner:
         next_pos = len(positions)
         depth = 0
         fused = 0
+        plan = None
         mark("project")
         if mode in ("adaptive", "fusion", "fixed", "swap"):
             depth = cfg.depth
@@ -143,7 +147,13 @@ class Runner:
             scores = question_score(q, keys, sal, cfg)
             if score_only:
                 return scores.cpu()
-            if mode == "swap":
+            if guide is not None:
+                # Keep the established budget rule. Only the locations and
+                # source-to-destination assignments differ across ablations.
+                raw = question_score(q, keys, sal, replace(cfg, prior=0.))
+                plan = guide.select(visual, raw, len(select(scores, cfg)))
+                kept = torch.tensor(plan.kept, device=device, dtype=torch.long)
+            elif mode == "swap":
                 if len(override) != budget or len(set(override)) != budget or min(override) < 0 or max(override) >= PATCHES:
                     raise ValueError("Invalid swapped patches")
                 kept = torch.tensor(sorted(override), device=device)
@@ -155,7 +165,11 @@ class Runner:
             shrink(cache, indices, depth)
             old = x[0, first:end]
             x = x.index_select(1, indices)
-            if mode == "fusion":
+            if plan is not None and plan.links:
+                from .evidence import apply_plan
+                x[0, first:first+count] = apply_plan(old, plan)
+                fused = len(plan.links)
+            elif mode == "fusion":
                 values, fused = merge(old, visual, kept, cfg)
                 x[0, first:first+count] = values
             del old, saved, q, keys
@@ -173,10 +187,14 @@ class Runner:
             token = self.net.lm_head(self.lm.norm(x)).argmax(-1)
             generated.append(token.item())
         elapsed = (time.perf_counter()-start)*1000
-        return dict(prediction=self.proc.tokenizer.decode(generated, skip_special_tokens=True).strip(),
+        result = dict(prediction=self.proc.tokenizer.decode(generated, skip_special_tokens=True).strip(),
                     ids=generated, kept=kept.tolist(), count=count, fused=int(fused),
                     ttft=round(ttft, 3), elapsed=round(elapsed, 3),
                     mib=round(torch.cuda.max_memory_allocated()/2**20, 2), stages=stages)
+        if plan is not None:
+            result.update(links=plan.links, swaps=plan.swaps, response=plan.response.tolist(),
+                          score=plan.score.tolist())
+        return result
 
     @torch.inference_mode()
     def reference(self, image, question):
