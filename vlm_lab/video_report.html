@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>倒放对照实验 · VLM Token Lab</title>
+<style>
+:root{--ink:#102c3c;--quiet:#526b76;--green:#00695a;--line:#d6e0df;--sky:#eef5f5;--rose:#a23c31}
+*{box-sizing:border-box}body{margin:0;background:#f4f7f7;color:var(--ink);font:15px/1.56 "Segoe UI","Microsoft YaHei",sans-serif}
+main,.bar{margin:auto;width:min(1220px,94vw)}header{background:#102c3c;color:white}
+.bar,.flex,nav,.group,.score,.thumbs,.stage,.metric,.badge,.label{display:flex;align-items:center;gap:10px}
+.bar,.flex,nav,.stage,.score{justify-content:space-between}.bar{min-height:58px;font-size:13px;color:#cde1e4}.bar strong{color:#fff;letter-spacing:1.2px}
+.brand{width:31px;height:31px;background:#1bd6b3;display:grid;place-items:center;font:24px/1 Arial;border-radius:9px;color:#0d343b}
+h1{font-size:clamp(23px,2.5vw,32px);line-height:1.35;margin:0 0 4px;letter-spacing:-.5px}
+h2{font-size:18px;margin:0}p{margin:0}.quiet,small,footer{color:var(--quiet);font-size:13px}.intro{margin:24px 0 18px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.metric,article,nav,section{border:1px solid var(--line);background:white;border-radius:12px}
+.metric{display:block;padding:12px 18px}.metric b{display:block;font:600 25px/1.5 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.metric small{display:block}.metric:first-child{background:#113d48;color:#fff;border-color:#113d48}
+.metric:first-child small{color:#cce0e6}nav{gap:10px;padding:12px 16px;margin-bottom:14px;flex-wrap:wrap}
+button,select{font:inherit;font-size:14px;background:white;border:1px solid #b8cbce;border-radius:7px;padding:7px 11px;color:var(--ink);cursor:pointer;max-width:100%}
+button:hover,select:hover{border-color:var(--green)}button.solid{background:var(--green);color:white;border-color:var(--green)}
+button:disabled{opacity:.5;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffb400;outline-offset:2px}
+.group,.flex{flex-wrap:wrap}.group{gap:7px}label{font-size:14px}input{accent-color:var(--green)}.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(320px,1fr);gap:14px}
+article,section{padding:18px;min-width:0}.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 8px}
+canvas{width:100%;display:block;aspect-ratio:1;border-radius:7px;background:#d8e6e3}
+.stage{margin-bottom:7px;font-size:14px}.stage strong{color:var(--green)}.stage small{font-variant-numeric:tabular-nums}
+#slider{width:100%;margin:0;cursor:pointer}.thumbs{margin:8px 0;display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+.thumbs button{padding:2px;border:2px solid transparent;line-height:1}.thumbs img{display:block;width:100%;border-radius:4px}
+.thumbs button.active{border-color:var(--green)}
+.legend{margin-top:12px;font-size:13px;color:var(--quiet)}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:4px}
+.badge{display:inline-block;color:var(--green);font-size:12px;font-weight:600;border-radius:5px;padding:3px 8px;background:#e6f4ef}
+p.question{margin:16px 0 10px;font-weight:600;font-size:17px;line-height:1.45;overflow-wrap:anywhere}
+.option{display:flex;gap:8px;margin:5px 0;font-size:14px;overflow-wrap:anywhere}
+.option b{flex:none;display:grid;place-items:center;background:var(--sky);font-size:12px;color:#41606b;width:22px;height:22px;border-radius:5px}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.score{font-size:14px;gap:6px;display:grid;grid-template-columns:1fr 56px 56px;text-align:center;margin:9px 0}
+.score span:first-child{text-align:left;overflow-wrap:anywhere}.score b{border-radius:5px;padding:3px 5px;font-weight:600}
+.ok{background:#e5f6ed;color:#036353}.err{background:#fff0e9;color:var(--rose)}
+.note{border-radius:8px;background:#edf6f5;color:#21534e;padding:12px 14px;font-size:13px;margin:12px 0 0}
+.note b{display:block;margin-bottom:4px}#detail{font-size:13px;line-height:1.65}.control small{display:block}#rangeinfo{font-size:14px;font-variant-numeric:tabular-nums}
+section{margin:16px 0}.scroll{overflow-x:auto;max-width:100%;margin-top:10px}table{border-collapse:collapse;font-size:14px;text-align:right;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid #e6eded;padding:9px 11px}thead{color:var(--quiet);background:#f4f7f7}td:first-child,th:first-child{text-align:left}
+td button{background:none;padding:0;border:0;color:var(--green)}td button:hover{text-decoration:underline}
+tr.current{background:#e7f5f0}tr.current td button{font-weight:700}.fine{margin-top:10px}.pill{font:600 13px/1.7 "Segoe UI";color:#366061;background:#e3efef;padding:3px 9px;border-radius:20px}
+#count{margin-left:4px}footer{padding-bottom:35px}.statline{padding:8px 0;border-top:1px solid var(--line)}summary{cursor:pointer;color:var(--green);font-weight:600}details{margin:16px 0 0}
+[hidden]{display:none!important}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.metric{padding:10px 14px}.intro{margin:17px 0 10px}.intro .pill{display:none}}
+@media(max-width:620px){main,.bar{width:94vw}.bar{font-size:12px}.brand{width:27px;height:27px}.bar .long{display:none}.metrics{gap:7px;margin:11px 0}.metric{padding:8px 10px}.metric b{font-size:21px}.metric small{font-size:12px}article,section,nav{padding:12px}.views{gap:6px}.stage{display:block}.stage small{display:block;font-size:11px}button,select{padding:6px 8px;font-size:13px}.group{gap:5px}.legend{font-size:12px}.thumbs{gap:2px}.thumbs button{padding:0}h2{font-size:16px}.group.control{display:grid;grid-template-columns:repeat(2,1fr);width:100%}#source{max-width:160px}.opt{flex:1;min-width:0}.opt select{width:100%}td,th{padding:7px 8px}.bar strong{font-size:12px}.intro p{font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="bar"><div class="group"><span aria-hidden="true" class="brand">⇄</span><strong>VLM TOKEN LAB</strong></div>
+<span><span class="long">SmolVLM2-256M　/　</span>TempCompass · <span id="split"></span></span></div></header>
+<main>
+<div class="intro flex"><div><h1>视频倒放后，模型改答案了吗？</h1>
+<p class="quiet">同一道题，两个播放方向。比较相同保留数量下的答案，再看哪些图块被换入或融合。</p></div>
+<span class="pill" id="size"></span></div>
+<div class="metrics">
+<div class="metric"><small>当前方案 · 平均保留量</small><b id="k"></b><small id="ratio"></small></div>
+<div class="metric"><small>当前方案 · 答对题数</small><b id="hit"></b><small id="base"></small></div>
+<div class="metric"><small>正放与倒放都答对</small><b id="both"></b><small id="different"></small></div>
+<div class="metric"><small>首标记时延中位数</small><b id="ms"></b><small id="msBase"></small></div>
+</div>
+<nav aria-label="方案与样本">
+<div class="group control">
+<label class="opt"><small>当前方案</small><select id="method"></select></label>
+<label class="opt"><small>对照方案</small><select id="baseline"></select></label>
+</div>
+<div class="group"><select aria-label="按答案变化筛选" id="filter"><option value="all">全部样本</option><option value="gain">有改对的题</option><option value="loss">有改错的题</option><option value="both">两边全对</option><option value="changed">正反回答不同</option><option value="direction">运动方向</option><option value="attribute_change">属性变化</option></select>
+<span class="quiet" id="count"></span></div>
+<div class="group"><button id="prev" aria-label="上一对">上一对</button><select aria-label="样本编号" id="source"></select><button id="next" aria-label="下一对">下一对</button></div>
+</nav>
+<section hidden id="empty">当前条件没有匹配的视频对。<button id="clear">显示全部样本</button></section>
+<div class="group" id="cases" hidden style="margin:0 0 14px"><span class="quiet">快速查看</span>
+<button id="wind">第 54 对 · 风机旋转</button><button id="sun">第 9 对 · 太阳升降</button></div>
+<div class="grid" id="replay">
+<article><div class="flex"><h2 id="sample"></h2><label><input type="checkbox" id="mask" checked> 调暗未保留图块</label></div>
+<div class="views">
+<div><div class="stage"><strong>正放</strong><small id="time0"></small></div><canvas width="512" height="512" id="left" aria-label="正放帧及保留图块"></canvas></div>
+<div><div class="stage"><strong>倒放</strong><small id="time1"></small></div><canvas width="512" height="512" id="right" aria-label="倒放帧及保留图块"></canvas></div>
+</div>
+<div class="flex"><button class="solid" id="play">播放抽帧</button><span id="rangeinfo"></span><label><input type="checkbox" id="marks" checked> 标出变化</label></div>
+<div class="thumbs" id="strip"></div>
+<input type="range" aria-label="选取帧" min="0" max="7" value="0" id="slider">
+<div class="group legend"><span><i style="--c:#078d7f"></i>成对保留的锚点</span>　<span><i style="--c:#f0a52c"></i>换入的邻居</span>　<span><i style="--c:#bc539f"></i>接收融合信息的位置</span></div>
+<p class="quiet fine" id="detail"></p>
+<div class="note" id="explain" aria-live="polite"></div>
+</article>
+<article><div class="flex"><span class="badge" id="kind"></span><small id="ref"></small></div>
+<p class="question" id="q"></p><div id="options"></div><hr>
+<div class="score quiet"><span>按原题选项判分</span><span>正放</span><span>倒放</span></div>
+<div id="answers"></div>
+<div class="note" id="diff"></div>
+<details><summary>倒序阅读同一批图块</summary>
+<p class="quiet fine">在每段视频内部反转八个帧块，图块内容不变。下表显示当前方案的原分数减倒序分数，数值越大表示该选项越偏向原顺序。此诊断额外推理一次，不计入主结果。</p><div id="delta"></div></details>
+</article>
+</div>
+<section>
+<div class="flex"><h2>全部方案的整体表现</h2><span class="quiet">点击方案名切换上方回放，筛选只影响回放样本。</span></div>
+<div class="scroll"><table><thead><tr><th>方案</th><th>答对题数</th><th>准确率</th><th>两边全对</th><th>回答改变</th><th>换入 / 段</th><th>融合 / 段</th><th>中位数 ms</th><th>P95 ms</th><th>峰值 MiB</th></tr></thead><tbody id="methods"></tbody></table></div>
+<p class="quiet fine">回答改变指同一题在两个官方版本上的选择不同。首标记时延从内存中的八帧画面开始，包含预处理、视觉编码、问题探测、压缩和预测。只对五种方案独立复测，每种 24 次。显卡同期有其他负载，耗时仅反映本次运行。横线表示未测量。</p>
+<details><summary>查看三组主要对照的区间估计</summary>
+<div id="intervals" class="fine"></div><p class="quiet">以源视频为单位重采样 5,000 次。区间跨过 0 时，本次样本不足以确定差异方向。两题共享一个源视频。</p></details>
+<details id="recheck" hidden><summary>相同样本的独立计时复测</summary><div id="second" class="fine"></div>
+<p class="quiet">复用首轮的 8 段视频、预热步骤和方法顺序。两轮分别报告，未按表现筛选。</p></details>
+</section>
+<footer>实验 07　·　每段视频独立抽取八帧，按同一时间进度展示两段视频。抽帧缩略图已嵌入本页。仅供本地研究与答辩查阅。</footer>
+</main>
+<script>
+"use strict";
+const data=/*DATA*/null, S=data.stats, pairs=data.pairs, modes=S.methods;
+const names={full:'未压缩',frame:'逐帧等额',single:'单向 · 单点',pair:'单向 · 仅成对',merge:'单向 · 仅融合',joint:'单向 · 成对与融合',dual_single:'双向 · 单点',dual_pair:'双向 · 仅成对',dual_merge:'双向 · 仅融合',dual:'双向 · 成对与融合'};
+const $=id=>document.getElementById(id), set=(id,text)=>$(id).textContent=text;
+const make=(tag,text,cls='')=>{const el=document.createElement(tag);el.textContent=text;el.className=cls;return el};
+const pct=n=>(100*n/S.n).toFixed(1)+'%', signed=n=>(n>0?'+':'')+n.toFixed(2);
+let mode='dual',base='joint',idx=0,frame=0,visible=[],timer=null,version=0;
+const title=S.split==='test'?'留出集':'开发集';
+if(S.recheck){
+ $('recheck').hidden=false;
+ for(const [key,value] of Object.entries(S.recheck.times)){
+  $('second').append(make('div',names[key]+'　中位数 '+value.median_ms.toFixed(1)+' ms　P95 '+value.p95_ms.toFixed(1)+' ms','statline'))
+ }
+}
+if(S.split==='test'&&pairs[53]?.source==='1067268403'&&pairs[8]?.source==='1081092839'){
+ $('cases').hidden=false;
+ function go(i,other){
+  $('filter').value='all';$('method').value='dual';$('baseline').value=other;idx=i;refresh()
+ }
+ $('wind').onclick=()=>go(53,'dual_single');$('sun').onclick=()=>go(8,'joint')
+}
+set('split',title);set('size',S.sources+' 对视频　/　'+S.n+' 次作答');
+for(const key of Object.keys(names)){
+ for(const el of [$('method'),$('baseline')]) el.add(new Option(names[key],key));
+ const x=modes[key],t=x.time;
+ const tr=make('tr',''),cell=make('td',''),b=make('button',names[key]);
+ b.onclick=()=>{$('method').value=key;refresh();$('method').scrollIntoView({block:'center'})};cell.append(b);tr.append(cell);tr.id='row-'+key;
+ for(const v of [x.correct,pct(x.correct),x.both,x.different,(x.swaps/S.n).toFixed(1),(x.links/S.n).toFixed(1),...(t?[t.median_ms,t.p95_ms,t.peak_mib].map(y=>y.toFixed(1)):['—','—','—'])])tr.append(make('td',v));
+ $('methods').append(tr)
+}
+for(const key of ['joint-single','dual-dual_single','dual-joint']){
+ const [a,b]=key.split('-'),c=S.contrasts[key].answer;
+ $('intervals').append(make('div',names[a]+' 对比 '+names[b]+'　'+signed(c.pp)+' 个百分点　95% 区间 ['+signed(c.low)+', '+signed(c.high)+']','statline'))
+}
+if(S.recheck){
+ const e=S.recheck.permutations['dual-dual_single'];
+ $('intervals').append(make('p','双向组合相对双向单点仅有 '+(e.improved+e.degraded)+' 个源视频的答对数改变。补充的双侧配对置换检验 p = '+e.p+'，样本仍少。','quiet fine'))
+}
+$('method').value=mode;$('baseline').value=base;
+function stop(){clearInterval(timer);timer=null;set('play','播放抽帧')}
+function refresh(){
+ stop();mode=$('method').value;base=$('baseline').value;
+ if(mode===base){base=mode==='full'?'single':'full';$('baseline').value=base}
+ for(const k in names)$('row-'+k).className=k===mode?'current':'';
+ set('k',(mode==='full'?'512':S.k.toFixed(1))+' / 512');set('ratio',mode==='full'?'完整视觉序列':'平均减少 '+(100-S.retained_pct).toFixed(1)+'% 视觉标记');
+ const x=modes[mode],b=modes[base];set('hit',x.correct+' / '+S.n);set('base','对照 '+b.correct+' 题 · '+signed(100*(x.correct-b.correct)/S.n)+' 个百分点');
+ set('both',x.both+' / '+S.sources);set('different','正反回答不同 '+x.different+' 对');
+ set('ms',x.time?x.time.median_ms.toFixed(1)+' ms':'未独立计时');set('msBase','未压缩 '+modes.full.time.median_ms.toFixed(1)+' ms');
+ const filter=$('filter').value;
+ visible=pairs.map((_,i)=>i).filter(i=>{
+  const pair=pairs[i],r=pair.rows.map(row=>row.modes[mode]),p=pair.rows.map(row=>row.modes[base]);
+  return filter==='all'||filter===pair.dim||(filter==='gain'&&r.some((z,j)=>z.correct&&!p[j].correct))||
+  (filter==='loss'&&r.some((z,j)=>!z.correct&&p[j].correct))||(filter==='both'&&r.every(z=>z.correct))||(filter==='changed'&&r[0].pred!==r[1].pred)
+ });
+ set('count',visible.length+' 对');$('source').replaceChildren();for(const i of visible)$('source').add(new Option('第 '+(i+1)+' 对 · '+pairs[i].source,i));
+ for(const id of ['prev','next'])$(id).disabled=visible.length<2;
+ $('replay').hidden=!visible.length;$('empty').hidden=!!visible.length;
+ if(visible.length) show(visible.includes(idx)?idx:visible[0]);else version++
+}
+function show(i){
+ stop();idx=i;frame=0;$('source').value=i;
+ const p=pairs[idx],rows=p.rows;set('sample','第 '+(idx+1)+' 对 · '+names[mode]);set('kind',p.dim==='direction'?'运动方向':'属性变化');set('ref','来源编号 '+p.source);
+ const [q,...opts]=p.question.split('\n');set('q',q);$('options').replaceChildren();
+ opts.forEach(s=>{const el=make('div','','option');el.append(make('b',s[0]),make('span',s.slice(3)));$('options').append(el)});
+ $('answers').replaceChildren();const truth=make('div','','score');truth.append(make('span','标准答案'),...rows.map(z=>make('b',z.truth)));$('answers').append(truth);
+ for(const m of new Set([mode,base,'full'])){
+  const l=make('div','','score');l.append(make('span',names[m]));
+  for(const row of rows){const x=row.modes[m];l.append(make('b',x.pred+(x.correct?' ✓':' ×'),x.correct?'ok':'err'))}
+  $('answers').append(l)
+ }
+ const changes=rows.map(row=>Number(row.modes[mode].correct)-Number(row.modes[base].correct));
+ const cur=rows.map(r=>r.modes[mode]);const msg=cur[0].pred===cur[1].pred?'两个方向选择相同。':cur.every(x=>x.correct)?'两个方向均答对。':'两个方向选择不同，仍有错误。';
+ $('diff').replaceChildren(make('b',msg),make('span','相对对照方案，正放'+['改错','对错不变','改对'][1+changes[0]]+'，倒放'+['改错','对错不变','改对'][1+changes[1]]+'。两段分别保留 '+rows.map(r=>mode==='full'?512:r.k).join('、')+' 个图块。'));
+ $('delta').replaceChildren();
+ for(const [k,c] of [...rows[0].choices].entries()){
+  const l=make('div','','score');l.append(make('span','选项 '+c),...cur.map(x=>make('b',signed(x.logits[k]-x.back[k]),x.delta_pred===c?'badge':'')));$('delta').append(l)
+ }
+ $('strip').replaceChildren();
+ rows[0].frames.forEach((src,j)=>{const b=make('button',''),im=new Image();im.src=src;im.alt='正放第 '+(j+1)+' 帧';b.onclick=()=>{stop();frame=j;draw()};b.append(im);$('strip').append(b)});
+ draw()
+}
+function draw(){
+ const seq=++version,info=[];let example=null;
+ $('slider').value=frame;set('rangeinfo','第 '+(frame+1)+' 帧 / 8');
+ Array.from($('strip').children).forEach((el,i)=>el.classList.toggle('active',i===frame));
+ pairs[idx].rows.forEach((row,j)=>{
+  const r=row.modes[mode],c=$(j?'right':'left').getContext('2d'),im=new Image();
+  const subset=r.kept.filter(k=>Math.floor(k/64)===frame);
+  const count=mode==='full'?64:subset.length;
+  set('time'+j,row.times[frame].toFixed(2)+' 秒 · 保留 '+count+'/64 格');
+  const incoming=r.swaps.filter(x=>Math.floor(x[1]/64)===frame).length;
+  const merged=r.links.filter(x=>Math.floor(x[1]/64)===frame).length;
+  const rescue=r.swaps.find(x=>Math.floor(x[1]/64)===frame);
+  const link=r.links.find(x=>Math.floor(x[1]/64)===frame);
+  if(rescue&&(!example||!example.rescue))example={row,j,rescue,edge:rescue};
+  else if(link&&!example)example={row,j,edge:link};
+  info.push((j?'倒放':'正放')+'当前帧换入 '+incoming+' 格，接收 '+merged+' 格的信息');
+  c.clearRect(0,0,512,512);
+  im.onload=()=>{
+   if(seq!==version)return;
+   c.drawImage(im,0,0,512,512);const kept=new Set(subset);
+   if($('mask').checked&&mode!=='full'){
+    for(let k=0;k<64;k++){
+     const x=k%8*64,y=Math.floor(k/8)*64;
+     if(!kept.has(frame*64+k)){c.fillStyle='rgba(5,22,31,.72)';c.fillRect(x,y,64,64)}
+     c.strokeStyle='rgba(250,255,255,.32)';c.lineWidth=1;c.strokeRect(x,y,64,64)
+    }
+   }
+   if($('marks').checked){
+    for(const [a,b] of r.swaps)for(const [k,col] of [[a,'#12efc9'],[b,'#ffc03d']]){
+     if(Math.floor(k/64)!==frame)continue;
+     c.lineWidth=5;c.strokeStyle=col;c.strokeRect(k%8*64+3,Math.floor(k%64/8)*64+3,58,58)
+    }
+    for(const k of new Set(r.links.map(t=>t[1]))){
+     if(Math.floor(k/64)!==frame)continue;
+     c.beginPath();c.arc(k%8*64+48,Math.floor(k%64/8)*64+16,6,0,2*Math.PI);c.fillStyle='#d554bd';c.fill();c.lineWidth=2;c.strokeStyle='#fff';c.stroke()
+    }
+   }
+  };im.src=row.frames[frame]
+ });set('detail',info.join('。')+'。');
+ const box=$('explain');box.hidden=!example;
+ if(example){
+  const {row,j,edge,rescue}=example,[a,b,c]=edge;
+  const cell=k=>'第 '+(1+Math.floor(k/64))+' 帧的第 '+(k%64+1)+' 格';
+  const [f,r]=row.responses.map(v=>Math.abs(v[a]-v[b]).toFixed(3));
+  const why=mode.startsWith('dual')?'正、反向响应差为 '+f+' 和 '+r:'正向响应差为 '+f;
+  const title=(j?'倒放':'正放')+' · '+(rescue?'为什么同时保留两格？':'为什么这两格能融合？');
+  const reason=rescue?why+'，达到 0.85 的保留门槛。保留'+cell(a)+'，换入'+cell(b)+'，换出'+cell(c)+'。':
+    why+'，满足不超过 0.30 的融合条件。'+cell(a)+'将信息传给'+cell(b)+'。';
+  box.replaceChildren(make('b',title),make('span',reason+'格号从左上角开始，逐行编号 1 至 64。'))
+ }
+}
+$('play').onclick=()=>{if(timer){stop();return}set('play','暂停');timer=setInterval(()=>{frame=(frame+1)%8;draw()},750)};
+$('slider').oninput=()=>{stop();frame=Number($('slider').value);draw()};
+$('prev').onclick=()=>show(visible[(visible.indexOf(idx)-1+visible.length)%visible.length]);
+$('next').onclick=()=>show(visible[(visible.indexOf(idx)+1)%visible.length]);
+$('source').onchange=()=>show(Number($('source').value));
+$('clear').onclick=()=>{$('filter').value='all';refresh()};
+$('method').onchange=$('baseline').onchange=$('filter').onchange=refresh;
+$('mask').onchange=$('marks').onchange=draw;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});refresh();
+</script>
+</body>
+</html>

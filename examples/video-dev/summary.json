@@ -1,0 +1,560 @@
+{
+  "split": "dev",
+  "sources": 12,
+  "n": 24,
+  "k": 180.2083,
+  "min_k": 163,
+  "max_k": 204,
+  "retained_pct": 35.1969,
+  "answer_letters": {
+    "C": 14,
+    "D": 3,
+    "A": 6,
+    "B": 1
+  },
+  "methods": {
+    "full": {
+      "correct": 9,
+      "accuracy": 37.5,
+      "both": 0,
+      "different": 1,
+      "delta_correct": 9,
+      "delta_both": 2,
+      "logit_rmse": 0.0,
+      "swaps": 0,
+      "links": 0,
+      "temporal_swaps": 0,
+      "temporal_links": 0,
+      "by_kind": {
+        "attribute_change": [
+          2,
+          4
+        ],
+        "direction": [
+          7,
+          20
+        ]
+      },
+      "time": {
+        "n": 24,
+        "median_ms": 627.7625,
+        "p95_ms": 843.7826,
+        "peak_mib": 714.977,
+        "changed": 0
+      }
+    },
+    "frame": {
+      "correct": 7,
+      "accuracy": 29.1667,
+      "both": 0,
+      "different": 2,
+      "delta_correct": 7,
+      "delta_both": 0,
+      "logit_rmse": 0.108013,
+      "swaps": 0,
+      "links": 0,
+      "temporal_swaps": 0,
+      "temporal_links": 0,
+      "by_kind": {
+        "attribute_change": [
+          2,
+          4
+        ],
+        "direction": [
+          5,
+          20
+        ]
+      },
+      "time": {
+        "n": 24,
+        "median_ms": 562.5605,
+        "p95_ms": 1247.5043,
+        "peak_mib": 714.977,
+        "changed": 0
+      }
+    },
+    "single": {
+      "correct": 9,
+      "accuracy": 37.5,
+      "both": 0,
+      "different": 1,
+      "delta_correct": 7,
+      "delta_both": 0,
+      "logit_rmse": 0.185743,
+      "swaps": 0,
+      "links": 0,
+      "temporal_swaps": 0,
+      "temporal_links": 0,
+      "by_kind": {
+        "attribute_change": [
+          2,
+          4
+        ],
+        "direction": [
+          7,
+          20
+        ]
+      },
+      "time": {
+        "n": 24,
+        "median_ms": 554.2815,
+        "p95_ms": 846.7198,
+        "peak_mib": 714.977,
+        "changed": 0
+      }
+    },
+    "pair": {
+      "correct": 8,
+      "accuracy": 33.3333,
+      "both": 0,
+      "different": 2,
+      "delta_correct": 7,
+      "delta_both": 0,
+      "logit_rmse": 0.182577,
+      "swaps": 253,
+      "links": 0,
+      "temporal_swaps": 216,
+      "temporal_links": 0,
+      "by_kind": {
+        "attribute_change": [
+          2,
+          4
+        ],
+        "direction": [
+          6,
+          20
+        ]
+      }
+    },
+    "merge": {
+      "correct": 8,
+      "accuracy": 33.3333,
+      "both": 0,
+      "different": 2,
+      "delta_correct": 7,
+      "delta_both": 0,
+      "logit_rmse": 0.183911,
+      "swaps": 0,
+      "links": 2284,
+      "temporal_swaps": 0,
+      "temporal_links": 1458,
+      "by_kind": {
+        "attribute_change": [
+          2,
+          4
+        ],
+        "direction": [
+          6,
+          20
+        ]
+      }
+    },
+    "joint": {
+      "correct": 7,
+      "accuracy": 29.1667,
+      "both": 0,
+      "different": 3,
+      "delta_correct": 6,
+      "delta_both": 0,
+      "logit_rmse": 0.183916,
+      "swaps": 253,
+      "links": 2511,
+      "temporal_swaps": 216,
+      "temporal_links": 1564,
+      "by_kind": {
+        "attribute_change": [
+          2,
+          4
+        ],
+        "direction": [
+          5,
+          20
+        ]
+      },
+      "time": {
+        "n": 24,
+        "median_ms": 595.809,
+        "p95_ms": 789.9327,
+        "peak_mib": 714.977,
+        "changed": 0
+      }
+    },
+    "dual_single": {
+      "correct": 8,
+      "accuracy": 33.3333,
+      "both": 0,
+      "different": 0,
+      "delta_correct": 7,
+      "delta_both": 1,
+      "logit_rmse": 0.086446,
+      "swaps": 0,
+      "links": 0,
+      "temporal_swaps": 0,
+      "temporal_links": 0,
+      "by_kind": {
+        "attribute_change": [
+          2,
+          4
+        ],
+        "direction": [
+          6,
+          20
+        ]
+      }
+    },
+    "dual_pair": {
+      "correct": 8,
+      "accuracy": 33.3333,
+      "both": 0,
+      "different": 0,
+      "delta_correct": 8,
+      "delta_both": 2,
+      "logit_rmse": 0.093921,
+      "swaps": 231,
+      "links": 0,
+      "temporal_swaps": 208,
+      "temporal_links": 0,
+      "by_kind": {
+        "attribute_change": [
+          2,
+          4
+        ],
+        "direction": [
+          6,
+          20
+        ]
+      }
+    },
+    "dual_merge": {
+      "correct": 6,
+      "accuracy": 25.0,
+      "both": 0,
+      "different": 2,
+      "delta_correct": 7,
+      "delta_both": 1,
+      "logit_rmse": 0.083068,
+      "swaps": 0,
+      "links": 976,
+      "temporal_swaps": 0,
+      "temporal_links": 500,
+      "by_kind": {
+        "attribute_change": [
+          1,
+          4
+        ],
+        "direction": [
+          5,
+          20
+        ]
+      }
+    },
+    "dual": {
+      "correct": 8,
+      "accuracy": 33.3333,
+      "both": 0,
+      "different": 1,
+      "delta_correct": 7,
+      "delta_both": 2,
+      "logit_rmse": 0.094564,
+      "swaps": 231,
+      "links": 1047,
+      "temporal_swaps": 208,
+      "temporal_links": 517,
+      "by_kind": {
+        "attribute_change": [
+          2,
+          4
+        ],
+        "direction": [
+          6,
+          20
+        ]
+      },
+      "time": {
+        "n": 24,
+        "median_ms": 659.2095,
+        "p95_ms": 796.9944,
+        "peak_mib": 714.977,
+        "changed": 0
+      }
+    }
+  },
+  "contrasts": {
+    "joint-single": {
+      "answer": {
+        "gain": 0,
+        "loss": 2,
+        "pp": -8.3333,
+        "low": -20.8333,
+        "high": 0.0
+      },
+      "both": {
+        "gain": 0,
+        "loss": 0,
+        "pp": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "delta": {
+        "gain": 0,
+        "loss": 1,
+        "pp": -4.1667,
+        "low": -12.5,
+        "high": 0.0
+      }
+    },
+    "dual-dual_single": {
+      "answer": {
+        "gain": 0,
+        "loss": 0,
+        "pp": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "both": {
+        "gain": 0,
+        "loss": 0,
+        "pp": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "delta": {
+        "gain": 2,
+        "loss": 2,
+        "pp": 0.0,
+        "low": -16.6667,
+        "high": 16.6667
+      }
+    },
+    "dual-joint": {
+      "answer": {
+        "gain": 3,
+        "loss": 2,
+        "pp": 4.1667,
+        "low": 0.0,
+        "high": 12.5
+      },
+      "both": {
+        "gain": 0,
+        "loss": 0,
+        "pp": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "delta": {
+        "gain": 4,
+        "loss": 3,
+        "pp": 4.1667,
+        "low": -16.6667,
+        "high": 25.0
+      }
+    },
+    "dual-full": {
+      "answer": {
+        "gain": 1,
+        "loss": 2,
+        "pp": -4.1667,
+        "low": -12.5,
+        "high": 0.0
+      },
+      "both": {
+        "gain": 0,
+        "loss": 0,
+        "pp": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "delta": {
+        "gain": 5,
+        "loss": 7,
+        "pp": -8.3333,
+        "low": -37.5,
+        "high": 20.8333
+      }
+    },
+    "joint-full": {
+      "answer": {
+        "gain": 1,
+        "loss": 3,
+        "pp": -8.3333,
+        "low": -20.8333,
+        "high": 0.0
+      },
+      "both": {
+        "gain": 0,
+        "loss": 0,
+        "pp": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "delta": {
+        "gain": 5,
+        "loss": 8,
+        "pp": -12.5,
+        "low": -41.6667,
+        "high": 16.6667
+      }
+    },
+    "dual-frame": {
+      "answer": {
+        "gain": 2,
+        "loss": 1,
+        "pp": 4.1667,
+        "low": 0.0,
+        "high": 12.5
+      },
+      "both": {
+        "gain": 0,
+        "loss": 0,
+        "pp": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "delta": {
+        "gain": 4,
+        "loss": 4,
+        "pp": 0.0,
+        "low": -25.0,
+        "high": 25.0
+      }
+    },
+    "dual-single": {
+      "answer": {
+        "gain": 2,
+        "loss": 3,
+        "pp": -4.1667,
+        "low": -12.5,
+        "high": 0.0
+      },
+      "both": {
+        "gain": 0,
+        "loss": 0,
+        "pp": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "delta": {
+        "gain": 4,
+        "loss": 4,
+        "pp": 0.0,
+        "low": -20.8333,
+        "high": 20.8333
+      }
+    },
+    "dual_single-single": {
+      "answer": {
+        "gain": 2,
+        "loss": 3,
+        "pp": -4.1667,
+        "low": -12.5,
+        "high": 0.0
+      },
+      "both": {
+        "gain": 0,
+        "loss": 0,
+        "pp": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "delta": {
+        "gain": 5,
+        "loss": 5,
+        "pp": 0.0,
+        "low": -20.8333,
+        "high": 20.8333
+      }
+    },
+    "joint-pair": {
+      "answer": {
+        "gain": 0,
+        "loss": 1,
+        "pp": -4.1667,
+        "low": -12.5,
+        "high": 0.0
+      },
+      "both": {
+        "gain": 0,
+        "loss": 0,
+        "pp": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "delta": {
+        "gain": 0,
+        "loss": 1,
+        "pp": -4.1667,
+        "low": -12.5,
+        "high": 0.0
+      }
+    },
+    "joint-merge": {
+      "answer": {
+        "gain": 0,
+        "loss": 1,
+        "pp": -4.1667,
+        "low": -12.5,
+        "high": 0.0
+      },
+      "both": {
+        "gain": 0,
+        "loss": 0,
+        "pp": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "delta": {
+        "gain": 0,
+        "loss": 1,
+        "pp": -4.1667,
+        "low": -12.5,
+        "high": 0.0
+      }
+    },
+    "dual-dual_pair": {
+      "answer": {
+        "gain": 0,
+        "loss": 0,
+        "pp": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "both": {
+        "gain": 0,
+        "loss": 0,
+        "pp": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "delta": {
+        "gain": 0,
+        "loss": 1,
+        "pp": -4.1667,
+        "low": -12.5,
+        "high": 0.0
+      }
+    },
+    "dual-dual_merge": {
+      "answer": {
+        "gain": 2,
+        "loss": 0,
+        "pp": 8.3333,
+        "low": 0.0,
+        "high": 20.8333
+      },
+      "both": {
+        "gain": 0,
+        "loss": 0,
+        "pp": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "delta": {
+        "gain": 2,
+        "loss": 2,
+        "pp": 0.0,
+        "low": -16.6667,
+        "high": 16.6667
+      }
+    }
+  }
+}
