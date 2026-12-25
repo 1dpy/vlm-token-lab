@@ -1,0 +1,1 @@
+{"original":{"correct":9,"both":0,"different":1,"changed":0},"rotate_once":{"correct":8,"both":0,"different":1,"changed":19},"cycle_mean":{"correct":8,"both":0,"different":1,"changed":18},"reverse_delta":{"correct":9,"both":2,"different":12,"changed":17},"cycle_delta":{"correct":4,"both":1,"different":10,"changed":20},"static":{"correct":9,"both":0,"different":2,"changed":3}}

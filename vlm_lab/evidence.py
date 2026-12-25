@@ -59,13 +59,23 @@ def contrast(question, neutral, n):
 
 
 def make_plan(visual, question, neutral, grid, cfg=Settings(), budget=None,
-              pairs=True, fuse=True, temporal=True, per_frame=False):
+              pairs=True, fuse=True, temporal=True, per_frame=False, reverse=None):
+    """Optionally pool evidence from the same frames read backwards.
+
+    reverse contains (question attention, neutral attention) in reverse scan
+    order. Align the frame axis before pooling. Either scan can veto a merge.
+    A caller can use a common fixed budget to isolate the choice of locations.
+    """
     frames, rows, cols = grid
     cells = rows*cols
     n = frames*cells
     if min(grid) < 1 or visual.ndim != 2 or visual.size(0) != n:
         raise ValueError("Features do not match the video grid")
     response, score = contrast(question, neutral, n)
+    if reverse is not None:
+        alt, weight = contrast(*reverse, n)
+        alt = alt.reshape(frames, cells)[::-1].reshape(-1)
+        score = .5 * (score + weight.reshape(frames, cells)[::-1].reshape(-1))
     order = np.argsort(-score, kind="stable")
     if budget is None:
         budget = int(np.clip(1+np.searchsorted(np.cumsum(score[order]), cfg.mass),
@@ -84,6 +94,8 @@ def make_plan(visual, question, neutral, grid, cfg=Settings(), budget=None,
             if len(kept) == budget:
                 break
             kept.add(int(i))
+    if not fuse and (not pairs or per_frame or not cfg.reserve):
+        return Plan(sorted(kept), [], [], response, score)
     z = F.normalize(visual.detach().float(), dim=1)
     similarity = (z @ z.T).cpu().numpy()
     if not np.isfinite(similarity).all():
@@ -93,6 +105,8 @@ def make_plan(visual, question, neutral, grid, cfg=Settings(), budget=None,
     local = ((dt == 0) & (dxy == 1)) | (temporal & (dt == 1) & (dxy <= 1))
     similar = local & (similarity >= cfg.similarity)
     diff = np.abs(response[:, None]-response)
+    if reverse is not None:
+        diff = np.maximum(diff, np.abs(alt[:, None]-alt))
     swaps, links = [], []
     if pairs and not per_frame and cfg.reserve:
         initial = np.zeros(n, dtype=bool)
