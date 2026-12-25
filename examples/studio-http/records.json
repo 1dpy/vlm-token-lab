@@ -1,0 +1,794 @@
+[
+  {
+    "member": "1053758117",
+    "cold_ms": [
+      723.503,
+      767.264,
+      757.764
+    ],
+    "warm_ms": [
+      206.264,
+      230.822,
+      236.479
+    ],
+    "identical": [
+      true,
+      true,
+      true
+    ],
+    "frames_reused": [
+      true,
+      true,
+      true
+    ],
+    "cold_decode_ms": [
+      317.88,
+      334.76,
+      328.11
+    ],
+    "warm_decode_ms": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "member": "1053758117_reverse",
+    "cold_ms": [
+      772.72,
+      725.384,
+      719.541
+    ],
+    "warm_ms": [
+      236.684,
+      208.602,
+      203.85
+    ],
+    "identical": [
+      true,
+      true,
+      true
+    ],
+    "frames_reused": [
+      true,
+      true,
+      true
+    ],
+    "cold_decode_ms": [
+      316.03,
+      318.69,
+      318.26
+    ],
+    "warm_decode_ms": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "member": "1075484900",
+    "cold_ms": [
+      1071.3,
+      1084.8,
+      1065.241
+    ],
+    "warm_ms": [
+      209.261,
+      235.1,
+      209.838
+    ],
+    "identical": [
+      true,
+      true,
+      true
+    ],
+    "frames_reused": [
+      true,
+      true,
+      true
+    ],
+    "cold_decode_ms": [
+      638.39,
+      665.09,
+      658.46
+    ],
+    "warm_decode_ms": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "member": "1075484900_reverse",
+    "cold_ms": [
+      894.516,
+      885.432,
+      874.205
+    ],
+    "warm_ms": [
+      212.038,
+      227.419,
+      199.471
+    ],
+    "identical": [
+      true,
+      true,
+      true
+    ],
+    "frames_reused": [
+      true,
+      true,
+      true
+    ],
+    "cold_decode_ms": [
+      463.01,
+      459.91,
+      470.54
+    ],
+    "warm_decode_ms": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "member": "1100329207",
+    "cold_ms": [
+      1614.194,
+      1646.76,
+      1612.028
+    ],
+    "warm_ms": [
+      211.882,
+      207.536,
+      222.181
+    ],
+    "identical": [
+      true,
+      true,
+      true
+    ],
+    "frames_reused": [
+      true,
+      true,
+      true
+    ],
+    "cold_decode_ms": [
+      1149.38,
+      1169.31,
+      1167.07
+    ],
+    "warm_decode_ms": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "member": "1100329207_reverse",
+    "cold_ms": [
+      1787.782,
+      1676.457,
+      1765.414
+    ],
+    "warm_ms": [
+      218.988,
+      198.775,
+      239.57
+    ],
+    "identical": [
+      true,
+      true,
+      true
+    ],
+    "frames_reused": [
+      true,
+      true,
+      true
+    ],
+    "cold_decode_ms": [
+      1263.34,
+      1238.47,
+      1253.14
+    ],
+    "warm_decode_ms": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "member": "1096612823",
+    "cold_ms": [
+      1836.314,
+      1952.563,
+      1778.337
+    ],
+    "warm_ms": [
+      218.814,
+      215.885,
+      215.515
+    ],
+    "identical": [
+      true,
+      true,
+      true
+    ],
+    "frames_reused": [
+      true,
+      true,
+      true
+    ],
+    "cold_decode_ms": [
+      1416.46,
+      1412.97,
+      1360.4
+    ],
+    "warm_decode_ms": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "member": "1096612823_reverse",
+    "cold_ms": [
+      1803.806,
+      1763.033,
+      1800.51
+    ],
+    "warm_ms": [
+      235.038,
+      225.694,
+      209.735
+    ],
+    "identical": [
+      true,
+      true,
+      true
+    ],
+    "frames_reused": [
+      true,
+      true,
+      true
+    ],
+    "cold_decode_ms": [
+      1369.19,
+      1337.72,
+      1310.48
+    ],
+    "warm_decode_ms": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "member": "1063373449",
+    "cold_ms": [
+      833.16,
+      864.789,
+      836.083
+    ],
+    "warm_ms": [
+      206.689,
+      235.714,
+      223.331
+    ],
+    "identical": [
+      true,
+      true,
+      true
+    ],
+    "frames_reused": [
+      true,
+      true,
+      true
+    ],
+    "cold_decode_ms": [
+      409.7,
+      400.77,
+      404.04
+    ],
+    "warm_decode_ms": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "member": "1063373449_reverse",
+    "cold_ms": [
+      831.817,
+      824.833,
+      821.467
+    ],
+    "warm_ms": [
+      218.818,
+      208.706,
+      246.846
+    ],
+    "identical": [
+      true,
+      true,
+      true
+    ],
+    "frames_reused": [
+      true,
+      true,
+      true
+    ],
+    "cold_decode_ms": [
+      407.25,
+      411.0,
+      400.15
+    ],
+    "warm_decode_ms": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "member": "1059462749",
+    "cold_ms": [
+      1679.608,
+      1768.251,
+      1656.048
+    ],
+    "warm_ms": [
+      218.403,
+      216.657,
+      219.335
+    ],
+    "identical": [
+      true,
+      true,
+      true
+    ],
+    "frames_reused": [
+      true,
+      true,
+      true
+    ],
+    "cold_decode_ms": [
+      1229.45,
+      1252.43,
+      1248.96
+    ],
+    "warm_decode_ms": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "member": "1059462749_reverse",
+    "cold_ms": [
+      1284.905,
+      1316.96,
+      1390.548
+    ],
+    "warm_ms": [
+      227.026,
+      233.031,
+      222.933
+    ],
+    "identical": [
+      true,
+      true,
+      true
+    ],
+    "frames_reused": [
+      true,
+      true,
+      true
+    ],
+    "cold_decode_ms": [
+      862.47,
+      901.6,
+      900.84
+    ],
+    "warm_decode_ms": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "member": "1055413730",
+    "cold_ms": [
+      707.079,
+      678.645,
+      693.611
+    ],
+    "warm_ms": [
+      208.975,
+      233.976,
+      211.619
+    ],
+    "identical": [
+      true,
+      true,
+      true
+    ],
+    "frames_reused": [
+      true,
+      true,
+      true
+    ],
+    "cold_decode_ms": [
+      293.99,
+      287.92,
+      280.74
+    ],
+    "warm_decode_ms": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "member": "1055413730_reverse",
+    "cold_ms": [
+      621.668,
+      612.697,
+      624.183
+    ],
+    "warm_ms": [
+      213.542,
+      202.461,
+      207.035
+    ],
+    "identical": [
+      true,
+      true,
+      true
+    ],
+    "frames_reused": [
+      true,
+      true,
+      true
+    ],
+    "cold_decode_ms": [
+      224.68,
+      224.4,
+      214.8
+    ],
+    "warm_decode_ms": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "member": "1021488277",
+    "cold_ms": [
+      875.597,
+      890.464,
+      856.621
+    ],
+    "warm_ms": [
+      193.847,
+      201.682,
+      209.534
+    ],
+    "identical": [
+      true,
+      true,
+      true
+    ],
+    "frames_reused": [
+      true,
+      true,
+      true
+    ],
+    "cold_decode_ms": [
+      467.62,
+      457.98,
+      461.64
+    ],
+    "warm_decode_ms": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "member": "1021488277_reverse",
+    "cold_ms": [
+      669.428,
+      676.88,
+      682.254
+    ],
+    "warm_ms": [
+      226.224,
+      206.931,
+      214.254
+    ],
+    "identical": [
+      true,
+      true,
+      true
+    ],
+    "frames_reused": [
+      true,
+      true,
+      true
+    ],
+    "cold_decode_ms": [
+      270.14,
+      268.63,
+      281.8
+    ],
+    "warm_decode_ms": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "member": "1089201973",
+    "cold_ms": [
+      613.343,
+      584.405,
+      596.257
+    ],
+    "warm_ms": [
+      213.146,
+      227.275,
+      195.702
+    ],
+    "identical": [
+      true,
+      true,
+      true
+    ],
+    "frames_reused": [
+      true,
+      true,
+      true
+    ],
+    "cold_decode_ms": [
+      193.2,
+      188.12,
+      189.7
+    ],
+    "warm_decode_ms": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "member": "1089201973_reverse",
+    "cold_ms": [
+      594.898,
+      583.604,
+      591.083
+    ],
+    "warm_ms": [
+      219.546,
+      192.095,
+      212.939
+    ],
+    "identical": [
+      true,
+      true,
+      true
+    ],
+    "frames_reused": [
+      true,
+      true,
+      true
+    ],
+    "cold_decode_ms": [
+      182.63,
+      178.83,
+      179.0
+    ],
+    "warm_decode_ms": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "member": "23391142",
+    "cold_ms": [
+      2650.983,
+      2571.66,
+      2611.738
+    ],
+    "warm_ms": [
+      194.646,
+      221.892,
+      226.378
+    ],
+    "identical": [
+      true,
+      true,
+      true
+    ],
+    "frames_reused": [
+      true,
+      true,
+      true
+    ],
+    "cold_decode_ms": [
+      2055.19,
+      2049.91,
+      2058.53
+    ],
+    "warm_decode_ms": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "member": "23391142_reverse",
+    "cold_ms": [
+      2146.873,
+      2025.323,
+      2134.695
+    ],
+    "warm_ms": [
+      213.046,
+      196.96,
+      196.502
+    ],
+    "identical": [
+      true,
+      true,
+      true
+    ],
+    "frames_reused": [
+      true,
+      true,
+      true
+    ],
+    "cold_decode_ms": [
+      1592.57,
+      1598.04,
+      1613.94
+    ],
+    "warm_decode_ms": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "member": "1100319395",
+    "cold_ms": [
+      698.407,
+      669.252,
+      727.236
+    ],
+    "warm_ms": [
+      227.813,
+      221.663,
+      212.204
+    ],
+    "identical": [
+      true,
+      true,
+      true
+    ],
+    "frames_reused": [
+      true,
+      true,
+      true
+    ],
+    "cold_decode_ms": [
+      271.09,
+      265.35,
+      270.0
+    ],
+    "warm_decode_ms": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "member": "1100319395_reverse",
+    "cold_ms": [
+      580.173,
+      569.269,
+      580.324
+    ],
+    "warm_ms": [
+      197.659,
+      201.215,
+      224.468
+    ],
+    "identical": [
+      true,
+      true,
+      true
+    ],
+    "frames_reused": [
+      true,
+      true,
+      true
+    ],
+    "cold_decode_ms": [
+      153.54,
+      152.24,
+      154.37
+    ],
+    "warm_decode_ms": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "member": "1055981522",
+    "cold_ms": [
+      701.132,
+      717.7,
+      707.38
+    ],
+    "warm_ms": [
+      230.649,
+      247.305,
+      226.504
+    ],
+    "identical": [
+      true,
+      true,
+      true
+    ],
+    "frames_reused": [
+      true,
+      true,
+      true
+    ],
+    "cold_decode_ms": [
+      296.76,
+      298.89,
+      289.11
+    ],
+    "warm_decode_ms": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "member": "1055981522_reverse",
+    "cold_ms": [
+      678.658,
+      681.965,
+      692.084
+    ],
+    "warm_ms": [
+      190.307,
+      197.017,
+      217.612
+    ],
+    "identical": [
+      true,
+      true,
+      true
+    ],
+    "frames_reused": [
+      true,
+      true,
+      true
+    ],
+    "cold_decode_ms": [
+      283.71,
+      282.44,
+      274.55
+    ],
+    "warm_decode_ms": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  }
+]

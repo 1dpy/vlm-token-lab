@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>视觉标记压缩实验台 · VLM Token Lab</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--paper:#f4f6f8;--ink:#112d39;--muted:#586d78;--rule:#dce4e7;--green:#006c59;--tint:#e3f5ee;--dark:#0f2732}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,.bar,footer{width:min(1180px,93%);margin:auto}header{background:white;border-bottom:1px solid var(--rule)}
+.flex,.row,.bar,.brand,button,.btn,.tabs,.toggle,.cluster,.pill,.metrics,.control{display:flex;align-items:center;gap:10px}
+.bar,.row{justify-content:space-between}.bar{height:70px}.brand{font-size:18px;letter-spacing:-.45px;font-weight:750}
+.brand svg{height:36px;width:36px}.brand small{margin-left:5px;padding-left:15px;border-left:1px solid var(--rule);font-weight:400;letter-spacing:0}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,2.4vw,34px);letter-spacing:-1px;line-height:1.3}h2{font-size:19px}h3{font-size:16px}
+small,.muted,footer{font-size:13px;color:var(--muted)}.intro{margin:28px 0 22px}.intro p{color:var(--muted);margin-top:5px}.cluster{gap:8px;flex-wrap:wrap}
+button,select,textarea,input{font:inherit;color:inherit}button,.btn,select{cursor:pointer;border:1px solid #cbd8dd;background:white;padding:8px 13px;line-height:1.45;font-size:14px;border-radius:8px;justify-content:center;transition:background .14s,color .14s,border-color .14s}
+button:hover,.btn:hover{border-color:#92b5b1;background:#f4f9f7}button:active{transform:translateY(1px)}button:disabled,select:disabled{opacity:.55;cursor:wait}
+button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ffa940;outline-offset:2px}
+button svg,.pill svg,.btn svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pill{font-size:13px;gap:7px;color:var(--green);background:var(--tint);padding:5px 11px;border-radius:20px}.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:#00896a}
+.quiet{background:transparent;border-color:transparent;padding:6px 8px;color:var(--muted)}.tag{font-size:12px;background:#edf2f4;color:#3e5b68;border-radius:5px;padding:4px 9px;white-space:nowrap}
+.tabs,.toggle{gap:3px;padding:4px;background:#e5ebee;border-radius:11px}.tabs button,.toggle button{background:transparent;border-color:transparent;color:#445d68}.tabs button{font-size:15px;padding:8px 22px}
+.tabs .chosen,.toggle .chosen{background:white;box-shadow:0 1px 4px #0f273224;color:var(--green);font-weight:650}
+.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(356px,1fr);gap:18px;align-items:stretch}
+.card{background:white;min-width:0;border:1px solid var(--rule);border-radius:16px;box-shadow:0 3px 12px #102d3904;padding:22px}
+.upload,.config{display:flex;flex-direction:column}.upload{padding:18px}.upload .row{margin:0 0 13px 2px}
+.preview{position:relative;min-height:355px;flex:1;background:#142b36;border-radius:10px;overflow:hidden;display:grid;place-items:center}
+.preview img,.preview video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.preview.drag{outline:4px solid #10bb92;outline-offset:2px}.preview.drag:after{content:"松开即可载入";background:#0c3a36df;color:white;font-size:20px;position:absolute;inset:0;display:grid;place-items:center}
+#blank{display:grid;place-items:center;gap:9px;color:#d1e9e5;background:transparent;border:1px dashed #91b2bc;padding:30px 40px}
+#blank svg{width:34px;height:34px}.preview #filetag{position:absolute;left:12px;top:12px;background:#112d39cc;color:white;font-size:12px;padding:4px 10px;border-radius:6px;pointer-events:none}
+#name{overflow:hidden;text-overflow:ellipsis;max-width:68%;white-space:nowrap;font-size:14px;font-weight:600}.desc{margin:12px 0 1px;gap:6px}
+#limit{font-size:12px;margin-top:5px}.control{align-items:stretch;flex-direction:column;gap:7px;margin-top:17px}
+.config label{font-weight:600;font-size:14px}.config select,textarea{width:100%;background:#f9fbfc;border:1px solid #cddadf;border-radius:9px;font-size:15px;padding:11px 12px}
+textarea{resize:vertical;min-height:90px;line-height:1.48}textarea:focus,.config select:focus{background:#fff;border-color:var(--green)}
+#exampleQuestions{display:flex;gap:6px;flex-wrap:wrap}#exampleQuestions button{font-size:13px;border:1px solid #d9e4e5;color:#365a63;background:#fff;padding:5px 9px;border-radius:7px}
+#exampleQuestions button:hover{border-color:var(--green);background:var(--tint)}
+#how{min-height:41px}.config .check{display:flex;gap:8px;align-items:center;font-weight:400;font-size:14px;cursor:pointer}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--green);margin:0;vertical-align:-3px}.push{margin-top:auto;padding-top:14px}
+#run{font-size:16px;font-weight:650;background:var(--green);border:0;color:white;width:100%;padding:13px 16px;border-radius:9px;gap:12px;margin-top:15px}
+#run:hover{background:#005748}#run:disabled{opacity:.75}#run svg{width:19px;height:19px}.running svg{animation:rotate 1.2s linear infinite}
+@keyframes rotate{to{transform:rotate(360deg)}}.notice{display:flex;align-items:center;gap:12px;padding:16px 20px;border-radius:12px;border:1px solid #c1ded7;background:#ebfaf4;color:#005b4c;margin-top:16px}
+.notice.error{background:#fff4ed;color:#943b24;border-color:#f0d5c8}#status small{margin-left:auto;color:inherit}
+#results{margin-top:22px;scroll-margin-top:18px}.metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:15px}
+.metric{padding:16px 18px;border-radius:12px;background:#f2f6f8;min-width:0;height:100%}.metric.accent{background:#e6f5ef;color:#005c4d}
+.metric b{display:block;line-height:1.3;font-size:22px;overflow-wrap:anywhere;margin:7px 0 10px}
+.metric small{display:block}.meter{height:6px;border-radius:3px;background:#d1e2e3;margin-top:12px;overflow:hidden}.meter i{background:#00967a;height:100%;display:block}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:14px 0}.compare h3{font-size:15px}
+canvas{display:block;width:100%;aspect-ratio:1;border-radius:10px;background:var(--dark);margin-top:8px}
+#explain{font-size:14px;color:#315864;background:#eef5f5;padding:12px 15px;border-radius:8px;margin:10px 0 0}
+#film{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:12px 0}#film button{padding:3px;display:block;line-height:1.45;font-size:12px;border:2px solid transparent}
+#film img{display:block;width:100%;border-radius:5px}#film button.selected{border-color:var(--green);background:var(--tint)}
+.rule{border-top:1px solid var(--rule);margin:17px 0}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:4px}
+.legend{gap:18px;font-size:13px;color:#465e67}#currentQ{overflow-wrap:anywhere;font-size:14px;margin:6px 0 8px;color:#425f69;white-space:pre-line}
+#history{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}#history button{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;display:block;max-width:245px;font-size:13px}
+#history .chosen{background:var(--tint);color:var(--green);border-color:#8ebfb3}#cache{color:#006857;font-size:13px}
+#delta{margin:16px 0;padding:14px;background:#f3f7f9;border-radius:10px;font-size:14px}
+#deltaText{margin:7px 0;color:#395560;overflow-wrap:anywhere}#change{font-size:13px;color:#244b55}
+#delta .toggle button{padding:6px 11px;font-size:13px}#delta .row{flex-wrap:wrap}
+#differences{display:flex;flex-wrap:wrap;align-items:center;gap:7px 14px;font-size:13px}
+#differences b{font-size:16px}#differences span{white-space:nowrap}
+#options{display:grid;gap:5px;margin-top:10px;font-size:14px;color:#365664}
+#options .tie{color:#86421d;background:#fff3e4;padding:8px 12px;border-radius:8px}
+#film button small{display:block;font-size:12px;margin-top:2px}
+#film button i{height:4px;background:#06927c;border-radius:5px;display:block}
+#trace{margin-top:16px;padding:15px;border-radius:12px;border:1px solid var(--rule)}
+#trace .row{flex-wrap:wrap}#trace button{padding:5px 11px}#trace .tag{font-size:13px}
+.tracebody{display:grid;grid-template-columns:minmax(0,155px) 26px minmax(0,155px) minmax(200px,1fr);align-items:center;gap:14px;margin-top:10px}
+.tracebody figure{margin:0;text-align:center}.tracebody canvas{width:100%;margin:0 0 4px}
+.tracebody figcaption{font-size:13px;color:#415865}.tracebody b{font-size:16px}
+#contribution{font-size:15px;color:#00634f;font-weight:600;margin:6px 0}
+.tracebody .arrow{font-size:25px;color:var(--green);text-align:center}
+@media(max-width:720px){.tracebody{grid-template-columns:1fr 20px 1fr;gap:7px}.tracebody .weights{grid-column:1/4}#trace{padding:10px}}
+details{margin:18px 0;background:white;border:1px solid var(--rule);border-radius:12px;padding:15px 19px}summary{cursor:pointer;font-weight:600}details p{font-size:14px;color:var(--muted);margin-top:8px}
+footer{padding-bottom:30px}.guide{padding-top:3px}.guide b{color:#315660}#timing{line-height:1.8}
+[hidden]{display:none!important}
+@media(max-width:920px){.layout{grid-template-columns:1fr}.preview{min-height:0;aspect-ratio:16/10;flex:auto}.intro{flex-wrap:wrap;gap:14px}.brand small{display:none}.config .control{margin-top:12px}.card{padding:17px}.upload .row{margin-bottom:10px}.intro p{font-size:14px}}
+@media(max-width:620px){.bar{height:60px}.brand{font-size:16px}.brand svg{width:30px;height:30px}.bar .pill{font-size:12px;padding:4px 8px}#clear{font-size:12px;padding:3px 0}.bar .cluster{gap:7px}
+main,.bar,footer{width:94%}.intro{margin:19px 0 13px}.tabs{width:100%;padding:3px}.tabs button{flex:1;font-size:14px;padding:6px 10px}
+.card{padding:12px}.preview{aspect-ratio:4/3}.layout{gap:11px}.desc{flex-wrap:wrap}#name{max-width:100%}button{font-size:13px;padding:7px 9px}.metrics{grid-template-columns:1fr 1fr;gap:6px}.metric{padding:12px}.metric b{font-size:18px}.metric:nth-child(3){grid-column:1/3}
+.compare{gap:8px}.compare .row,.wrap{flex-wrap:wrap;gap:4px}.compare small{font-size:12px}#film{grid-template-columns:repeat(4,1fr);gap:3px}#film button{padding:1px}.legend{gap:5px 10px}h2{font-size:17px}.notice{padding:10px 12px;font-size:14px;flex-wrap:wrap}.notice #elapsed{margin:0}
+#results .toggle button{font-size:12px;padding:6px}.compare h3{font-size:14px}.tag{font-size:11px}.config textarea{font-size:16px}#exampleQuestions button{font-size:12px}}
+@media(max-width:620px){.compare .row{display:block}.compare .row small{display:block}.upload .row{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg"><symbol id="up" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5"/></symbol></svg>
+<header><div class="bar"><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#006c59"/><path d="M7 8h10v9H7zM7 20h10v8H7zM20 20h9v8h-9z" fill="#f4fffc"/><path d="m20 8 9-2 2 9-9 2z" fill="#84eabe"/></svg>VLM Token Lab<small>本地推理工作台</small></div>
+<div class="cluster"><span class="pill">仅本机</span><button class="quiet" id="clear">清空并释放显存</button></div></div></header>
+<main>
+<div class="intro row"><div><h1>视觉标记压缩实验台</h1><p>向同一份画面提问，观察模型保留了哪些区域，答案又有什么变化。</p></div>
+<div class="tabs" role="group" aria-label="输入类型">
+<button id="image"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-4-9 8"/></svg>图片</button>
+<button id="video"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/></svg>视频</button></div></div>
+<div class="layout">
+<section class="card upload">
+<div class="row"><h2>输入画面</h2><div class="cluster">
+<button id="sample" class="quiet">载入示例</button><button id="choose"><svg><use href="#up"/></svg><span>选择文件</span></button></div>
+<input type="file" hidden id="file"></div>
+<div id="preview" class="preview"><img id="photo" hidden alt="已选图片"><video controls muted playsinline preload="metadata" hidden id="movie"></video>
+<button id="blank"><svg><use href="#up"/></svg>选择或拖入文件</button><span id="filetag" hidden></span></div>
+<div class="row desc"><span id="name"></span><small id="size"></small></div><small id="limit"></small>
+</section>
+<section class="card config"><div class="row"><h2>提问与压缩</h2><span class="tag" id="model"></span></div>
+<div class="control"><div class="row"><label for="q">你的问题</label><small id="length"></small></div>
+<textarea id="q" maxlength="400" placeholder="用英文提出一个简短问题" rows="3" spellcheck="false"></textarea>
+<div id="exampleQuestions"></div></div>
+<div class="control"><label for="mode">压缩方法</label><select id="mode"></select><small id="how"></small></div>
+<div class="push"><label class="check"><input type="checkbox" id="reuse" checked>重复提问时复用当前素材的特征</label>
+<button id="run"><svg viewBox="0 0 24 24"><path d="M6 4v16l14-8z" fill="currentColor" stroke="none"/></svg><span>运行对比</span></button></div>
+</section>
+</div>
+<div class="notice" id="status" role="status" aria-live="polite" hidden><span id="message"></span><small id="elapsed"></small></div>
+<section class="card" id="results" hidden>
+<div class="row wrap"><h2>推理结果</h2><div class="cluster"><button id="save">保存本次记录</button><button id="again">再问一个问题 ↑</button></div></div>
+<div id="history"></div><p id="currentQ"></p>
+<div class="metrics">
+<div class="metric"><small>未压缩回答</small><b id="beforeText"></b><small id="beforeMs"></small></div>
+<div class="metric accent"><small id="algorithm"></small><b id="afterText"></b><small id="afterMs"></small></div>
+<div class="metric"><small>视觉标记保留量</small><b id="amount"></b><small id="rate"></small><div class="meter"><i id="fill"></i></div></div>
+</div>
+<div id="options" hidden></div>
+<div class="rule"></div>
+<div id="delta" hidden>
+<div class="row"><b>换问后，选区变了多少？</b>
+<div class="toggle"><button id="normal">原图对照</button><button id="compareQ">换问对照</button></div></div>
+<p id="deltaText"></p>
+<div id="differences"><b id="iou"></b><span id="same"></span><span id="added"></span><span id="removed"></span></div>
+<p id="change" hidden>左侧显示参照问题的选区，粉色边框表示只在参照问题保留。右侧显示当前选区，绿色边框表示只在当前问题保留。</p>
+</div>
+<div class="row wrap"><div class="cluster"><button id="play" hidden>播放抽帧</button><b id="frame"></b></div>
+<div class="cluster"><label><input type="checkbox" id="shade" checked> 遮罩</label><label><input type="checkbox" id="lines" checked> 网格</label><label id="markLabel"><input type="checkbox" id="marks" checked> 标记变化</label></div></div>
+<div class="compare">
+<div><div class="row"><h3 id="leftTitle">原始画面</h3><small id="all"></small></div><canvas width="720" height="720" id="left" aria-labelledby="leftTitle"></canvas></div>
+<div><div class="row"><h3 id="rightTitle">压缩后保留区域</h3><small id="visible"></small></div><canvas width="720" height="720" id="right" aria-labelledby="rightTitle"></canvas></div>
+</div>
+<div id="film" hidden></div>
+<div class="cluster legend" id="legend"><span><i style="--c:#0bb89a"></i>保留的锚点</span><span><i style="--c:#eba11d"></i>换入格</span><span><i style="--c:#ca4b62"></i>换出格</span><span><i style="--c:#a55ac9"></i>接收融合信息</span></div>
+<p id="explain"></p>
+<section id="trace" hidden>
+<div class="row"><h3>融合细节</h3><div class="cluster"><button id="prevLink">上一条</button><span class="tag" id="linkNumber"></span><button id="nextLink">下一条</button></div></div>
+<div class="tracebody">
+<figure><canvas id="sourceTile" width="264" height="264" aria-label="被融合的来源格"></canvas><figcaption id="sourceLabel"></figcaption></figure>
+<div class="arrow" aria-hidden="true">→</div>
+<figure><canvas id="targetTile" width="264" height="264" aria-label="接收信息的保留格"></canvas><figcaption id="targetLabel"></figcaption></figure>
+<div class="weights"><b id="linkTitle"></b><p id="contribution"></p><small id="linkNote"></small></div>
+</div>
+</section>
+<div class="rule"></div>
+<p id="cache"></p><small id="timing"></small>
+</section>
+<details><summary>演示说明与计时口径</summary>
+<div class="guide"><p><b>提问</b>　建议用英文短问句。视频还支持选择题，第一行写问题，之后每行写一个选项，例如 A. Left 和 B. Right。模型的回答可能出错。</p>
+<p><b>图块</b>　图片展示 24 × 24 个位置。视频取含首末帧的八帧，每帧 8 × 8 格，只分析画面。遮罩标记的是送入后续计算的位置，灰色填充区同样参与选取。</p>
+<p><b>换问对照</b>　使用同一方法、同一素材问两个不同的问题，自动对照最近一条不同题干的记录。选区交并比等于共同保留的位置数除以两次保留位置的并集大小。视频按帧和空间位置同时对齐。交并比只反映选区变化，不能据此判定答案对错。</p>
+<p><b>计时</b>　首标记时延从已解码的输入开始，含预处理、视觉编码、探测和压缩。视频两组共用一次视觉编码，分别计入同一段编码时长。图片的对比响应方法单独计入通用提示探测时间。加载权重、文件解码和浏览器传输不计入首标记。单次示例适合观察，不替代多轮评测。</p>
+<p><b>本机缓存</b>　同一视频复用视觉特征和通用提示结果，八帧合计不超过 1680 万像素时，还可复用抽帧。图片的问题响应对比方法可复用通用提示。每次仍根据新问题重新计算选区。缓存只保留最近一份素材，关闭复用后下次执行会重新计算。页面保留最近五次对比。点击“清空并释放显存”可清除记录和模型。</p></div>
+</details>
+</main>
+<footer>素材和问题只发送到此电脑上的推理进程。首次运行或切换模型时需加载权重，退出服务请在启动窗口按 Ctrl+C。</footer>
+<script>
+"use strict";
+const key="__LAB_TOKEN__",samples=/*SAMPLES*/null;
+const $=id=>document.getElementById(id),txt=(id,v)=>$(id).textContent=v;
+const opts={
+ image:{contrast:['问题响应对比 · 成对保留与融合','比较具体问题与通用描述。对差异大的近邻成对保留，仅让响应接近的近邻融合。'],
+ adaptive:['自适应删除','依据当前问题的累计注意力决定保留数量，移除其他位置。'],
+ fusion:['自适应邻域融合','对入选格周围的相似视觉特征做加权融合。'],
+ fixed:['固定预算筛选','依据具体问题和视觉显著性保留 185 个位置。'],
+ zip:['VisionZip 重实现','在投影前选择视觉显著区域并汇总上下文，185 个标记包含一个 CLS。'],
+ uniform:['均匀采样','在投影前按规则网格选取 185 格，作为对照。']},
+ video:{dual:['双向成对保留与融合','按正反两个方向评估八帧。任一方向的响应差异较大时，尝试同时保留两格。'],
+ joint:['单向成对保留与融合','只观察原来顺序下的响应差异，选择保留双方或合并相似区域。'],
+ single:['单向单点筛选','每帧至少保留一格，其余名额按当前问题的全局得分分配。'],
+ frame:['逐帧等额筛选','保持相同总预算，在八帧间近似均分保留数量。']}
+};
+const questions={
+ image:[['画面内容','What food is in the picture?'],['桌上物品','The utensil is on what?'],['物体位置','On which side is the pizza?']],
+ video:[['旋转方向','Which way are the wind turbines rotating?\nA. Randomly\nB. Clockwise\nC. Anti-clockwise'],['自由短答','What is moving in this video?'],['场景','Where are the wind turbines located?']]
+};
+let kind='image',blob=null,url='',busy=false,historyRows=[],chosen=null,frame=0,clock=null,token=0,asset=0,latest=0;
+let reference=null, comparing=false,linkCursor=0,linkToken=0;
+const headers={'X-Lab':key};
+function button(text,action){const b=document.createElement('button');b.textContent=text;b.onclick=action;return b}
+function note(text,error=false,time=''){
+ $('status').hidden=!text;$('status').classList.toggle('error',error);txt('message',text);txt('elapsed',time)
+}
+function stop(){clearInterval(clock);clock=null;txt('play','播放抽帧')}
+function lock(flag){
+ busy=flag;document.querySelectorAll('.layout button,.layout select,.layout input,.layout textarea,header button,.tabs button').forEach(el=>el.disabled=flag);
+ $('run').disabled=flag||!blob;$('run').classList.toggle('running',flag);$('run').querySelector('span').textContent=flag?'正在推理…':'运行对比';
+}
+function reset(){
+ asset++;token++;stop();blob=null;historyRows=[];chosen=null;reference=null;comparing=false;$('results').hidden=true;txt('deltaText','');
+ $('movie').pause();$('movie').removeAttribute('src');$('movie').load();$('photo').removeAttribute('src');
+ if(url)URL.revokeObjectURL(url);url='';
+ for (const id of ['filetag','movie','photo'])$(id).hidden=true;
+ $('blank').hidden=false;$('file').value='';$('film').replaceChildren();$('history').replaceChildren();txt('name','未选择文件');txt('size','');
+ linkToken++;
+ for(const id of ['left','right','sourceTile','targetTile'])$(id).getContext('2d').clearRect(0,0,720,720);
+ for(const id of ['currentQ','beforeText','afterText','explain','timing','cache','options'])txt(id,'');
+ $('run').disabled=true;note('');
+}
+function install(file,example=false){
+ if(busy)return;
+ const max=kind==='image'?8:32;
+ if(!file||!file.size||file.size>max*1024*1024){note('文件为空或超过 '+max+' MB。',true);return}
+ const matches=kind==='image'?/\.(jpe?g|png|webp)$/i:/\.(mp4|mov|webm)$/i;
+ if(!example&&!matches.test(file.name)){note('请按当前类型选择文件，或先切换图片与视频。',true);return}
+ reset();blob=file;url=URL.createObjectURL(blob);
+ const el=$(kind==='image'?'photo':'movie'),session=asset;
+ el.onerror=()=>{if(session===asset)note('浏览器无法预览此文件。可尝试运行推理，或换用其他格式。',true)};
+ el.src=url;el.hidden=false;$('filetag').hidden=false;$('blank').hidden=true;
+ txt('filetag',example?'本机示例':'本次上传');
+ txt('name',example?(kind==='image'?'桌上的披萨 · GQA':'海上风机 · TempCompass'):file.name);
+ txt('size',(file.size/1048576).toFixed(2)+' MB');
+ $('q').value=example?questions[kind][0][1]:'';
+ setQuestions(example);meter();$('run').disabled=false;
+}
+function setQuestions(example){
+ const list=example?questions[kind]:kind==='image'?[['画面内容','What is in this picture?'],['主体颜色','What color is the main object?']]:
+ [['动作','What happens in this video?'],['场景','Where does the action take place?'],['选择题模板','Which way is the object moving?\nA. Left\nB. Right\nC. Standing still']];
+ $('exampleQuestions').replaceChildren(...list.map(([label,q])=>button(label,()=>{$('q').value=q;meter();$('q').focus()})))
+}
+async function loadSample(){
+ if(!samples[kind]||busy)return;
+ const stamp=++asset;
+ try{
+  const res=await fetch('/sample/'+kind,{headers});if(!res.ok)throw Error();
+  const data=await res.blob();if(stamp===asset&&!busy)install(data,true)
+ }catch{if(stamp===asset)note('本机示例暂不可用，请选择自己的文件。',true)}
+}
+function meter(){txt('length',$('q').value.length+' / 400')}
+function change(k){
+ if(busy)return;reset();kind=k;
+ for(const e of ['image','video']){$(e).classList.toggle('chosen',e===k);$(e).setAttribute('aria-pressed',e===k)}
+ $('file').accept=kind==='image'?'.png,.jpeg,.jpg,.webp':'.mp4,.mov,.webm';
+ $('q').value='';setQuestions(false);meter();
+ txt('model',kind==='image'?'LLaVA-1.5-7B · NF4':'SmolVLM2-256M');
+ txt('limit',kind==='image'?'拖入或选择 JPEG、PNG、WebP 图片，最大 8 MB。':'MP4、MOV、WebM，最长 60 秒，最大 32 MB，8 至 2000 帧。建议使用 720p。');
+ $('mode').replaceChildren(...Object.entries(opts[kind]).map(([v,x])=>new Option(x[0],v)));
+ $('mode').onchange();$('sample').hidden=!samples[kind];loadSample()
+}
+async function predict(){
+ if(!blob||busy)return;
+ const question=$('q').value.trim();if(!question){note('请先输入问题。',true);$('q').focus();return}
+ stop();$('movie').pause();lock(true);
+ const start=performance.now(),id=++latest;let stage='decode';
+ const states={decode:'读取素材并准备画面',load:'加载本机模型，首次启动可能需要几十秒',predict:'计算未压缩与压缩后的回答',render:'生成可视化',idle:'准备推理'};
+ function update(){note(states[stage]||states.idle,false,((performance.now()-start)/1000).toFixed(1)+' 秒')}
+ update();const ticker=setInterval(update,300);
+ const poll=setInterval(async()=>{try{const r=await fetch('/progress',{headers});if(r.ok&&id===latest)stage=(await r.json()).stage}catch{}},950);
+ try{
+  const res=await fetch('/predict',{method:'POST',body:blob,headers:{...headers,'X-Kind':kind,'X-Mode':$('mode').value,'X-Question':encodeURIComponent(question),'X-Reuse':$('reuse').checked?'1':'0'}});
+  const out=await res.json();if(!res.ok)throw Error(out.error||'请求未完成，请刷新页面。');
+  out.wait_ms=Math.round(performance.now()-start);
+  historyRows.unshift(out);historyRows=historyRows.slice(0,5);selectResult(0);
+  note('');$('results').scrollIntoView({behavior:'smooth',block:'start'})
+ }catch(e){note(e instanceof TypeError?'无法连接本机推理进程，请确认启动窗口仍在运行。':e.message,true)}
+ finally{latest++;clearInterval(ticker);clearInterval(poll);lock(false)}
+}
+function selectResult(i){
+ stop();chosen=historyRows[i];frame=0;const r=chosen;
+ $('results').hidden=false;$('history').replaceChildren(...historyRows.map((x,j)=>{
+ const b=button((j===0?'最近':'记录 '+(historyRows.length-j))+' · '+x.question.split('\n')[0],()=>selectResult(j));b.title=x.question+' · '+opts[x.kind][x.mode][0];b.classList.toggle('chosen',i===j);return b}));
+ txt('currentQ',r.question);
+ function display(text){
+  if(!text)return '（空回答）';
+  const line=r.choices&&r.question.split('\n').find(x=>x.startsWith(text+'. '));return line||text
+ }
+ txt('beforeText',display(r.original));txt('afterText',display(r.compressed));txt('algorithm',opts[r.kind][r.mode][0]);
+ $('options').replaceChildren();$('options').hidden=!r.choices;
+ if(r.choices){
+  r.scores.forEach((scores,i)=>{
+   const top=Math.max(...scores),tied=[...r.choices].filter((_,j)=>scores[j]===top);
+   const line=document.createElement('p');
+   line.textContent=(i?'压缩后':'未压缩')+'选项得分　'+scores.map((s,j)=>r.choices[j]+' '+s.toFixed(5)).join('　');
+   if(tied.length>1){
+    line.className='tie';line.textContent+='　'+tied.join('、')+' 并列最高，按选项顺序选 '+tied[0]+'。'
+   }
+   $('options').append(line)
+  })
+ }
+ txt('beforeMs','首标记 '+r.full_ms.toFixed(1)+' ms');txt('afterMs','首标记 '+r.compact_ms.toFixed(1)+' ms');
+ txt('amount',r.count+' / '+r.full_count);txt('rate','减少 '+(100-100*r.count/r.full_count).toFixed(1)+'% 视觉标记');$('fill').style.width=100*r.count/r.full_count+'%';
+ const video=r.kind==='video';$('film').hidden=$('play').hidden=!video;
+ $('film').replaceChildren(...r.photos.map((src,j)=>{
+  const b=button('',()=>{stop();frame=j;draw()}),im=new Image(),bar=document.createElement('i'),label=document.createElement('small');
+  const count=r.kept.filter(k=>Math.floor(k/64)===j).length;
+  im.src=src;im.alt='第 '+(j+1)+' 帧';bar.style.width=(100*count/64)+'%';label.textContent='留 '+count+' 格';
+  b.append(im,document.createTextNode(r.times[j].toFixed(2)+' s'),bar,label);return b
+ }));
+ reference=historyRows.find(x=>x.mode===r.mode&&x.question!==r.question)||null;
+ comparing=!!reference;$('delta').hidden=!reference;
+ if(reference){
+  const prior=new Set(reference.kept),both=r.kept.filter(k=>prior.has(k)).length;
+  const total=r.kept.length+prior.size-both;
+  txt('deltaText','参照问题　'+reference.question.replaceAll('\n','　')+'　压缩后回答　'+(reference.compressed||'（空回答）'));
+  txt('iou','选区交并比 '+(100*both/total).toFixed(1)+'%');txt('same','共同保留 '+both+' 格');
+  txt('added','当前新增 '+(r.kept.length-both)+' 格');txt('removed','当前移除 '+(prior.size-both)+' 格')
+ }
+ txt('cache',(r.cache_hit?(video?'已复用本段视频的视觉特征与已计算的通用提示。':'已复用这张图片的通用提示。'):'本次未复用此前提问的特征。')+(r.original===r.compressed?'两组回答相同。':'两组回答不同。'));
+ txt('timing','本次总等待 '+(r.wait_ms/1000).toFixed(2)+' 秒'+(r.loaded?'（含模型加载）':'')+(r.decode_hit?'　复用本机八帧':'　文件解码 '+r.decode_ms.toFixed(1)+' ms')+'　峰值已分配显存 '+r.peak_mib.toFixed(0)+' MiB。'+(video?'两组共享耗时 '+r.shared_ms.toFixed(1)+' ms，压缩准备 '+r.prep_ms.toFixed(1)+' ms。':'')+'首标记只统计本次推理，重复提问与首次提问的计算量不同。');
+ draw()
+}
+function showLink(offset=0){
+ const r=chosen,id=++linkToken;
+ $('trace').hidden=true;
+ if(!r||comparing||!r.links.length)return;
+ const n=r.grid,cells=n*n,f=k=>Math.floor(k/cells);
+ // Sort only the inspector. The model's selected indices and weights stay intact.
+ const d=k=>(k%n-(n-1)/2)**2+(Math.floor(k%cells/n)-(n-1)/2)**2;
+ const incoming=r.links.filter(x=>f(x[1])===frame).sort((a,b)=>
+  Number(f(a[0])===frame)-Number(f(b[0])===frame)||d(a[0])+d(a[1])-d(b[0])-d(b[1]));
+ if(!incoming.length)return;
+ linkCursor=offset?(linkCursor+offset+incoming.length)%incoming.length:0;
+ const [source,target,sim]=incoming[linkCursor],group=incoming.filter(x=>x[1]===target);
+ const weight=r.mix*sim/group.reduce((s,x)=>s+x[2],0);
+ $('trace').hidden=false;
+ $('prevLink').disabled=$('nextLink').disabled=incoming.length===1;
+ txt('linkNumber',(linkCursor+1)+' / '+incoming.length);
+ txt('linkTitle',(f(source)===f(target)?'帧内相邻':'跨帧相邻')+'　余弦相似度 '+sim.toFixed(3));
+ if(r.kind==='image')txt('linkTitle','空间相邻　余弦相似度 '+sim.toFixed(3));
+ txt('contribution','接收格自身占 '+Math.round((1-r.mix)*100)+'%，当前来源格占 '+(100*weight).toFixed(1)+'%。');
+ txt('linkNote','接收格共融合 '+group.length+' 个来源格，按相似度分配 '+Math.round(r.mix*100)+'% 的混合权重。框中显示原始图块，模型实际融合的是特征向量。'+(r.kind==='video'?'跨帧记录优先，同类从中心向外排列。':'记录从中心向外排列。'));
+ for(const [k,field,label,color] of [[source,'source','来源','#ffbf33'],[target,'target','接收','#28efd0']]){
+  const x=k%n,y=Math.floor(k%cells/n);
+  txt(field+'Label',label+' · '+(r.kind==='video'?'第 '+(f(k)+1)+' 帧 ':'')+(y+1)+' 行 '+(x+1)+' 列');
+  const img=new Image(),ctx=$(field+'Tile').getContext('2d');
+  ctx.clearRect(0,0,264,264);
+  img.onload=()=>{
+   if(id!==linkToken)return;
+   ctx.drawImage(img,88*(1-x),88*(1-y),88*n,88*n);
+   ctx.lineWidth=4;ctx.strokeStyle=color;ctx.strokeRect(88,88,88,88);
+  };
+  img.src=r.photos[f(k)]
+ }
+}
+$('prevLink').onclick=()=>{stop();showLink(-1)};
+$('nextLink').onclick=()=>{stop();showLink(1)};
+function draw(){
+ const r=chosen;if(!r)return;const id=++token,n=r.grid,cells=n*n,step=720/n;
+ showLink();
+ const selected=new Set(r.kept),inFrame=k=>Math.floor(k/cells)===frame;
+ const prior=new Set(comparing?reference.kept:[]);
+ for(const id of ['normal','compareQ']){
+  const on=(id==='compareQ')===comparing;$(id).classList.toggle('chosen',on);$(id).setAttribute('aria-pressed',on)
+ }
+ $('change').hidden=!comparing;$('legend').hidden=comparing||!$('marks').checked||!(r.swaps.length||r.links.length);
+ $('markLabel').hidden=comparing||!(r.swaps.length||r.links.length);
+ txt('leftTitle',comparing?'参照问题':'原始画面');txt('rightTitle',comparing?'当前问题':'压缩后保留区域');
+ txt('frame',r.kind==='video'?'第 '+(frame+1)+' / 8 帧 · '+r.times[frame].toFixed(2)+' s':'空间选区');
+ txt('all',comparing?'保留 '+reference.kept.filter(inFrame).length+' / '+cells+' 格':n+' × '+n+' 格');txt('visible','保留 '+r.kept.filter(inFrame).length+' / '+cells+' 格');
+ const img=new Image();
+ img.onload=()=>{
+  if(id!==token)return;
+  for(const target of ['left','right']){
+   const c=$(target).getContext('2d');c.drawImage(img,0,0,720,720);
+   for(let i=0;i<cells;i++){
+    const x=(i%n)*step,y=Math.floor(i/n)*step;
+    const k=frame*cells+i,here=target==='right'?selected:prior,other=target==='right'?prior:selected;
+    if((target==='right'||comparing)&&$('shade').checked&&!here.has(k)){c.fillStyle='rgba(3,20,28,.76)';c.fillRect(x,y,step,step)}
+    if($('lines').checked){c.lineWidth=1;c.strokeStyle='rgba(255,255,255,.32)';c.strokeRect(x,y,step,step)}
+    if(comparing&&here.has(k)&&!other.has(k)){
+     c.lineWidth=n===8?5:3;c.strokeStyle=target==='right'?'#17f6c2':'#ff7995';c.strokeRect(x+2,y+2,step-4,step-4)
+    }
+   }
+   if(comparing||!$('marks').checked||target==='left')continue;
+   for(const [a,b,d] of r.swaps)for(const [k,col] of [[a,'#1de7bc'],[b,'#ffbf33'],[d,'#ff5473']]){
+    if(!inFrame(k))continue;c.lineWidth=n===8?5:3;c.strokeStyle=col;
+    c.strokeRect((k%n)*step+2,Math.floor(k%cells/n)*step+2,step-4,step-4)
+   }
+   for(const k of new Set(r.links.map(x=>x[1]))){
+    if(!inFrame(k))continue;c.fillStyle='#b355e0';c.strokeStyle='#fff';c.lineWidth=1.5;c.beginPath();c.arc((k%n+.7)*step,(Math.floor(k%cells/n)+.3)*step,n===8?7:4,0,Math.PI*2);c.fill();c.stroke()
+   }
+  }
+ };img.src=r.photos[frame];[...$('film').children].forEach((b,i)=>b.classList.toggle('selected',i===frame));
+ if(comparing){
+  const added=r.kept.filter(k=>inFrame(k)&&!prior.has(k)).length,removed=reference.kept.filter(k=>inFrame(k)&&!selected.has(k)).length;
+  txt('explain',(r.kind==='video'?'当前帧':'当前图像')+'新增 '+added+' 格，移除 '+removed+' 格。交并比基于全部空间位置计算。选区变化不代表回答更准确。');return
+ }
+ txt('explain',r.cls?'预算中另含 1 个无空间位置的 CLS 标记。':('全序列换入 '+r.swaps.length+' 格，参与融合的来源共 '+r.fused+' 格。'+
+ (r.kind==='video'?'当前帧换入 '+r.swaps.filter(x=>inFrame(x[1])).length+' 格，接收 '+r.links.filter(x=>inFrame(x[1])).length+' 格的信息。':'遮罩只表示未保留的位置。已经融合的来源格仍能向保留格传递信息。')))
+}
+$('normal').onclick=()=>{comparing=false;draw()};
+$('compareQ').onclick=()=>{comparing=!!reference;draw()};
+$('save').onclick=()=>{
+ if(!chosen)return;
+ const {photos,...data}=chosen;
+ const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=u;a.download='vlm-'+data.kind+'-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)
+};
+$('clear').onclick=async()=>{
+ if(busy)return;lock(true);reset();$('q').value='';meter();setQuestions(false);
+ try{const res=await fetch('/clear',{method:'POST',headers});if(!res.ok)throw Error();note('本页记录和本机模型缓存已清空。')}
+ catch{note('已清空本页，无法确认模型状态。请检查启动窗口。',true)}finally{lock(false)}
+};
+$('again').onclick=()=>{stop();$('q').focus();$('q').select()};
+$('play').onclick=()=>{if(clock){stop();return}txt('play','暂停');clock=setInterval(()=>{frame=(frame+1)%8;draw()},700)};
+for(const id of ['lines','shade','marks'])$(id).onchange=draw;
+$('q').oninput=meter;$('q').onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();predict()}};
+$('mode').onchange=()=>txt('how',opts[kind][$('mode').value][1]);
+$('sample').onclick=loadSample;$('choose').onclick=$('blank').onclick=()=>{$('file').value='';$('file').click()};
+$('file').onchange=()=>{if($('file').files.length)install($('file').files[0])};
+for(const id of ['image','video'])$(id).onclick=()=>{if(kind!==id)change(id)};
+for(const event of ['dragover','drop'])window.addEventListener(event,e=>e.preventDefault());
+$('preview').ondragover=()=>{if(!busy)$('preview').classList.add('drag')};
+$('preview').ondragleave=()=>$('preview').classList.remove('drag');
+$('preview').ondrop=e=>{$('preview').classList.remove('drag');if(e.dataTransfer.files.length)install(e.dataTransfer.files[0])};
+$('run').onclick=predict;document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});change('image');
+</script>
+</body>
+</html>

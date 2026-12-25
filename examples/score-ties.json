@@ -1,0 +1,312 @@
+{
+  "methods": {
+    "full": {
+      "n": 144,
+      "correct": 53,
+      "ties": 0,
+      "tied_correct": 0,
+      "unique_correct": 53
+    },
+    "frame": {
+      "n": 144,
+      "correct": 52,
+      "ties": 4,
+      "tied_correct": 3,
+      "unique_correct": 49
+    },
+    "single": {
+      "n": 144,
+      "correct": 52,
+      "ties": 1,
+      "tied_correct": 0,
+      "unique_correct": 52
+    },
+    "pair": {
+      "n": 144,
+      "correct": 52,
+      "ties": 3,
+      "tied_correct": 2,
+      "unique_correct": 50
+    },
+    "merge": {
+      "n": 144,
+      "correct": 53,
+      "ties": 0,
+      "tied_correct": 0,
+      "unique_correct": 53
+    },
+    "joint": {
+      "n": 144,
+      "correct": 53,
+      "ties": 2,
+      "tied_correct": 0,
+      "unique_correct": 53
+    },
+    "dual_single": {
+      "n": 144,
+      "correct": 52,
+      "ties": 4,
+      "tied_correct": 3,
+      "unique_correct": 49
+    },
+    "dual_pair": {
+      "n": 144,
+      "correct": 55,
+      "ties": 6,
+      "tied_correct": 3,
+      "unique_correct": 52
+    },
+    "dual_merge": {
+      "n": 144,
+      "correct": 54,
+      "ties": 4,
+      "tied_correct": 1,
+      "unique_correct": 53
+    },
+    "dual": {
+      "n": 144,
+      "correct": 56,
+      "ties": 3,
+      "tied_correct": 1,
+      "unique_correct": 55
+    }
+  },
+  "both_unique_vs_full": {
+    "frame": {
+      "n": 140,
+      "full": 51,
+      "method": 49
+    },
+    "single": {
+      "n": 143,
+      "full": 52,
+      "method": 52
+    },
+    "pair": {
+      "n": 141,
+      "full": 52,
+      "method": 50
+    },
+    "merge": {
+      "n": 144,
+      "full": 53,
+      "method": 53
+    },
+    "joint": {
+      "n": 142,
+      "full": 52,
+      "method": 53
+    },
+    "dual_single": {
+      "n": 140,
+      "full": 52,
+      "method": 49
+    },
+    "dual_pair": {
+      "n": 138,
+      "full": 49,
+      "method": 52
+    },
+    "dual_merge": {
+      "n": 140,
+      "full": 50,
+      "method": 53
+    },
+    "dual": {
+      "n": 141,
+      "full": 51,
+      "method": 55
+    }
+  },
+  "cases": [
+    {
+      "source": "1084153195",
+      "reverse": 0,
+      "method": "dual_merge",
+      "winners": "AC",
+      "correct": false
+    },
+    {
+      "source": "1053334574",
+      "reverse": 1,
+      "method": "frame",
+      "winners": "AB",
+      "correct": false
+    },
+    {
+      "source": "1050618460",
+      "reverse": 1,
+      "method": "frame",
+      "winners": "BD",
+      "correct": true
+    },
+    {
+      "source": "1050618460",
+      "reverse": 1,
+      "method": "pair",
+      "winners": "BD",
+      "correct": true
+    },
+    {
+      "source": "1050618460",
+      "reverse": 1,
+      "method": "dual_pair",
+      "winners": "BD",
+      "correct": true
+    },
+    {
+      "source": "1086820415",
+      "reverse": 0,
+      "method": "single",
+      "winners": "BD",
+      "correct": false
+    },
+    {
+      "source": "1086820415",
+      "reverse": 0,
+      "method": "joint",
+      "winners": "BD",
+      "correct": false
+    },
+    {
+      "source": "1098153561",
+      "reverse": 0,
+      "method": "frame",
+      "winners": "BC",
+      "correct": true
+    },
+    {
+      "source": "1098153561",
+      "reverse": 0,
+      "method": "pair",
+      "winners": "BC",
+      "correct": true
+    },
+    {
+      "source": "1058985719",
+      "reverse": 1,
+      "method": "dual_merge",
+      "winners": "AC",
+      "correct": false
+    },
+    {
+      "source": "1052364490",
+      "reverse": 0,
+      "method": "dual",
+      "winners": "AC",
+      "correct": false
+    },
+    {
+      "source": "1100117263",
+      "reverse": 0,
+      "method": "pair",
+      "winners": "BC",
+      "correct": false
+    },
+    {
+      "source": "1088279109",
+      "reverse": 0,
+      "method": "dual_single",
+      "winners": "AC",
+      "correct": true
+    },
+    {
+      "source": "1082419672",
+      "reverse": 1,
+      "method": "frame",
+      "winners": "AC",
+      "correct": true
+    },
+    {
+      "source": "1082419672",
+      "reverse": 1,
+      "method": "dual_single",
+      "winners": "AC",
+      "correct": true
+    },
+    {
+      "source": "1082419672",
+      "reverse": 1,
+      "method": "dual_pair",
+      "winners": "AC",
+      "correct": true
+    },
+    {
+      "source": "1077146132",
+      "reverse": 1,
+      "method": "dual_merge",
+      "winners": "AC",
+      "correct": false
+    },
+    {
+      "source": "1067268403",
+      "reverse": 0,
+      "method": "dual_pair",
+      "winners": "BC",
+      "correct": true
+    },
+    {
+      "source": "1067268403",
+      "reverse": 0,
+      "method": "dual_merge",
+      "winners": "BC",
+      "correct": true
+    },
+    {
+      "source": "1067268403",
+      "reverse": 0,
+      "method": "dual",
+      "winners": "BC",
+      "correct": true
+    },
+    {
+      "source": "23370985",
+      "reverse": 0,
+      "method": "dual_single",
+      "winners": "AC",
+      "correct": true
+    },
+    {
+      "source": "1093719871",
+      "reverse": 1,
+      "method": "dual_pair",
+      "winners": "AB",
+      "correct": false
+    },
+    {
+      "source": "1094219575",
+      "reverse": 0,
+      "method": "dual_single",
+      "winners": "CD",
+      "correct": false
+    },
+    {
+      "source": "1094219575",
+      "reverse": 0,
+      "method": "dual_pair",
+      "winners": "CD",
+      "correct": false
+    },
+    {
+      "source": "1095939659",
+      "reverse": 1,
+      "method": "dual_pair",
+      "winners": "AB",
+      "correct": false
+    },
+    {
+      "source": "1095939659",
+      "reverse": 1,
+      "method": "dual",
+      "winners": "AB",
+      "correct": false
+    },
+    {
+      "source": "1091143117",
+      "reverse": 1,
+      "method": "joint",
+      "winners": "CD",
+      "correct": false
+    }
+  ]
+}

@@ -1,0 +1,178 @@
+"""Local prediction engine. Keep no more than one loaded model and one media key."""
+from dataclasses import replace
+import gc
+from pathlib import Path
+import time
+
+import torch
+from transformers import StoppingCriteria, StoppingCriteriaList
+
+from .order_probe import END
+from .results import load
+from .studio_io import InvalidMedia
+
+REFERENCE = "Describe this video."
+
+
+def tick():
+    torch.cuda.synchronize()
+    return time.perf_counter()
+
+
+def ms(start):
+    return round((tick()-start)*1000,3)
+
+
+class FirstToken(StoppingCriteria):
+    def __init__(self):
+        self.when = None
+
+    def __call__(self, input_ids, scores, **kwargs):
+        if self.when is None:
+            self.when = tick()
+        return False
+
+
+def answer(runner, args, choices):
+    if choices:
+        pred, scores = runner.predict(args, choices)
+        return pred, tick(), scores
+    watch = FirstToken()
+    out = runner.net.generate(**args, do_sample=False, max_new_tokens=20,
+                              stopping_criteria=StoppingCriteriaList([watch]))
+    text = runner.tok.decode(out[0,args["input_ids"].size(1):],skip_special_tokens=True).strip()
+    if watch.when is None:
+        raise RuntimeError("No generation step was captured")
+    return text, watch.when, []
+
+
+def frame_probe(runner, ids, region, v, ref, cache, reverse=False):
+    suffix = "back" if reverse else "forward"
+    key = "neutral_"+suffix
+    if reverse:
+        v = v.reshape(8,64,-1).flip(0).reshape_as(v)
+    q = runner.score(ids,region,v)
+    if key not in cache:
+        cache[key] = runner.score(*ref,v)
+    return q,cache[key]
+
+
+@torch.inference_mode()
+def run_video(runner, frames, times, question, choices, mode, memo):
+    from .video_study import plan
+    from .evidence import apply_plan
+    torch.cuda.reset_peak_memory_stats()
+    start = tick()
+    ids, region = runner.prompt(question+(END if choices else "\nAnswer briefly."), times)
+    cached = "features" in memo
+    if not cached:
+        memo["features"] = runner.encode(frames)[0]
+    v = memo["features"]
+    shared = ms(start)
+    start = tick()
+    base, when, original_logits = answer(runner,runner.inputs(ids,v,list(range(512))),choices)
+    full_ms = shared + (when-start)*1000
+    full_total = shared + ms(start)
+    start = tick()
+    neutral = runner.prompt(REFERENCE,times)
+    forward = frame_probe(runner,ids,region,v,neutral,memo)
+    reverse = frame_probe(runner,ids,region,v,neutral,memo,True) if mode=="dual" else None
+    chosen = plan(mode,v,forward,reverse)
+    compressed = apply_plan(v,chosen)
+    short = runner.inputs(ids,compressed,chosen.kept)
+    prep = ms(start)
+    pred, when, compressed_logits = answer(runner,short,choices)
+    compact_ms = shared + (when-start)*1000
+    total = shared + ms(start)
+    return dict(grid=8, model="SmolVLM2-256M", original=base, compressed=pred, full_count=512,
+                kept=chosen.kept, swaps=chosen.swaps, links=chosen.links, fused=len(chosen.links),
+                full_ms=round(full_ms,2), compact_ms=round(compact_ms,2),
+                full_total_ms=round(full_total,2), compact_total_ms=round(total,2),
+                shared_ms=shared, prep_ms=prep, cache_hit=cached,
+                scores=[original_logits,compressed_logits], peak_mib=round(torch.cuda.max_memory_allocated()/2**20,1))
+
+
+@torch.inference_mode()
+def run_image(runner, im, question, mode, memo):
+    from .image_transfer import ImageGuide, REFERENCE as IMAGE_REFERENCE
+    from .policy import Policy
+    design = load(Path("examples/gqa/design.json"))
+    cfg = Policy(**design["config"])
+    ref = runner.run(im,question,"full",limit=12)
+    cold_cost = 0.
+    cached = False
+    guide = None
+    ref_peak = 0.
+    if mode=="contrast":
+        cached = "neutral" in memo
+        if not cached:
+            start = tick()
+            memo["neutral"] = runner.run(im,IMAGE_REFERENCE,"adaptive",replace(cfg,prior=0.),
+                                          score_only=True).numpy()
+            cold_cost = ms(start)
+            ref_peak = torch.cuda.max_memory_allocated()/2**20
+        guide = ImageGuide(memo["neutral"], "joint")
+    compact = runner.run(im,question,"adaptive" if guide else mode,cfg,design["budget"],
+                         guide=guide,limit=12)
+    return dict(grid=24, model="LLaVA-1.5-7B · NF4",original=ref["prediction"],
+                compressed=compact["prediction"],full_count=576,kept=compact["kept"],
+                cls=int(mode=="zip"),swaps=compact.get("swaps",[]),links=compact.get("links",[]),
+                fused=None if mode=="zip" else compact["fused"],
+                full_ms=ref["ttft"], compact_ms=round(compact["ttft"]+cold_cost,2),
+                full_total_ms=ref["elapsed"], compact_total_ms=round(compact["elapsed"]+cold_cost,2),
+                neutral_ms=cold_cost,cache_hit=cached,peak_mib=round(max(ref_peak,compact["mib"],ref["mib"]),1))
+
+
+class Engine:
+    def __init__(self):
+        self.runner = None
+        self.active = None
+        self.memo = {}
+        self.last = None
+
+    def clear(self, unload=False):
+        self.memo.clear()
+        self.last = None
+        if unload:
+            self.runner = None
+            self.active = None
+            gc.collect()
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+
+    def switch(self, kind):
+        if kind == self.active:
+            return False
+        self.clear(unload=True)
+        if not torch.cuda.is_available():
+            raise InvalidMedia("未检测到可用的 CUDA 显卡，请检查本机 PyTorch 环境。")
+        if kind == "image":
+            from .llava import Runner
+            self.runner = Runner()
+        else:
+            from .media import VideoRunner
+            self.runner = VideoRunner()
+        self.active = kind
+        return True
+
+    def predict(self, kind, frames, times, question, choices, mode, media_key, reuse=True):
+        loaded = self.switch(kind)
+        key = (kind,media_key)
+        if not reuse or self.last != key:
+            self.clear()
+        memo = self.memo if reuse else {}
+        self.last = key if reuse else None
+        try:
+            if kind=="video":
+                result = run_video(self.runner,frames,times,question,choices,mode,memo)
+            else:
+                result = run_image(self.runner,frames[0],question,mode,memo)
+        except Exception:
+            self.clear()
+            raise
+        result["count"] = len(result["kept"])+result.get("cls",0)
+        if result.get("links"):
+            from .evidence import Settings
+            result["mix"] = Settings().mix
+        result.update(loaded=loaded,mode=mode,kind=kind,choices=choices,times=times)
+        return result

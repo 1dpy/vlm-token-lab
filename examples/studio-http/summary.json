@@ -1,0 +1,10 @@
+{
+  "clips": 24,
+  "rounds": 3,
+  "identical": 24,
+  "frames_reused": 24,
+  "faster": 24,
+  "cold_ms": 830.458,
+  "warm_ms": 213.7,
+  "paired_ratio": 0.2662
+}

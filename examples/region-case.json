@@ -1,0 +1,403 @@
+{
+  "qid": "04932395",
+  "full": {
+    "prediction": "Table",
+    "ids": [
+      6137,
+      2
+    ],
+    "correct": true
+  },
+  "baseline": {
+    "prediction": "Pizza",
+    "ids": [
+      349,
+      24990,
+      2
+    ],
+    "correct": false
+  },
+  "target": [
+    72,
+    73,
+    74,
+    75,
+    96,
+    97,
+    98,
+    99,
+    120,
+    121,
+    122,
+    123
+  ],
+  "controls": [
+    [
+      126,
+      127,
+      128,
+      129,
+      150,
+      151,
+      152,
+      153,
+      174,
+      175,
+      176,
+      177
+    ],
+    [
+      127,
+      128,
+      129,
+      130,
+      151,
+      152,
+      153,
+      154,
+      175,
+      176,
+      177,
+      178
+    ],
+    [
+      128,
+      129,
+      130,
+      131,
+      152,
+      153,
+      154,
+      155,
+      176,
+      177,
+      178,
+      179
+    ],
+    [
+      235,
+      236,
+      237,
+      238,
+      259,
+      260,
+      261,
+      262,
+      283,
+      284,
+      285,
+      286
+    ],
+    [
+      236,
+      237,
+      238,
+      239,
+      260,
+      261,
+      262,
+      263,
+      284,
+      285,
+      286,
+      287
+    ],
+    [
+      260,
+      261,
+      262,
+      263,
+      284,
+      285,
+      286,
+      287,
+      308,
+      309,
+      310,
+      311
+    ],
+    [
+      264,
+      265,
+      266,
+      267,
+      288,
+      289,
+      290,
+      291,
+      312,
+      313,
+      314,
+      315
+    ]
+  ],
+  "trials": {
+    "lowest": {
+      "removed": [
+        423,
+        544,
+        441,
+        410,
+        436,
+        227,
+        469,
+        277,
+        541,
+        255,
+        138,
+        221
+      ],
+      "target": {
+        "prediction": "Table",
+        "ids": [
+          6137,
+          2
+        ],
+        "correct": true
+      },
+      "controls": [
+        {
+          "prediction": "Pizza",
+          "ids": [
+            349,
+            24990,
+            2
+          ],
+          "correct": false
+        },
+        {
+          "prediction": "Pizza",
+          "ids": [
+            349,
+            24990,
+            2
+          ],
+          "correct": false
+        },
+        {
+          "prediction": "Pizza",
+          "ids": [
+            349,
+            24990,
+            2
+          ],
+          "correct": false
+        },
+        {
+          "prediction": "Pizza",
+          "ids": [
+            349,
+            24990,
+            2
+          ],
+          "correct": false
+        },
+        {
+          "prediction": "Pizza",
+          "ids": [
+            349,
+            24990,
+            2
+          ],
+          "correct": false
+        },
+        {
+          "prediction": "Pizza",
+          "ids": [
+            349,
+            24990,
+            2
+          ],
+          "correct": false
+        },
+        {
+          "prediction": "Pizza",
+          "ids": [
+            349,
+            24990,
+            2
+          ],
+          "correct": false
+        }
+      ]
+    },
+    "17": {
+      "removed": [
+        227,
+        297,
+        366,
+        369,
+        373,
+        394,
+        410,
+        453,
+        458,
+        495,
+        510,
+        571
+      ],
+      "target": {
+        "prediction": "Table",
+        "ids": [
+          6137,
+          2
+        ],
+        "correct": true
+      },
+      "controls": [
+        {
+          "prediction": "Pizza",
+          "ids": [
+            349,
+            24990,
+            2
+          ],
+          "correct": false
+        },
+        {
+          "prediction": "Pizza",
+          "ids": [
+            349,
+            24990,
+            2
+          ],
+          "correct": false
+        },
+        {
+          "prediction": "Pizza",
+          "ids": [
+            349,
+            24990,
+            2
+          ],
+          "correct": false
+        },
+        {
+          "prediction": "Pizza",
+          "ids": [
+            349,
+            24990,
+            2
+          ],
+          "correct": false
+        },
+        {
+          "prediction": "Pizza",
+          "ids": [
+            349,
+            24990,
+            2
+          ],
+          "correct": false
+        },
+        {
+          "prediction": "Pizza",
+          "ids": [
+            349,
+            24990,
+            2
+          ],
+          "correct": false
+        },
+        {
+          "prediction": "Pizza",
+          "ids": [
+            349,
+            24990,
+            2
+          ],
+          "correct": false
+        }
+      ]
+    },
+    "43": {
+      "removed": [
+        136,
+        218,
+        255,
+        368,
+        395,
+        426,
+        428,
+        440,
+        478,
+        497,
+        507,
+        559
+      ],
+      "target": {
+        "prediction": "Table",
+        "ids": [
+          6137,
+          2
+        ],
+        "correct": true
+      },
+      "controls": [
+        {
+          "prediction": "Pizza",
+          "ids": [
+            349,
+            24990,
+            2
+          ],
+          "correct": false
+        },
+        {
+          "prediction": "Pizza",
+          "ids": [
+            349,
+            24990,
+            2
+          ],
+          "correct": false
+        },
+        {
+          "prediction": "Pizza",
+          "ids": [
+            349,
+            24990,
+            2
+          ],
+          "correct": false
+        },
+        {
+          "prediction": "Pizza",
+          "ids": [
+            349,
+            24990,
+            2
+          ],
+          "correct": false
+        },
+        {
+          "prediction": "Pizza",
+          "ids": [
+            349,
+            24990,
+            2
+          ],
+          "correct": false
+        },
+        {
+          "prediction": "Pizza",
+          "ids": [
+            349,
+            24990,
+            2
+          ],
+          "correct": false
+        },
+        {
+          "prediction": "Pizza",
+          "ids": [
+            349,
+            24990,
+            2
+          ],
+          "correct": false
+        }
+      ]
+    }
+  }
+}
