@@ -128,6 +128,19 @@ try{
    const z=await run(y.question,m,false)
    assert.equal(y.count,z.count)
   }
+  const dev=JSON.parse(require('zlib').gunzipSync(fs.readFileSync('examples/detail/dev/records.json.gz')).toString())
+  const row=dev.find(p=>p.image==='2341884').rows.find(r=>r.qid==='04932395')
+  for(const m of ['content','guard']){
+   const z=await run(y.question,m,true)
+   for(const key of ['kept','reserved','swaps','links'])assert.deepEqual(z[key],row.modes[m][key])
+   assert.equal(z.compressed,row.modes[m].prediction)
+  }
+  assert(await p.isVisible('#guardLabel'))
+  assert.match(await p.locator('#history button').first().textContent(),/小目标保护/)
+  assert.match(await p.locator('#history button').nth(1).textContent(),/画面优先/)
+  assert.match(await p.textContent('#explain'),/预留 50 格/)
+  await p.uncheck('#guardMarks');await p.check('#guardMarks')
+  await shot('guard')
  }
  await p.click('#clear')
  await p.waitForFunction(()=>document.querySelector('#message').textContent.includes('已清空'))

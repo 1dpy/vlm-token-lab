@@ -1,4 +1,4 @@
-"""Export a portable set of three offline HTML files. Media stays local."""
+"""Export local HTML replays and their landing page. Media stays local."""
 import argparse
 from pathlib import Path
 
@@ -8,7 +8,7 @@ from .video_report import build as video
 from .results import load, summarize
 
 
-def export(output, root, cache):
+def export(output, root, cache,with_detail=False):
     output.mkdir(parents=True,exist_ok=True)
     image_name="05 图像同图换问与压缩对照实验.html"
     video_name="07 视频倒放与压缩对照实验.html"
@@ -18,7 +18,12 @@ def export(output, root, cache):
         raise ValueError("The image archive failed its summary check")
     (output/image_name).write_bytes(page(payload(folder)))
     video(root/"video-test", output/video_name, cache, root/"video-recheck")
-    overview(root,output/"00 实验总览.html", image_name, video_name)
+    detail_name=None
+    if with_detail:
+        from .detail_report import build as detail
+        detail_name="10 小目标保护与对照实验.html"
+        detail(output/detail_name)
+    overview(root,output/"00 实验总览.html", image_name, video_name,detail_name)
     print("Open",output/"00 实验总览.html")
 
 
@@ -27,5 +32,6 @@ if __name__=="__main__":
     p.add_argument("--output",type=Path,default=Path("runs/showcase"))
     p.add_argument("--root",type=Path,default=Path("examples"))
     p.add_argument("--cache",type=Path,default=Path("runs/filmstrip-v1"))
+    p.add_argument("--with-detail",action="store_true",help="Include experiment 10 after preparing its additional GQA images")
     args=p.parse_args()
-    export(args.output,args.root,args.cache)
+    export(args.output,args.root,args.cache,args.with_detail)

@@ -103,7 +103,7 @@ def run_image(runner, im, question, mode, memo):
     cached = False
     guide = None
     ref_peak = 0.
-    if mode=="contrast":
+    if mode in ("contrast","guard","content"):
         cached = "neutral" in memo
         if not cached:
             start = tick()
@@ -111,11 +111,26 @@ def run_image(runner, im, question, mode, memo):
                                           score_only=True).numpy()
             cold_cost = ms(start)
             ref_peak = torch.cuda.max_memory_allocated()/2**20
-        guide = ImageGuide(memo["neutral"], "joint")
-    compact = runner.run(im,question,"adaptive" if guide else mode,cfg,design["budget"],
-                         guide=guide,limit=12)
+        if mode=="guard":
+            from .detail import LiveGuide
+            weights=load(Path("examples/detail/head.json"))["weights"]
+            guide=LiveGuide(memo["neutral"],runner,weights)
+        elif mode=="content":
+            from .detail import DetailGuide
+            from .detail_head import visible_area
+            guide=DetailGuide(memo["neutral"],visible_area(im.size),"content")
+        else:
+            guide = ImageGuide(memo["neutral"], "joint")
+    runner.collect=mode=="guard"
+    try:
+        compact = runner.run(im,question,"adaptive" if guide else mode,cfg,design["budget"],
+                             guide=guide,limit=12)
+    finally:
+        runner.collect=False
+        runner.maps=None
     return dict(grid=24, model="LLaVA-1.5-7B · NF4",original=ref["prediction"],
                 compressed=compact["prediction"],full_count=576,kept=compact["kept"],
+                reserved=guide.reserved if mode=="guard" else [],
                 cls=int(mode=="zip"),swaps=compact.get("swaps",[]),links=compact.get("links",[]),
                 fused=None if mode=="zip" else compact["fused"],
                 full_ms=ref["ttft"], compact_ms=round(compact["ttft"]+cold_cost,2),
@@ -147,8 +162,8 @@ class Engine:
         if not torch.cuda.is_available():
             raise InvalidMedia("未检测到可用的 CUDA 显卡，请检查本机 PyTorch 环境。")
         if kind == "image":
-            from .llava import Runner
-            self.runner = Runner()
+            from .detail_head import DetailRunner
+            self.runner = DetailRunner()
         else:
             from .media import VideoRunner
             self.runner = VideoRunner()

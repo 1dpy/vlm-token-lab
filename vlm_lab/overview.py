@@ -1,4 +1,4 @@
-"""Build the local landing page for the two offline replays from verified archives."""
+"""Build the local landing page for the offline replays from verified archives."""
 import argparse
 from html import escape
 from pathlib import Path
@@ -25,7 +25,7 @@ def rows(observations):
     ) + '</tbody></table></div>'
 
 
-def build(root,output,image_name,video_name):
+def build(root,output,image_name,video_name,detail_name=None):
     image = load(root/"gqa/summary.json")
     video = load(root/"video-test/summary.json")
     repeat = load(root/"video-recheck/summary.json")
@@ -55,13 +55,22 @@ def build(root,output,image_name,video_name):
                    line("双向组合 · 最终作答阶段",video["k"],512)+vid_table+
                    '<p>'+comparison(dy["answer"])+'</p>'+link(video_name, '打开视频实验'))
     dm = dev["modes"]
+    detail=""
+    if detail_name:
+        data=load(root/"detail/hold/summary.json")
+        left,right=(data["methods"][k] for k in ("content","guard"))
+        detail=('<article class="details"><div><h2>小目标保护，能让模型答得更准吗？</h2>'
+                f'<p>独立留出 {data["images"]} 张图 · 同预算下，{right["small"]["n"]} 道小目标题的平均框覆盖率从 '
+                f'{left["small"]["coverage"]:.2f}% 升至 {right["small"]["coverage"]:.2f}%。'
+                f'全部 {data["questions"]} 题答对数由 {left["all"]["correct"]} 增至 {right["all"]["correct"]}。'
+                '可逐题查看漏选与错答。</p></div>'+link(detail_name,"打开小目标实验")+'</article>')
     seen = load(root/"image-transfer/geometry.json")
     coverage=load(root/"gqa/diagnostics.json")["coverage"]
     facts = [
         ("换问题会改变保留区域吗？",
          f'在固定预算下，同图两问选区平均交并比为 {100*image["mean_iou"]:.1f}%。当前问题的选区平均覆盖题干对象框的 {coverage["fixed"]:.1f}%，换用另一问的选区后为 {coverage["swap"]:.1f}%。图像页选择“交换选区”，再勾选“标出题干对象”即可查看。'),
         ("模型能认出时间方向吗？",
-         '视频页点击第 54 对风机旋转，双向组合两边都答对。再看第 9 对太阳升降，两边都答反。分别记录改答案和两边均答对，才能看出换答案是否有帮助。'),
+         '视频页点击第 54 对风机旋转，双向组合两边都答对，但原版的 B 与 C 得分并列，按顺序取 B。再看第 9 对太阳升降，两边都答反。应分别核对答对数、两边均答对和得分并列。'),
         ("成对保留能迁移到图像模型吗？",
          f'另用 24 张开发图验证。原方法和成对保留组合分别答对 {dm["fusion"]["correct"]}、{dm["joint"]["correct"]} 题，共 48 题。换问后选区平均交并比由 {seen["adaptive"]["iou"]:.1f}% 降到 {seen["joint"]["iou"]:.1f}%，对象覆盖率由 {seen["adaptive"]["coverage"]:.1f}% 升到 {seen["joint"]["coverage"]:.1f}%。选区更随问题改变，答对数持平。'),
         ("为什么标记减少，推理还可能变慢？",
@@ -69,7 +78,7 @@ def build(root,output,image_name,video_name):
     ]
     notes = ''.join(f'<div class="note"><h3>{escape(h)}</h3><p>{escape(t)}</p></div>' for h,t in facts)
     html = Path(__file__).with_name("overview.html").read_text(encoding="utf8")
-    html = html.replace("<!--OBSERVATIONS-->",first+second).replace("<!--NOTES-->",notes)
+    html = html.replace("<!--OBSERVATIONS-->",detail+first+second).replace("<!--NOTES-->",notes)
     output.write_text(html,encoding="utf8")
 
 
@@ -79,5 +88,6 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, default=Path("runs/index.html"))
     parser.add_argument("--image", default="demo.html")
     parser.add_argument("--video", default="video-report.html")
+    parser.add_argument("--detail")
     args=parser.parse_args()
-    build(args.root,args.output,args.image,args.video)
+    build(args.root,args.output,args.image,args.video,args.detail)

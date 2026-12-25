@@ -34,3 +34,25 @@ python -m pytest -q tests/test_detail.py
 - detail.py 先算同一题原组合方案。用定位概率和邻域均值各占一半的分数，选择预留格。预留名额包含本来就会留下的格子。全部有效格先于纯填充格，随后按预留资格、原组合是否保留、原问题对比分和格子编号排序。对新选区重新计算融合，参数与原方法相同。
 - detail_study.py 的 infer 只接收图片、两道问题文字、权重、配置和预算。第二问的预测区域仅用于另一问对照。grade 在两题完成后计算答案和覆盖率。开发集沿用原整数预算，并检查 CPU 计算能否复现。新留出集只用当前问题的 CPU 累积质量预算。
 - 每种方法的 coverage 是每题 0 至 1 的覆盖比例，summary 中统一换算成百分数。missed 表示面积覆盖率为零的题数。other 条件的预留来自同图另一问，原始组合分数和总预算仍来自当前问题。drop 只去掉融合，保留位置与 guard 完全相同。
+
+## 查看结果
+
+已有完整数据和归档后，运行以下命令生成离线页。网页含有原始问题、参考答案和本机缩略图，仅供本地检查，不要提交到版本库。
+
+~~~powershell
+python -m vlm_lab.detail_report --out runs/detail-review.html
+python -m vlm_lab.export_demo --with-detail
+~~~
+
+第一条命令生成单独页面。第二条需要已有的图像和视频数据，在 runs/showcase 下生成总览和三个离线回放。
+
+打开 runs/detail-review.html，选择数据集和左侧对照，点击“改对”“改错”“保护后漏选”逐题排查。“放大目标”仅放大同一图像中的对应区域。预留格包含已经在原选区中的位置，不能将蓝色标记的数量直接理解为换入格数。
+
+在[实验 09 的可选浏览器环境](09-studio.md)下，可以用以下命令核验离线和在线两种展示。
+
+~~~powershell
+node tests/detail_browser.cjs runs/detail-review.html
+python tests/run_browser.py
+~~~
+
+实时工作台的图片菜单可选“小目标保护”及“画面优先”。实时提问的总预算按设备上的累计质量确定，答复上限 12 个新标记，研究实验用 CPU 整数预算和 6 个新标记。累计值落在边界附近时可能产生一格差异。实验报告以冻结记录为准。

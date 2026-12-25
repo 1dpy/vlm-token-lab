@@ -123,3 +123,37 @@ def verify_archive(phase):
 
 def test_dev_archive():
     verify_archive("dev")
+
+
+def test_hold_archive():
+    verify_archive("hold")
+
+
+def test_archive_separation_and_frozen_files():
+    from vlm_lab.detail_results import digest
+    folder=Path("examples/detail")
+    a,b=[read(folder/phase/"design.json") for phase in ("dev","hold")]
+    assert a["methods"]==b["methods"]
+    for name,data in a["methods"].items():
+        assert digest(Path("vlm_lab")/name)==data
+    assert a["weights"]==b["weights"]==digest(folder/"head.json")
+    assert not {x["image"] for x in a["inputs"]} & {x["image"] for x in b["inputs"]}
+
+
+def test_reserve_uses_the_submitted_question_only():
+    from types import SimpleNamespace
+    from vlm_lab.detail import LiveGuide
+    z=torch.ones(576,16)
+    q=torch.ones(576)
+    m=np.ones(576)
+    features=torch.zeros(576,256)
+    fake=SimpleNamespace(area=np.ones(576),maps=features)
+    live=LiveGuide(m,fake,[1.]+[0.]*255)
+    features[500,0]=4.
+    plan_a=live.select(z,q,160)
+    assert 500 in plan_a.kept and live.reserved[0]==500
+    features[500,0]=0.
+    features[400,0]=4.
+    plan_b=live.select(z,q,160)
+    assert 400 in plan_b.kept and live.reserved[0]==400
+    assert plan_a.kept!=plan_b.kept

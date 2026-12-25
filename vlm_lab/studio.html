@@ -129,7 +129,7 @@ main,.bar,footer{width:94%}.intro{margin:19px 0 13px}.tabs{width:100%;padding:3p
 <p id="change" hidden>左侧显示参照问题的选区，粉色边框表示只在参照问题保留。右侧显示当前选区，绿色边框表示只在当前问题保留。</p>
 </div>
 <div class="row wrap"><div class="cluster"><button id="play" hidden>播放抽帧</button><b id="frame"></b></div>
-<div class="cluster"><label><input type="checkbox" id="shade" checked> 遮罩</label><label><input type="checkbox" id="lines" checked> 网格</label><label id="markLabel"><input type="checkbox" id="marks" checked> 标记变化</label></div></div>
+<div class="cluster"><label><input type="checkbox" id="shade" checked> 遮罩</label><label><input type="checkbox" id="lines" checked> 网格</label><label id="markLabel"><input type="checkbox" id="marks" checked> 标记变化</label><label id="guardLabel" hidden><input type="checkbox" id="guardMarks" checked> 蓝色预留格</label></div></div>
 <div class="compare">
 <div><div class="row"><h3 id="leftTitle">原始画面</h3><small id="all"></small></div><canvas width="720" height="720" id="left" aria-labelledby="leftTitle"></canvas></div>
 <div><div class="row"><h3 id="rightTitle">压缩后保留区域</h3><small id="visible"></small></div><canvas width="720" height="720" id="right" aria-labelledby="rightTitle"></canvas></div>
@@ -151,10 +151,11 @@ main,.bar,footer{width:94%}.intro{margin:19px 0 13px}.tabs{width:100%;padding:3p
 </section>
 <details><summary>演示说明与计时口径</summary>
 <div class="guide"><p><b>提问</b>　建议用英文短问句。视频还支持选择题，第一行写问题，之后每行写一个选项，例如 A. Left 和 B. Right。模型的回答可能出错。</p>
-<p><b>图块</b>　图片展示 24 × 24 个位置。视频取含首末帧的八帧，每帧 8 × 8 格，只分析画面。遮罩标记的是送入后续计算的位置，灰色填充区同样参与选取。</p>
+<p><b>图块</b>　图片展示 24 × 24 个位置。视频取含首末帧的八帧，每帧 8 × 8 格，只分析画面。遮罩标记的是送入后续计算的位置。画面优先和小目标保护会优先移除纯填充格。</p>
+<p><b>小目标保护</b>　从前四层读取问题词对各图块的注意力。用 256 个拟合权重估计目标位置，最多预留四分之一的名额。蓝色角标表示优先保留，包含原本就入选的格子。运行时不会读取标注框。选区可能漏掉细节，也可能导致错误回答。</p>
 <p><b>换问对照</b>　使用同一方法、同一素材问两个不同的问题，自动对照最近一条不同题干的记录。选区交并比等于共同保留的位置数除以两次保留位置的并集大小。视频按帧和空间位置同时对齐。交并比只反映选区变化，不能据此判定答案对错。</p>
 <p><b>计时</b>　首标记时延从已解码的输入开始，含预处理、视觉编码、探测和压缩。视频两组共用一次视觉编码，分别计入同一段编码时长。图片的对比响应方法单独计入通用提示探测时间。加载权重、文件解码和浏览器传输不计入首标记。单次示例适合观察，不替代多轮评测。</p>
-<p><b>本机缓存</b>　同一视频复用视觉特征和通用提示结果，八帧合计不超过 1680 万像素时，还可复用抽帧。图片的问题响应对比方法可复用通用提示。每次仍根据新问题重新计算选区。缓存只保留最近一份素材，关闭复用后下次执行会重新计算。页面保留最近五次对比。点击“清空并释放显存”可清除记录和模型。</p></div>
+<p><b>本机缓存</b>　同一视频复用视觉特征和通用提示结果，八帧合计不超过 1680 万像素时，还可复用抽帧。图片的问题响应对比、画面优先和小目标保护可共享通用提示。每次仍根据新问题重新计算选区。缓存只保留最近一份素材，关闭复用后下次执行会重新计算。页面保留最近五次对比。点击“清空并释放显存”可清除记录和模型。</p></div>
 </details>
 </main>
 <footer>素材和问题只发送到此电脑上的推理进程。首次运行或切换模型时需加载权重，退出服务请在启动窗口按 Ctrl+C。</footer>
@@ -164,6 +165,8 @@ const key="__LAB_TOKEN__",samples=/*SAMPLES*/null;
 const $=id=>document.getElementById(id),txt=(id,v)=>$(id).textContent=v;
 const opts={
  image:{contrast:['问题响应对比 · 成对保留与融合','比较具体问题与通用描述。对差异大的近邻成对保留，仅让响应接近的近邻融合。'],
+ guard:['小目标保护 · 实验方法','用前四层的注意力估计问题指向的区域，在总预算内预留至多四分之一的位置。'],
+ content:['画面优先 · 几何对照','优先移出纯填充格，按当前问题的对比得分补足。可与小目标保护比较。'],
  adaptive:['自适应删除','依据当前问题的累计注意力决定保留数量，移除其他位置。'],
  fusion:['自适应邻域融合','对入选格周围的相似视觉特征做加权融合。'],
  fixed:['固定预算筛选','依据具体问题和视觉显著性保留 185 个位置。'],
@@ -262,7 +265,10 @@ async function predict(){
 function selectResult(i){
  stop();chosen=historyRows[i];frame=0;const r=chosen;
  $('results').hidden=false;$('history').replaceChildren(...historyRows.map((x,j)=>{
- const b=button((j===0?'最近':'记录 '+(historyRows.length-j))+' · '+x.question.split('\n')[0],()=>selectResult(j));b.title=x.question+' · '+opts[x.kind][x.mode][0];b.classList.toggle('chosen',i===j);return b}));
+ const repeated=historyRows.some(y=>y.question===x.question&&y.mode!==x.mode);
+ const method=opts[x.kind][x.mode][0];
+ const label=repeated?method.split(' · ')[0]:(j===0?'最近':'记录 '+(historyRows.length-j));
+ const b=button(label+' · '+x.question.split('\n')[0],()=>selectResult(j));b.title=x.question+' · '+method;b.classList.toggle('chosen',i===j);return b}));
  txt('currentQ',r.question);
  function display(text){
   if(!text)return '（空回答）';
@@ -348,6 +354,7 @@ function draw(){
  }
  $('change').hidden=!comparing;$('legend').hidden=comparing||!$('marks').checked||!(r.swaps.length||r.links.length);
  $('markLabel').hidden=comparing||!(r.swaps.length||r.links.length);
+ $('guardLabel').hidden=comparing||!r.reserved?.length;
  txt('leftTitle',comparing?'参照问题':'原始画面');txt('rightTitle',comparing?'当前问题':'压缩后保留区域');
  txt('frame',r.kind==='video'?'第 '+(frame+1)+' / 8 帧 · '+r.times[frame].toFixed(2)+' s':'空间选区');
  txt('all',comparing?'保留 '+reference.kept.filter(inFrame).length+' / '+cells+' 格':n+' × '+n+' 格');txt('visible','保留 '+r.kept.filter(inFrame).length+' / '+cells+' 格');
@@ -365,6 +372,13 @@ function draw(){
      c.lineWidth=n===8?5:3;c.strokeStyle=target==='right'?'#17f6c2':'#ff7995';c.strokeRect(x+2,y+2,step-4,step-4)
     }
    }
+   if(!comparing&&target==='right'&&$('guardMarks').checked){
+    for(const k of r.reserved||[]){
+     const x=(k%n)*step+4,y=Math.floor(k/n)*step+4;
+     c.beginPath();c.moveTo(x,y);c.lineTo(x+11,y);c.lineTo(x,y+11);c.closePath();
+     c.fillStyle='#1487ff';c.lineWidth=1.3;c.strokeStyle='#fff';c.fill();c.stroke()
+    }
+   }
    if(comparing||!$('marks').checked||target==='left')continue;
    for(const [a,b,d] of r.swaps)for(const [k,col] of [[a,'#1de7bc'],[b,'#ffbf33'],[d,'#ff5473']]){
     if(!inFrame(k))continue;c.lineWidth=n===8?5:3;c.strokeStyle=col;
@@ -379,7 +393,7 @@ function draw(){
   const added=r.kept.filter(k=>inFrame(k)&&!prior.has(k)).length,removed=reference.kept.filter(k=>inFrame(k)&&!selected.has(k)).length;
   txt('explain',(r.kind==='video'?'当前帧':'当前图像')+'新增 '+added+' 格，移除 '+removed+' 格。交并比基于全部空间位置计算。选区变化不代表回答更准确。');return
  }
- txt('explain',r.cls?'预算中另含 1 个无空间位置的 CLS 标记。':('全序列换入 '+r.swaps.length+' 格，参与融合的来源共 '+r.fused+' 格。'+
+ txt('explain',r.cls?'预算中另含 1 个无空间位置的 CLS 标记。':((r.reserved?.length?'已在 '+r.count+' 个位置内预留 '+r.reserved.length+' 格，可能与原选区重叠。':'')+'最终选区保留 '+r.swaps.length+' 组成对替换，参与融合的来源共 '+r.fused+' 格。'+
  (r.kind==='video'?'当前帧换入 '+r.swaps.filter(x=>inFrame(x[1])).length+' 格，接收 '+r.links.filter(x=>inFrame(x[1])).length+' 格的信息。':'遮罩只表示未保留的位置。已经融合的来源格仍能向保留格传递信息。')))
 }
 $('normal').onclick=()=>{comparing=false;draw()};
@@ -397,7 +411,7 @@ $('clear').onclick=async()=>{
 };
 $('again').onclick=()=>{stop();$('q').focus();$('q').select()};
 $('play').onclick=()=>{if(clock){stop();return}txt('play','暂停');clock=setInterval(()=>{frame=(frame+1)%8;draw()},700)};
-for(const id of ['lines','shade','marks'])$(id).onchange=draw;
+for(const id of ['lines','shade','marks','guardMarks'])$(id).onchange=draw;
 $('q').oninput=meter;$('q').onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();predict()}};
 $('mode').onchange=()=>txt('how',opts[kind][$('mode').value][1]);
 $('sample').onclick=loadSample;$('choose').onclick=$('blank').onclick=()=>{$('file').value='';$('file').click()};

@@ -108,6 +108,7 @@ code{{font-family:Consolas,monospace;overflow-wrap:anywhere}}.alert{{padding:12p
 <p>为分开考察选区和融合，下面只用不做融合的问题响应单点筛选。取出 12 个位置，换入餐具框对应的 3 × 4 格，或换入别处同样大小的区域。每组对照移出的位置完全相同。</p>
 <div class="row"><div class="box">补回餐具区域<strong>{recovered} / {len(trials)} 次</strong><small>恢复 Table</small></div><div class="box">补回其他区域<strong>{sum(x["correct"] for x in controls)} / {len(controls)} 次</strong><small>恢复 Table</small></div></div>
 <p>同一题用了三种移出方案，每种都检查七个对照区域。标注框只用于追查这道错题，在线推理无法提前知道餐具在哪。这个结果支持继续研究如何保住小物体，不能据此说整套算法的准确率已经提高。</p>
+<p><b>试试自动保护。</b> 保留这道餐具题，先选“画面优先”，再选“小目标保护”。第二种方法会在 200 格中预留 50 格，蓝色角标显示预测的位置。它仍然错过了左上角的餐具。要检查其他图片的表现，请在实验 10 的离线对照页选择“改对”和“改错”。</p>
 </section>
 <section><h2><span>07</span>换成自己的素材</h2>
 <ul><li>图片用 JPEG、PNG 或静态 WebP，最大 8 MB。视频用 MP4、MOV 或 WebM，最大 32 MB，最长 60 秒，建议 720p，8 至 2000 帧。</li>

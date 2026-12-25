@@ -182,7 +182,8 @@ def main():
         import av
         import torch
         from .studio_engine import Engine
-        files = [Path("examples/gqa/design.json"), Path("models/video/model.safetensors"),
+        files = [Path("examples/gqa/design.json"), Path("examples/detail/head.json"),
+                 Path("models/video/model.safetensors"),
                  Path("models/video/tokenizer.json"), Path("models/llava/tokenizer.json"),
                  Path("models/llava/model.safetensors.index.json")]
         index = files[-1]

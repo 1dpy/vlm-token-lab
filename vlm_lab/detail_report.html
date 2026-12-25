@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>小目标保护与对照实验 · VLM Token Lab</title>
+<style>
+:root{--bg:#f1f5f5;--ink:#12313d;--sub:#49616b;--light:#dce5e7;--green:#006c5a;--teal:#d9f5eb;--blue:#2160be}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(25px,3vw,34px);line-height:1.3;letter-spacing:-.8px}
+h2{font-size:21px}h3{font-size:17px}small,.help{font-size:13px;color:var(--sub)}
+header{background:#10333f;color:white;padding:20px 0 82px}.inner,main,footer{width:min(1140px,93%);margin:auto}
+main{margin-top:-59px}header .rail{margin-bottom:17px;border-bottom:1px solid #39616c;padding-bottom:15px}
+header .brand{font-size:17px;font-weight:650}header .brand b{display:inline-block;background:#88e8ce;color:#0e4239;border-radius:7px;padding:3px 8px;margin-right:9px;font-size:15px}
+header p{color:#cce4e4;margin-top:8px;font-size:14px}header small{color:#b1dad6}.rail,.group,.controls,.under,.tagrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.rail,.under,.tagrow{justify-content:space-between}
+button,select{font:inherit;font-size:14px;border:1px solid #cbdadd;background:white;color:var(--ink);border-radius:9px;min-height:37px;padding:7px 12px;cursor:pointer;max-width:100%;min-width:0}
+button:hover{background:#ebf5f1;border-color:#59a890}button:disabled{opacity:.5;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #eaae34;outline-offset:3px}
+button.active{background:var(--green);color:#fff;border-color:var(--green)}
+input{accent-color:#00745e;vertical-align:middle;width:15px;height:15px;margin:0 3px 2px 0}
+label{cursor:pointer}section,.metric{background:#fff;border:1px solid var(--light);border-radius:16px;box-shadow:0 4px 12px #0b2a3104}
+section{padding:22px 25px;margin:16px 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.metric{padding:15px 20px}.metric b{display:block;color:#005847;font-size:clamp(21px,2vw,28px);line-height:1.3;margin:3px 0;letter-spacing:-.4px}
+.metric span{font-size:14px;color:#254b54;font-weight:600}
+.pill{font-size:12px;border-radius:6px;padding:4px 9px;color:#0c634f;background:#e5f6f1;display:inline-block}
+.controls{margin:12px 0}.controls #pick{flex:1;width:0;text-overflow:ellipsis;min-width:180px}
+#question{font-size:clamp(18px,2.1vw,23px);line-height:1.3;overflow-wrap:anywhere;margin:4px 0 5px}
+.headline{border-top:1px solid #e1e7e9;margin:17px 0;padding:16px 0 0}
+#meta{font-size:13px;color:var(--sub)}#truth{color:var(--green);font-weight:700}
+.panes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:15px}
+.pane{min-width:0}figcaption{margin:6px 0}.ans{font-size:20px;overflow-wrap:anywhere;font-weight:650}
+.right{color:#006652}.wrong{color:#a3442f}canvas{display:block;width:100%;aspect-ratio:1;border-radius:10px;background:#233e46}
+.under{margin-top:8px;font-size:14px}.bar{height:6px;border-radius:6px;background:#e6eef0;overflow:hidden;margin-top:7px}.bar i{background:#7d99a7;display:block;height:100%}.pane:nth-child(2) i{background:#09816c}
+#note{margin-top:18px;background:#ecf6f2;color:#175648;padding:12px 16px;border-radius:9px}
+.legend{gap:17px;font-size:13px;color:var(--sub);margin-top:14px}.legend span:before{content:"";width:11px;height:11px;display:inline-block;border-radius:2px;background:var(--chip);margin-right:5px;vertical-align:middle}
+.tablewrap{overflow:auto;margin:12px 0 8px}table{border-collapse:collapse;width:100%;text-align:right;font-size:14px;white-space:nowrap}
+th,td{padding:10px 13px;border-bottom:1px solid #e2eaeb}th{font-size:13px;font-weight:600;color:#476470;background:#f3f7f7}tr.focus{background:#e6f7f2;font-weight:650;color:#005847}th:first-child,td:first-child{text-align:left}
+#statsText{margin-top:10px}.fine{padding:15px 0;color:var(--sub);font-size:14px}details{border-top:1px solid var(--light);margin-top:16px;padding-top:13px}
+summary{cursor:pointer;font-weight:600}details p{color:var(--sub);font-size:14px;margin-top:9px}footer{font-size:13px;color:var(--sub);padding:0 0 30px}
+@media(max-width:800px){section{padding:16px}.stats{gap:8px}.metric{padding:12px}.metric b{font-size:20px}.tagrow{gap:4px}.controlset{gap:6px}.group button{font-size:13px;padding:6px 9px}.rail>small{display:none}.panes{gap:10px}}
+@media(max-width:610px){header{padding-top:13px}.stats{grid-template-columns:1fr 1fr}.metric:last-child{grid-column:1/-1}.metric:last-child b{display:inline-block;margin:0 10px}.metric span{font-size:13px}.metric{padding:10px 12px}
+.metric b{font-size:18px}section{padding:13px}section, .metric{border-radius:12px}.rail,.group,.controls{gap:7px}h2{font-size:18px}.controls #pick{flex-basis:100%;width:100%;order:-1}.controls button{flex:1}
+.under{gap:5px;display:block;font-size:13px}.under b{display:block}.tagrow{align-items:flex-start;flex-direction:column;min-height:59px}
+.tagrow h3{font-size:15px}.ans{font-size:16px}.pane figcaption{min-height:92px;display:flex;flex-direction:column;justify-content:flex-end}
+.under small{font-size:12px}.legend{gap:5px 10px}header .brand{font-size:15px}
+#note{font-size:14px;padding:10px}#split{font-size:13px;padding:6px}.brand b{display:none}#base{width:100%}th,td{padding:8px 9px}}
+.controlset{margin-top:12px}
+@media(max-width:610px){h1{font-size:clamp(21px,5.7vw,25px)}#caption{flex-basis:100%;justify-content:space-between}#caption #base{width:auto;flex:1}.tablewrap:after{display:block;content:'左右滑动查看全部指标';font-size:12px;color:var(--sub);padding-top:8px;position:sticky;left:0}}
+</style></head>
+<body>
+<header><div class="inner">
+<div class="rail"><span class="brand"><b>10</b> VLM Token Lab</span><small>LLaVA-1.5-7B　·　同图两问　·　离线实验</small>
+<select aria-label="选择数据集" id="split"></select></div>
+<h1>保住小物体，能让模型答得更准吗？</h1>
+<p id="subtitle"></p></div></header>
+<main>
+<div class="stats">
+<div class="metric"><span>小目标框覆盖率</span><b id="cover"></b><small id="gain"></small></div>
+<div class="metric"><span>小目标完全漏选</span><b id="miss"></b><small id="small"></small></div>
+<div class="metric"><span>全部题目答对数</span><b id="answers"></b><small id="flips"></small></div>
+</div>
+<section>
+<div class="rail"><h2>逐题查看</h2><div class="group" id="caption"><span class="help">左侧对照</span><select id="base" aria-label="选择对照方法"></select></div></div>
+<div class="group controlset" id="filters" role="group" aria-label="题目筛选"></div>
+<div class="controls"><button id="prev">← 上一题</button><select id="pick" aria-label="选择题目"></select><button id="next">下一题 →</button><button id="pair">同图另一问</button></div>
+<div class="headline">
+<div class="rail"><p id="meta"></p><span id="type" class="pill"></span></div>
+<h2 id="question"></h2>
+<div class="rail"><p>参考答案　<span id="truth"></span></p>
+<div class="group help"><label><input type="checkbox" id="zoom">放大目标</label><label><input type="checkbox" id="box" checked>标注框</label><label><input type="checkbox" id="shade" checked>遮罩</label><label><input type="checkbox" id="reserve" checked>预留格</label><label><input type="checkbox" id="grid">网格</label></div></div>
+</div>
+<div class="panes" id="panes"></div>
+<div class="group legend"><span style="--chip:#f9b92c">题干对象标注框</span><span style="--chip:#1684fa">优先预留的位置</span><span style="--chip:#243a44">未保留的位置</span></div>
+<p id="note"></p>
+</section>
+<section>
+<div class="rail"><h2>按方法汇总</h2><span class="help" id="total"></span></div>
+<div class="tablewrap"><table><thead><tr><th>方法</th><th>平均保留数</th><th>答对数</th><th>同图两题全对</th><th>小目标框覆盖率</th><th>小目标漏选</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+<p class="help">顶部和下表统计当前数据集全部题目。逐题筛选不改变汇总。覆盖率按每道题的标注框面积单独计算，再取平均。</p>
+<p id="statsText"></p>
+<p class="fine" id="interval"></p>
+<details><summary>标注框、预留格和区间怎么读？</summary>
+<p>小目标指题干所提物体的标注框占原图面积不超过 2%。黄框用于事后核对，关闭标注框即可看模型实际选择的图块。框内有部分位置被保住也可能答错，框外的上下文也能帮助回答。</p>
+<p>先按问题分配自适应预算。画面优先组移出纯填充区，用实际图像补足名额。保护组还从前四层提取各注意力头的响应，用 256 个拟合权重估计目标区域，预留至多四分之一的位置。蓝色三角标出预留格，其中包含本来就能入选的位置。每格对应一个视觉标记。</p>
+<p>“另一问保护”使用同图另一问的预测概率，其他步骤保留当前问题和预算。若它和当前问题表现相近，就需要考虑物体显著性等因素。关闭融合对照使用完全相同的选区，检查传递近邻信息能否改变答案。</p>
+<p>拟合集为新增的 128 张图，原有 24 张图用于检查实现，另取 64 张图做独立评估。全部来自 GQA 官方验证集，不代表官方榜单成绩。置信区间按图像成对重采样 10,000 次，差异区间跨过零时不能确认方向稳定。</p>
+</details></section>
+</main>
+<footer>实验 10　·　仅供本地研究与答辩使用　·　图像和题目来自本地 GQA 数据，页面无需联网。</footer>
+<script>
+"use strict";
+const datasets=/*ARCHIVE*/null;
+const $=id=>document.getElementById(id), put=(id,value)=>$(id).textContent=value;
+const pct=n=>n.toFixed(1)+'%', num=n=>(n>0?'+':'')+n.toFixed(2);
+const labels={full:'未压缩',joint:'原组合',content:'画面优先',guard:'小目标保护',other:'另一问保护',drop:'保护但不融合'};
+const splitNames={dev:'开发集 · 24 张',hold:'独立留出 · 64 张'};
+let data,base='content',list=[],which='all',idx=0,serial=0;
+const panes=['a','b'];
+for(const k of Object.keys(datasets))$('split').add(new Option(splitNames[k],k));
+for(const [k,v] of Object.entries(labels))if(k!=='guard')$('base').add(new Option(v,k));
+$('base').value=base;
+for(const key of panes){
+ const f=document.createElement('figure');f.className='pane';
+ f.innerHTML='<figcaption><div class="tagrow"><h3 id="'+key+'name"></h3><span class="pill" id="'+key+'count"></span></div><p class="ans" id="'+key+'ans"></p></figcaption>'+
+ '<canvas id="'+key+'" width="768" height="768" aria-label="图块选区"></canvas><div class="under"><b id="'+key+'area"></b><small id="'+key+'extra"></small></div><div class="bar"><i id="'+key+'bar"></i></div>';
+ $('panes').append(f);
+}
+const filters={
+ all:['全部',()=>true],tiny:['小目标',r=>r.small],
+ win:['改对',r=>!r.modes[base].correct&&r.modes.guard.correct],
+ loss:['改错',r=>r.modes[base].correct&&!r.modes.guard.correct],
+ miss:['保护后漏选',r=>r.small&&r.modes.guard.coverage===0],
+ back:['补回漏选',r=>r.small&&r.modes[base].coverage===0&&r.modes.guard.coverage>0],
+ error:['覆盖增加仍错',r=>!r.modes.guard.correct&&r.modes.guard.coverage>r.modes[base].coverage],
+ better:['覆盖增加',r=>r.small&&r.modes.guard.coverage>r.modes[base].coverage]
+};
+function summary(){
+ const s=data.stats,g=s.methods.guard,b=s.methods[base],delta=s.contrasts['guard-'+base];
+ put('subtitle','左侧为'+labels[base]+'，右侧为小目标保护。当前数据集有 '+s.images+' 张图，'+s.questions+' 道题。');
+ put('cover',pct(b.small.coverage)+' → '+pct(g.small.coverage));
+ put('gain','相差 '+num(delta.small.coverage.pp)+' 个百分点');
+ put('miss',b.small.missed+' → '+g.small.missed+' 题');
+ put('small','共 '+g.small.n+' 道小目标题');
+ put('answers',b.all.correct+' → '+g.all.correct+' 题');
+ put('flips','改对 '+delta.all.gain+' 题，改错 '+delta.all.loss+' 题');
+ put('total',s.questions+' 道题　·　'+g.small.n+' 道小目标题');
+ $('rows').replaceChildren();
+ for(const [k,label] of Object.entries(labels)){
+  const x=s.methods[k],tr=document.createElement('tr');
+  if(k==='guard')tr.className='focus';
+  for(const v of [label,k==='full'?'576':s.mean_k.toFixed(1),x.all.correct+' / '+s.questions,x.both+' / '+s.images,pct(x.small.coverage),x.small.missed+' 题']){
+   const cell=document.createElement('td');cell.textContent=v;tr.append(cell)
+  }
+  $('rows').append(tr)
+ }
+ const v=delta.small.coverage,a=delta.all.accuracy,ci=x=>'['+x.ci.map(num).join(', ')+']';
+ put('statsText','与'+labels[base]+'相比，小目标保护的框覆盖率差为 '+num(v.pp)+' 个百分点，95% 区间为 '+ci(v)+'。全部题目的准确率差为 '+num(a.pp)+' 个百分点，95% 区间为 '+ci(a)+'。');
+ put('interval',(v.ci[0]>0?'小目标框覆盖率有提高。':v.ci[1]<0?'小目标框覆盖率有下降。':'本次数据无法确认小目标框覆盖率差异的方向。')+
+  (a.ci[0]>0?'本次样本中的准确率也有所提高。':a.ci[1]<0?'本次样本中的准确率有所下降。':'尚无稳定的准确率差异。'))
+}
+function fill(wanted){
+ const filtered=Object.fromEntries(Object.entries(filters).map(([k,[,fn]])=>[k,data.rows.filter(fn)]));
+ if(!filtered[which].length||(wanted&&!filtered[which].includes(wanted)))which='all';
+ $('filters').replaceChildren();
+ for(const [k,[label]] of Object.entries(filters)){
+  const b=document.createElement('button');b.id='filter-'+k;
+  b.textContent=label+' '+filtered[k].length;b.disabled=!filtered[k].length;
+  b.classList.toggle('active',which===k);b.setAttribute('aria-pressed',String(k===which));b.onclick=()=>{which=k;fill()};
+  $('filters').append(b)
+ }
+ list=filtered[which];idx=wanted?Math.max(0,list.indexOf(wanted)):0;
+ $('pick').replaceChildren(...list.map((r,i)=>new Option((i+1)+' / '+list.length+'　'+r.qid+'　'+r.question,i)));
+ show()
+}
+function draw(t,key,m,r,image){
+ const c=$(key).getContext('2d'),p=new Set(m.kept);
+ const [ax,ay,w,h]=r.box;
+ const factor=$('zoom').checked?Math.max(1,Math.min(4,.74/Math.max(w,h))):1;
+ const off=v=>Math.max(0,Math.min(1-1/factor,v-.5/factor));
+ c.save();c.scale(factor,factor);c.translate(-768*off(ax+w/2),-768*off(ay+h/2));
+ c.drawImage(image,0,0,768,768);
+ for(let i=0;i<576;i++){
+  const x=(i%24)*32,y=Math.floor(i/24)*32;
+  if($('shade').checked&&t!=='full'&&!p.has(i)){c.fillStyle='rgba(3,22,29,.76)';c.fillRect(x,y,32,32)}
+  if($('grid').checked){c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=1;c.strokeRect(x,y,32,32)}
+ }
+ if($('reserve').checked)for(const i of m.reserved){
+  const x=i%24*32+2,y=Math.floor(i/24)*32+2;
+  c.beginPath();c.moveTo(x,y);c.lineTo(x+13,y);c.lineTo(x,y+13);c.closePath();
+  c.fillStyle='#1684fa';c.fill();c.strokeStyle='#fff';c.lineWidth=1.5;c.stroke()
+ }
+ if($('box').checked){
+  const rect=r.box.map(x=>768*x);
+  c.strokeStyle='#222b';c.lineWidth=7/factor;c.strokeRect(...rect);
+  c.strokeStyle='#ffcd33';c.lineWidth=4/factor;c.strokeRect(...rect)
+ }
+ c.restore()
+}
+function show(){
+ const r=list[idx],v=r.modes.guard,b=r.modes[base],stamp=++serial;
+ $('pick').value=idx;$('prev').disabled=idx===0;$('next').disabled=idx===list.length-1;
+ put('meta','图像 '+r.source+'　/　题号 '+r.qid);
+ put('type',(r.small?'小目标':'其他目标')+'　占原图 '+(r.area*100).toFixed(2)+'%');
+ put('question',r.question);put('truth',r.expected);
+ const im=new Image();const keys=[base,'guard'];
+ for(const [j,t] of keys.entries()){
+  const m=r.modes[t],key=panes[j];
+  put(key+'name',labels[t]);put(key+'count',(t==='full'?576:r.k)+' / 576 格');
+  put(key+'ans',(m.correct?'✓ ':'× ')+(m.prediction||'空回答'));
+  $(key+'ans').className='ans '+(m.correct?'right':'wrong');
+  put(key+'area','覆盖 '+pct(m.coverage*100));
+  put(key+'extra','预留 '+m.reserved.length+' 格 · 融合 '+m.fused+' 格');
+  $(key+'bar').style.width=m.coverage*100+'%';
+  $(key).setAttribute('aria-label',labels[t]+'保留区域');
+  $(key).getContext('2d').clearRect(0,0,768,768)
+ }
+ im.onload=()=>{
+  if(stamp!==serial)return;
+  keys.forEach((t,j)=>draw(t,panes[j],r.modes[t],r,im));
+  $('panes').dataset.drawn=r.qid
+ };
+ $('panes').dataset.drawn='';im.src=data.images[r.i];
+ const diff=100*(v.coverage-b.coverage),added=base==='full'?0:v.kept.filter(i=>!b.kept.includes(i)).length;
+ const change=v.correct===b.correct?(v.correct?'两组都答对。':'两组都答错。'):v.correct?'保护后由错变对。':'保护后由对变错。';
+ const remark=base==='full'?'少用 '+(576-r.k)+' 格。':base==='drop'?'两组保留位置相同，右侧加入近邻融合。':'同预算换入 '+added+' 格。';
+ const fact=v.coverage===0?'保护后没有保留与标注框相交的位置。':b.coverage===0?'左侧完全漏选，右侧补回了标注框内的部分位置。':diff>0&&!v.correct?'覆盖变大，模型仍未给出正确回答。':'';
+ put('note',remark+'标注框覆盖率相差 '+num(diff)+' 个百分点。'+change+' '+fact)
+}
+function chooseSplit(){
+ data=datasets[$('split').value];which='all';summary();
+ fill($('split').value==='hold'?data.rows.find(r=>filters.back[1](r)):null)
+}
+$('split').onchange=chooseSplit;$('base').onchange=()=>{base=$('base').value;const item=list[idx];summary();fill(item)};
+$('pick').onchange=()=>{idx=Number($('pick').value);show()};
+$('prev').onclick=()=>{if(idx>0){idx--;show()}};$('next').onclick=()=>{if(idx+1<list.length){idx++;show()}};
+$('pair').onclick=()=>fill(data.rows[data.rows.indexOf(list[idx])^1]);
+for(const key of ['box','shade','reserve','grid','zoom'])$(key).onchange=show;
+chooseSplit()
+</script>
+</body></html>
