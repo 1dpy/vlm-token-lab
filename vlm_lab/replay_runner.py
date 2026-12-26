@@ -98,6 +98,7 @@ class ReplayRunner(VideoRunner):
         if not all(len(xs)==1 for xs in codes):
             raise ValueError("One token required for each letter")
         h,_=self.hidden(ids,args["image_hidden_states"][0],30,size)
-        end=self.net.model.text_model.norm(h[:,-1:])
+        # Match the eager RMSNorm reduction on every real position before slicing.
+        end=self.net.model.text_model.norm(h)[:,-1:]
         logits=self.net.lm_head(end)[0,0,[x[0] for x in codes]].float()
         return choices[int(logits.argmax())],logits.tolist()
