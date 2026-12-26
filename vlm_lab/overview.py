@@ -25,7 +25,7 @@ def rows(observations):
     ) + '</tbody></table></div>'
 
 
-def build(root,output,image_name,video_name,detail_name=None):
+def build(root,output,image_name,video_name,detail_name=None,fusion_name=None):
     image = load(root/"gqa/summary.json")
     video = load(root/"video-test/summary.json")
     repeat = load(root/"video-recheck/summary.json")
@@ -64,6 +64,18 @@ def build(root,output,image_name,video_name,detail_name=None):
                 f'{left["small"]["coverage"]:.2f}% 升至 {right["small"]["coverage"]:.2f}%。'
                 f'全部 {data["questions"]} 题答对数由 {left["all"]["correct"]} 增至 {right["all"]["correct"]}。'
                 '可逐题查看漏选与错答。</p></div>'+link(detail_name,"打开小目标实验")+'</article>')
+    if fusion_name:
+        data=load(root/"fusion/hold/summary.json")
+        stats=data["links"]
+        before=100*stats["strict"]["sources"]/data["available"]
+        after=100*stats["expanded"]["sources"]/data["available"]
+        detail+=('<article class="details"><div><h2>被移出的图块，还能影响回答吗？</h2>'
+                 f'<p>另取 {data["images"]} 张图、{data["questions"]} 道题。固定选区，移出格中参与融合的比例从 '
+                 f'{before:.1f}% 增至 {after:.1f}%（排除纯填充格）。'
+                 f'原融合、扩大融合和局部补偿分别答对 {data["methods"]["strict"]["correct"]}、'
+                 f'{data["methods"]["pool"]["correct"]} 和 {data["methods"]["local"]["correct"]} 题。'
+                 '点选来源格，查看权重、信息去向与七组预测。</p></div>'
+                 +link(fusion_name,"打开融合实验")+'</article>')
     seen = load(root/"image-transfer/geometry.json")
     coverage=load(root/"gqa/diagnostics.json")["coverage"]
     facts = [
@@ -89,5 +101,6 @@ if __name__ == "__main__":
     parser.add_argument("--image", default="demo.html")
     parser.add_argument("--video", default="video-report.html")
     parser.add_argument("--detail")
+    parser.add_argument("--fusion")
     args=parser.parse_args()
-    build(args.root,args.output,args.image,args.video,args.detail)
+    build(args.root,args.output,args.image,args.video,args.detail,args.fusion)

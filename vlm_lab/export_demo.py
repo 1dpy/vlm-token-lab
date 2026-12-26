@@ -8,7 +8,7 @@ from .video_report import build as video
 from .results import load, summarize
 
 
-def export(output, root, cache,with_detail=False):
+def export(output, root, cache,with_detail=False,with_fusion=False):
     output.mkdir(parents=True,exist_ok=True)
     image_name="05 图像同图换问与压缩对照实验.html"
     video_name="07 视频倒放与压缩对照实验.html"
@@ -23,7 +23,12 @@ def export(output, root, cache,with_detail=False):
         from .detail_report import build as detail
         detail_name="10 小目标保护与对照实验.html"
         detail(output/detail_name)
-    overview(root,output/"00 实验总览.html", image_name, video_name,detail_name)
+    fusion_name=None
+    if with_fusion:
+        from .fusion_report import build as fusion
+        fusion_name="11 冗余信息融合与注意力补偿实验.html"
+        fusion(output/fusion_name)
+    overview(root,output/"00 实验总览.html", image_name, video_name,detail_name,fusion_name)
     print("Open",output/"00 实验总览.html")
 
 
@@ -33,5 +38,6 @@ if __name__=="__main__":
     p.add_argument("--root",type=Path,default=Path("examples"))
     p.add_argument("--cache",type=Path,default=Path("runs/filmstrip-v1"))
     p.add_argument("--with-detail",action="store_true",help="Include experiment 10 after preparing its additional GQA images")
+    p.add_argument("--with-fusion",action="store_true",help="Include experiment 11 with local GQA images")
     args=p.parse_args()
-    export(args.output,args.root,args.cache,args.with_detail)
+    export(args.output,args.root,args.cache,args.with_detail,args.with_fusion)

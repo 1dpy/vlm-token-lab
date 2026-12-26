@@ -1,0 +1,291 @@
+{
+  "images": 64,
+  "questions": 128,
+  "kept": 23958,
+  "removed": 49770,
+  "available": 31386,
+  "links": {
+    "strict": {
+      "sources": 1851,
+      "receivers": 1522,
+      "active": 127
+    },
+    "expanded": {
+      "sources": 15406,
+      "receivers": 6596,
+      "active": 128
+    }
+  },
+  "methods": {
+    "full": {
+      "correct": 99,
+      "both": 40,
+      "mean_js": 0.0,
+      "median_js": 0.0,
+      "tv": 0.0,
+      "first": 128,
+      "same": 128,
+      "exact": 128
+    },
+    "drop": {
+      "correct": 99,
+      "both": 39,
+      "mean_js": 0.005855682750887686,
+      "median_js": 0.0007942577640192017,
+      "tv": 0.049223649298218194,
+      "first": 125,
+      "same": 124,
+      "exact": 0
+    },
+    "strict": {
+      "correct": 100,
+      "both": 40,
+      "mean_js": 0.005931057895616247,
+      "median_js": 0.0008399398715251971,
+      "tv": 0.048885449083447385,
+      "first": 126,
+      "same": 125,
+      "exact": 0
+    },
+    "pool": {
+      "correct": 98,
+      "both": 38,
+      "mean_js": 0.006146656930400154,
+      "median_js": 0.0008532313430230781,
+      "tv": 0.04941142513296286,
+      "first": 124,
+      "same": 123,
+      "exact": 0
+    },
+    "zero": {
+      "correct": 98,
+      "both": 38,
+      "mean_js": 0.006146656930400154,
+      "median_js": 0.0008532313430230781,
+      "tv": 0.04941142513296286,
+      "first": 124,
+      "same": 123,
+      "exact": 0
+    },
+    "uniform": {
+      "correct": 98,
+      "both": 38,
+      "mean_js": 0.006054012581400395,
+      "median_js": 0.0008382190945762369,
+      "tv": 0.049001136146007235,
+      "first": 124,
+      "same": 123,
+      "exact": 0
+    },
+    "local": {
+      "correct": 100,
+      "both": 40,
+      "mean_js": 0.00520780232908921,
+      "median_js": 0.0007290813728859646,
+      "tv": 0.045965414025594564,
+      "first": 126,
+      "same": 125,
+      "exact": 0
+    }
+  },
+  "contrasts": {
+    "local-strict": {
+      "js": {
+        "mean": -0.0007232555665270363,
+        "low": -0.0014208022867216322,
+        "high": -0.0001252588917825639
+      },
+      "pp": {
+        "mean": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "gain": 0,
+      "loss": 0,
+      "closer": 80,
+      "farther": 48,
+      "changed": 0,
+      "changed_text": 0
+    },
+    "pool-strict": {
+      "js": {
+        "mean": 0.00021559903478390733,
+        "low": -0.00010917778784860545,
+        "high": 0.0006489945777505956
+      },
+      "pp": {
+        "mean": -1.5625,
+        "low": -3.90625,
+        "high": 0.0
+      },
+      "gain": 0,
+      "loss": 2,
+      "closer": 61,
+      "farther": 67,
+      "changed": 2,
+      "changed_text": 2
+    },
+    "zero-pool": {
+      "js": {
+        "mean": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "pp": {
+        "mean": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "gain": 0,
+      "loss": 0,
+      "closer": 0,
+      "farther": 0,
+      "changed": 0,
+      "changed_text": 0
+    },
+    "uniform-zero": {
+      "js": {
+        "mean": -9.264434899975867e-05,
+        "low": -0.00024134848549344022,
+        "high": 4.0352595634523484e-05
+      },
+      "pp": {
+        "mean": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "gain": 0,
+      "loss": 0,
+      "closer": 77,
+      "farther": 51,
+      "changed": 0,
+      "changed_text": 0
+    },
+    "local-zero": {
+      "js": {
+        "mean": -0.0009388546013109437,
+        "low": -0.0016291203277765248,
+        "high": -0.0003475295847243597
+      },
+      "pp": {
+        "mean": 1.5625,
+        "low": 0.0,
+        "high": 3.90625
+      },
+      "gain": 2,
+      "loss": 0,
+      "closer": 87,
+      "farther": 41,
+      "changed": 2,
+      "changed_text": 2
+    },
+    "local-uniform": {
+      "js": {
+        "mean": -0.000846210252311185,
+        "low": -0.001453357281304093,
+        "high": -0.0003079651427493072
+      },
+      "pp": {
+        "mean": 1.5625,
+        "low": 0.0,
+        "high": 3.90625
+      },
+      "gain": 2,
+      "loss": 0,
+      "closer": 74,
+      "farther": 54,
+      "changed": 2,
+      "changed_text": 2
+    },
+    "strict-drop": {
+      "js": {
+        "mean": 7.537514472855988e-05,
+        "low": -0.0001861423275336429,
+        "high": 0.0004398206124827275
+      },
+      "pp": {
+        "mean": 0.78125,
+        "low": 0.0,
+        "high": 2.34375
+      },
+      "gain": 1,
+      "loss": 0,
+      "closer": 66,
+      "farther": 61,
+      "changed": 1,
+      "changed_text": 1
+    },
+    "pool-drop": {
+      "js": {
+        "mean": 0.0002909741795124672,
+        "low": -0.0001448259193964584,
+        "high": 0.0008000210274712273
+      },
+      "pp": {
+        "mean": -0.78125,
+        "low": -2.34375,
+        "high": 0.0
+      },
+      "gain": 0,
+      "loss": 1,
+      "closer": 64,
+      "farther": 64,
+      "changed": 1,
+      "changed_text": 1
+    },
+    "zero-drop": {
+      "js": {
+        "mean": 0.0002909741795124672,
+        "low": -0.0001448259193964584,
+        "high": 0.0008000210274712273
+      },
+      "pp": {
+        "mean": -0.78125,
+        "low": -2.34375,
+        "high": 0.0
+      },
+      "gain": 0,
+      "loss": 1,
+      "closer": 64,
+      "farther": 64,
+      "changed": 1,
+      "changed_text": 1
+    },
+    "uniform-drop": {
+      "js": {
+        "mean": 0.0001983298305127086,
+        "low": -0.0002748585682570357,
+        "high": 0.0007244205391324441
+      },
+      "pp": {
+        "mean": -0.78125,
+        "low": -2.34375,
+        "high": 0.0
+      },
+      "gain": 0,
+      "loss": 1,
+      "closer": 73,
+      "farther": 55,
+      "changed": 1,
+      "changed_text": 1
+    },
+    "local-drop": {
+      "js": {
+        "mean": -0.0006478804217984766,
+        "low": -0.0014323045345094715,
+        "high": 7.604139691496685e-05
+      },
+      "pp": {
+        "mean": 0.78125,
+        "low": 0.0,
+        "high": 2.34375
+      },
+      "gain": 1,
+      "loss": 0,
+      "closer": 76,
+      "farther": 52,
+      "changed": 1,
+      "changed_text": 1
+    }
+  }
+}

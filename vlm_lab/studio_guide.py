@@ -47,6 +47,16 @@ def build(folder, out):
     dual=audit["methods"]["dual"]
     full=audit["methods"]["full"]
     case=inspect_case(folder)
+    from .fusion_results import load
+    experiment=load(Path("examples/fusion/dev"))[0]["rows"][0]
+    if experiment["qid"]!=case["qid"]:
+        raise ValueError("Wrong question in fusion example")
+    for key,method in (("guard","strict"),("pool","pool"),("local","local")):
+        last=json.loads((folder/f"rt{key}.json").read_text(encoding="utf8"))
+        if (last["kept"]!=experiment["kept"] or
+                last["links"]!=experiment["strict" if key=="guard" else "expanded"] or
+                last["compressed"]!=experiment["modes"][method]["prediction"]):
+            raise ValueError("Fusion example no longer matches the archive")
     swap=json.loads(Path("examples/region-case.json").read_text(encoding="utf8"))
     trials=list(swap["trials"].values())
     recovered=sum(x["target"]["correct"] for x in trials)
@@ -110,7 +120,12 @@ code{{font-family:Consolas,monospace;overflow-wrap:anywhere}}.alert{{padding:12p
 <p>同一题用了三种移出方案，每种都检查七个对照区域。标注框只用于追查这道错题，在线推理无法提前知道餐具在哪。这个结果支持继续研究如何保住小物体，不能据此说整套算法的准确率已经提高。</p>
 <p><b>试试自动保护。</b> 保留这道餐具题，先选“画面优先”，再选“小目标保护”。第二种方法会在 200 格中预留 50 格，蓝色角标显示预测的位置。它仍然错过了左上角的餐具。要检查其他图片的表现，请在实验 10 的离线对照页选择“改对”和“改错”。</p>
 </section>
-<section><h2><span>07</span>换成自己的素材</h2>
+<section><h2><span>07</span>更多图块参与融合后，答案会变吗？</h2>
+<p>保留餐具问题，依次选择“小目标保护”“扩大融合”和“局部补偿”。三组保留相同的 {experiment["k"]} 格。扩大范围后，来源从 {len(experiment["strict"])} 格增加到 {len(experiment["expanded"])} 格。局部补偿还会调整文字对视觉格的注意力，三次压缩回答仍然都是 Pizza。</p>
+<figure>{snap("local","局部补偿中的来源与接收图块")}<figcaption>余弦相似度只描述视觉特征的相似程度。分配权重还要考虑距离和问题响应差。当前来源占比是把全部来源权重归一化后，再乘以 25%。</figcaption></figure>
+<p>打开实验 11 的离线页，选择“开发复测集”的第一题，可以看到七组分数。要看全部新样本，切回“独立留出集”，在页底比较方法，并展开“事后分析”。</p>
+</section>
+<section><h2><span>08</span>换成自己的素材</h2>
 <ul><li>图片用 JPEG、PNG 或静态 WebP，最大 8 MB。视频用 MP4、MOV 或 WebM，最大 32 MB，最长 60 秒，建议 720p，8 至 2000 帧。</li>
 <li>建议使用简短英文。视频选择题将每个选项单独写一行，依次用 A.、B. 等开头，在点号与选项文字之间留一个空格。</li>
 <li>更换文件前，可点击“保存本次记录”。导出的 JSON 含当前问题和推理结果，不含原图或视频。</li></ul></section>

@@ -79,8 +79,6 @@ def test_visible_grid(size):
 @pytest.mark.parametrize("phase",["dev","hold"])
 def test_archive_and_tampering(phase):
     folder=Path("examples/fusion")/phase/"design.json"
-    if phase=="hold" and not folder.exists():
-        pytest.skip("Holdout follows the development freeze")
     pairs=load(folder.parent)
     design=read(folder)
     audit(design,pairs)

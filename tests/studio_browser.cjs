@@ -141,6 +141,21 @@ try{
   assert.match(await p.textContent('#explain'),/预留 50 格/)
   await p.uncheck('#guardMarks');await p.check('#guardMarks')
   await shot('guard')
+   const frozen=JSON.parse(require('zlib').gunzipSync(fs.readFileSync('examples/fusion/dev/records.json.gz')))[0].rows[0]
+   assert.equal(frozen.qid,'04932395')
+   for(const m of ['pool','local']){
+    const z=await run(y.question,m,true)
+    for(const key of ['kept','reserved','swaps'])assert.deepEqual(z[key],frozen[key])
+    assert.deepEqual(z.links,frozen.expanded)
+    assert.deepEqual(z.cosines,frozen.cosine)
+    assert.equal(z.compressed,frozen.modes[m].prediction)
+    assert.match(await p.textContent('#linkTitle'),/分配权重/)
+    assert.equal((await p.textContent('#linkNote')).includes('注意力偏置'),m==='local')
+    await trace(m)
+   }
+   const reset=await run(y.question,'guard',true)
+   assert.deepEqual(reset.links,frozen.strict)
+   assert.equal(reset.compressed,frozen.modes.strict.prediction)
  }
  await p.click('#clear')
  await p.waitForFunction(()=>document.querySelector('#message').textContent.includes('已清空'))

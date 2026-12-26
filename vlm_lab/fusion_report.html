@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>冗余信息融合与注意力补偿 · 实验 11</title>
+<style>
+:root{--ink:#122f3b;--sub:#4b6772;--green:#006f62;--line:#d9e4e6;--pale:#e6f6f1;--red:#a03d23}
+*{box-sizing:border-box}body{margin:0;background:#f2f6f6;color:var(--ink);font:15px/1.63 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102e3c;color:white;padding:24px 0 52px}
+main,.wrap,footer{width:min(1180px,94%);margin:auto}
+nav,.row,.bar,.pick,.key,.tag{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+nav{color:#82e2ce;letter-spacing:1.8px;font-size:13px;font-weight:700}
+nav span{color:#c8dae1;font-weight:400;letter-spacing:0}
+h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(24px,3vw,36px);line-height:1.36;margin:20px 0 8px}
+header p{color:#c8dee4}h2{font-size:20px;line-height:1.5}h3{font-size:16px}p,.sub,footer{color:var(--sub)}.sub{font-size:13px}
+main{margin-top:-30px}section,.cards{border-radius:14px;border:1px solid var(--line);background:#fff;margin-bottom:16px}
+section{padding:21px 24px}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:20px 0}
+.cards div{padding:0 23px;border-right:1px solid var(--line)}.cards div:last-child{border-right:none}
+.cards span,.cards small{display:block;font-size:13px;color:var(--sub)}
+.cards strong{display:block;font-size:clamp(21px,2.1vw,30px);margin:3px 0;font-weight:650;color:var(--green);line-height:1.32}
+button,select{font:inherit;font-size:14px;border:1px solid #b7cbd0;background:white;border-radius:7px;padding:8px 11px;color:var(--ink);cursor:pointer;max-width:100%}
+button:hover,select:hover{background:#f0f8f6;border-color:#61a698}button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid #e8a844;outline-offset:2px}
+select{height:39px;text-overflow:ellipsis}#phase,#method{background:var(--green);color:white;border-color:var(--green)}
+#phase option,#method option{background:white;color:var(--ink)}.bar{justify-content:flex-start}.pick{flex:1;min-width:240px}.pick select{flex:1;min-width:0}
+.panel{display:grid;grid-template-columns:1.14fr 1fr;gap:24px;align-items:start;padding-top:16px;border-top:1px solid var(--line);margin-top:15px}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:12px}figure{min-width:0}
+canvas{width:100%;display:block;aspect-ratio:1;border-radius:8px;background:#122f3b;cursor:crosshair;touch-action:manipulation}
+figcaption{display:flex;gap:6px;justify-content:space-between;line-height:1.55;align-items:center;margin:0 0 8px;font-size:14px;font-weight:650}
+figcaption span{font-size:13px;color:var(--green)}.key{font-size:13px;gap:6px 15px;justify-content:flex-start;color:var(--sub);margin:10px 0}
+.key i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:0}
+.trace{background:#f1f6f6;border-radius:9px;padding:13px 15px}.trace p{font-size:14px;line-height:1.65;margin-top:6px}.trace button{padding:4px 10px}
+.tag{justify-content:flex-start;margin-bottom:8px}.tag span{border-radius:5px;background:#eff4f4;font-size:13px;padding:3px 8px}
+#question{font-family:"Segoe UI",sans-serif;overflow-wrap:anywhere;font-size:21px;line-height:1.35}
+#answer{margin:7px 0 12px;font-size:14px}.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:right}th,td{padding:8px 9px;border-bottom:1px solid #e0e9ea}
+th{font-size:13px;font-weight:550;color:var(--sub);white-space:nowrap;background:#f4f8f8}th:first-child,td:first-child{text-align:left;white-space:nowrap}
+td:nth-child(2){overflow-wrap:anywhere}tr.current{background:var(--pale)}td.good{color:var(--green)}td.bad{color:var(--red)}
+#rows td:last-child{font-family:Consolas,monospace;font-size:13px}
+td button{padding:0;border:none;background:transparent;font-size:inherit;text-align:left}
+td button:hover{text-decoration:underline}tr.current button{color:var(--green);font-weight:650}
+#interpret,.notice{margin-top:12px;padding:11px 14px;border-left:3px solid #0c8979;background:#eff8f5;color:#254f50;font-size:14px}
+#summary{margin:13px 0}.caption{font-size:14px;margin:8px 0}.metric{margin-top:9px}
+details{margin-top:13px}summary{font-weight:650;cursor:pointer;color:#18695e}details p{margin:8px 0}.column{min-width:0}footer{font-size:13px;padding:5px 0 28px}
+label{cursor:pointer}input{vertical-align:-2px;accent-color:var(--green)}
+@media(max-width:960px){.panel{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr;gap:18px 0}.cards div:nth-child(2){border-right:none}.pick{flex-basis:100%}.bar{gap:7px}.panes{max-width:730px;margin:auto}#question{font-size:20px}}
+@media(max-width:560px){body{font-size:14px}section{padding:15px 12px}.cards div{padding:0 12px}.cards small,.cards span,.sub{font-size:12px}.cards strong{font-size:20px}.row{gap:8px}.pick{min-width:0;gap:5px}.bar button,select{padding:7px 8px;font-size:13px}#case{width:80px}.panes{gap:7px}figcaption{align-items:flex-start;flex-direction:column;gap:0}th,td,#rows td:last-child,td button{font-size:12px;padding:7px 3px}td button{padding:0}.trace{padding:10px}.trace p{font-size:13px}#question{font-size:18px}#aggregate{min-width:655px}h2{font-size:18px}.key{gap:5px 8px;font-size:12px}.cards small{line-height:1.4}nav{gap:4px}.tag{gap:5px}.trace .row{gap:5px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<nav>VLM TOKEN LAB　/　11 <span>丁潘延　·　LLaVA-1.5-7B　·　GQA 配对问答</span></nav>
+<h1>被移出的图块，还能影响回答吗？</h1>
+<p>六个压缩组保留相同位置。沿着来源格找到接收格，再看模型给出的答案与首标记概率。</p>
+</div></header>
+<main>
+<div class="cards">
+<div><span id="sample">独立留出</span><strong id="number"></strong><small id="budget"></small></div>
+<div><span>移出格中参与融合的比例</span><strong id="rate"></strong><small>原融合 → 扩大融合，排除纯填充格</small></div>
+<div><span>答对题数</span><strong id="right"></strong><small id="wins"></small></div>
+<div><span>平均 JS 散度变化 · nat</span><strong id="change"></strong><small>局部补偿减原融合，负值更接近全量</small></div>
+</div>
+<section>
+<div class="bar">
+<select id="phase" aria-label="数据划分"></select>
+<select id="filter" aria-label="筛选案例"></select>
+<div class="pick"><button id="prev">上一题</button><select id="case" aria-label="选择题目"></select><button id="next">下一题</button></div>
+<button id="sibling">同图换问</button>
+</div>
+<div class="panel">
+<div class="column">
+<div class="panes" id="panes">
+<figure><figcaption>原近邻融合 <span id="countA"></span></figcaption><canvas width="720" height="720" id="a" aria-label="原融合的来源格和接收格"></canvas></figure>
+<figure><figcaption>扩大融合范围 <span id="countB"></span></figcaption><canvas width="720" height="720" id="b" aria-label="扩大范围后的来源格和接收格"></canvas></figure>
+</div>
+<div class="key"><span><i style="background:#0ea793"></i>接收格</span><span><i style="background:#efad28"></i>来源格</span><span><i style="background:#233a4b"></i>未参与</span><label><input id="overlay" type="checkbox" checked>显示标记</label></div>
+<div class="trace">
+<div class="row"><h3 id="traceTitle"></h3><div><button id="back" aria-label="上一条融合">←</button> <button id="forth" aria-label="下一条融合">→</button></div></div>
+<p id="trace"></p><p id="share"></p>
+</div>
+<p class="sub metric">点击任一图中的来源格或接收格可追踪连接。箭头从来源指向接收，白框标出当前一对。未着色的亮格保留原特征。格子按行、列从 1 开始编号。</p>
+</div>
+<div class="column">
+<div class="tag"><span id="qid"></span><span id="k"></span><span id="avail"></span></div>
+<h2 id="question"></h2><p id="answer"></p>
+<div class="scroll"><table><thead><tr><th>点击选方案</th><th>回答</th><th>首选概率¹</th><th>JS · nat</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="sub metric">¹ 各方案给全量模型首选标记的概率。JS 散度比较完整词表，越小越接近全量分布。✓ 与 × 按参考答案判定。</p>
+<p id="interpret" aria-live="polite"></p>
+</div>
+</div>
+</section>
+<section>
+<div class="row"><h2>整组比较</h2><select id="method" aria-label="选择整组比较"></select></div>
+<p id="summary" class="notice"></p>
+<div class="scroll"><table id="aggregate"><thead><tr><th>方案</th><th>答对</th><th>两题都对</th><th>首标记一致</th><th>生成序列一致</th><th>平均 JS</th><th>中位 JS</th></tr></thead><tbody id="allRows"></tbody></table></div>
+<p class="sub metric">首标记和生成序列均与全量模型比较。距离单位为 nat。每张图的两问一起抽取，重复抽样 10,000 次。筛选上方案例不会改变整组统计。</p>
+<details id="geometry"><summary>事后分析　新增来源有多少来自题干对象？</summary>
+<p id="spatial"></p>
+<p>例如，一格覆盖目标框面积的 10%，在接收格中只占 5% 的混合权重，它对加权指标的贡献就是 0.5 个百分点。所有比例先逐题计算，再对全部问题求平均。该指标只描述融合时的线性系数。图块可能包含背景，特征也包含周边上下文，系数不能直接解释为语义信息量或对最终答案的贡献。</p>
+</details>
+<details><summary>七组实验分别检验什么？</summary>
+<p>全量保留 576 格。其余六组按问题分配相同的预算，使用相同的小目标保护选区。只删除组直接移出未选格，原融合组只考虑紧邻且高度相似的格子。扩大融合组把搜索扩大到两格，按余弦相似度的平方、问题响应差和距离给来源分配权重。</p>
+<p>接收格保留自身特征的 75%，其余 25% 由匹配来源按比例分摊。把 1 加上所有来源权重称为该格的有效质量。局部补偿给该格加上质量的自然对数，统一补偿对所有视觉格加上平均质量的自然对数。两者只影响第 5 至 32 层中位于图像之后的文字对图像的注意力。零偏置组使用相同的显式因果遮罩，用来检查计算路径切换是否造成变化。</p>
+<p>全量模型也可能答错。分布更接近全量模型和更接近正确答案是两个问题。本页只分析首个生成位置的分布，完整回答用最多 6 个生成标记判分。离线回放没有测量速度。</p>
+</details>
+</section>
+</main>
+<footer>面向视觉语言模型的问题感知视觉标记压缩与冗余信息融合研究　·　离线记录仅供本地研究与答辩查阅</footer>
+<script>
+'use strict';
+const data=/*DATA*/null;
+const $=id=>document.getElementById(id),txt=(id,s)=>$(id).textContent=s;
+const modes={full:'全量',drop:'只删除',strict:'原融合',pool:'扩大融合',zero:'零偏置',uniform:'统一补偿',local:'局部补偿'};
+const rules={all:['全部问题',()=>true],gain:['局部补偿改对',m=>m.local.correct&&!m.strict.correct],loss:['局部补偿改错',m=>!m.local.correct&&m.strict.correct],diff:['局部补偿改变答案',m=>m.local.prediction!==m.strict.prediction],closer:['更接近全量',m=>m.local.js<m.strict.js],farther:['更远离全量',m=>m.local.js>m.strict.js],wrong:['全量答错',m=>!m.full.correct],any:['压缩组有分歧',m=>new Set(Object.keys(modes).slice(1).map(k=>m[k].prediction)).size>1]};
+rules.repair=['补偿纠正扩大融合的错答',m=>m.local.correct&&!m.pool.correct];
+rules.harm=['补偿使扩大融合答错',m=>!m.local.correct&&m.pool.correct];
+let group,sel='local',row,photo,version=0,side='expanded',cursor=0;
+const fmt=(v,n=6)=>v.toFixed(n),signed=v=>(v>0?'+':'')+fmt(v),pct=v=>fmt(100*v,1)+'%';
+function td(parent,s,cls=''){const cell=parent.insertCell();cell.textContent=s;cell.className=cls;return cell}
+function comparison(){
+ const key=$('method').value,[a,b]=key.split('-'),c=group.stats.contrasts[key],d=c.js;
+ const result=d.low<=0&&d.high>=0?'区间包含零，方向尚不确定。':d.high<0?'本组中分布更接近全量模型。':'本组中分布更远离全量模型。';
+ txt('summary',modes[a]+'相对'+modes[b]+'，平均 JS 变化 '+signed(d.mean)+' nat，95% 区间 ['+signed(d.low)+', '+signed(d.high)+']。'+result+'共 '+c.closer+' 题更近、'+c.farther+' 题更远。短答文字改变 '+c.changed_text+' 题，改对 '+c.gain+' 题，改错 '+c.loss+' 题。');
+ for(const tr of $('allRows').children)tr.classList.toggle('current',[a,b].includes(tr.dataset.method));
+}
+function phase(){
+ group=data[$('phase').value];
+ const s=group.stats,l=s.links,c=s.contrasts['local-strict'];
+ txt('sample',$('phase').value==='hold'?'独立留出 · 每图两问':'开发复测 · 每图两问');
+ txt('number',s.images+' 图 / '+s.questions+' 题');txt('budget','平均保留 '+fmt(s.kept/s.questions,1)+' / 576 格');
+ txt('rate',pct(l.strict.sources/s.available)+' → '+pct(l.expanded.sources/s.available));
+ txt('right',s.methods.strict.correct+' → '+s.methods.pool.correct+' → '+s.methods.local.correct);
+ txt('wins','原融合 → 扩大融合 → 局部补偿');
+ txt('change',signed(c.js.mean));
+ const g=group.geometry,f=key=>fmt(g.strict[key],2)+'% → '+fmt(g.expanded[key],2)+'%';
+ txt('spatial','使用题干对象框做事后核对。保留格平均覆盖框面积的 '+fmt(g.kept,2)+'%。从原融合到扩大融合，来源格覆盖的框面积为 '+f('reached')+'，按各来源实际混合系数加权后为 '+f('incoming')+'。接收格自身被分走的系数按框面积加权后为 '+f('displaced')+'。标注框没有传给任何预测方法。');
+ $('method').replaceChildren();$('allRows').replaceChildren();
+ for(const [k,v] of Object.entries(s.methods)){
+  const tr=$('allRows').insertRow();tr.dataset.method=k;
+  for(const val of [modes[k],v.correct+' / '+s.questions,v.both+' / '+s.images,v.first,v.same,fmt(v.mean_js),fmt(v.median_js)])td(tr,val);
+ }
+ for(const key of Object.keys(s.contrasts)){
+  const [a,b]=key.split('-');$('method').add(new Option(modes[a]+' 减 '+modes[b],key));
+ }
+ comparison();$('filter').replaceChildren();
+ for(const k of ['all','repair','harm','closer','farther','wrong','any','gain','loss','diff']){
+  const [name,test]=rules[k];
+  const n=group.rows.filter(r=>test(r.modes)).length;
+  const opt=new Option(name+' · '+n+' 题',k);opt.disabled=!n;$('filter').add(opt);
+ }
+ filter();
+}
+function filter(id=null){
+ const fn=rules[$('filter').value][1];$('case').replaceChildren();
+ group.rows.forEach((r,i)=>{if(fn(r.modes))$('case').add(new Option((i+1)+'　'+r.question,i))});
+ if(id!==null)$('case').value=String(id);
+ read();
+}
+function inspect(){
+ $('rows').replaceChildren();
+ for(const [k,v] of Object.entries(row.modes)){
+  const tr=$('rows').insertRow(),btn=document.createElement('button');
+  tr.classList.toggle('current',k===sel);btn.textContent=modes[k];btn.onclick=()=>{sel=k;inspect()};
+  td(tr,'').appendChild(btn);td(tr,(v.prediction||'空答')+(v.correct?' ✓':' ×'),v.correct?'good':'bad');
+  td(tr,pct(v.full_choice_p));td(tr,fmt(v.js));
+ }
+ const against=$('filter').value==='repair'||$('filter').value==='harm'?'pool':'strict';
+ const a=row.modes[sel],b=row.modes[against];
+ let line=modes[sel]+'与'+modes[against]+'的回答'+(a.prediction===b.prediction?'相同':'不同')+'，JS 变化 '+signed(a.js-b.js)+' nat。';
+ if(sel==='local'&&row.modes.local.correct&&!row.modes.pool.correct)
+  line='扩大融合回答 '+row.modes.pool.prediction+'，局部补偿恢复为 '+a.prediction+'。原融合回答 '+row.modes.strict.prediction+'，两组保留位置相同。';
+ if(sel==='strict')line='原融合作为主对照，只接收相邻一格且问题响应相近的来源。';
+ if(sel==='full')line='全量保留全部 576 格。它是分布比较的参照，答题正误仍由数据集参考答案判定。';
+ txt('interpret',line);
+}
+function draw(){
+ if(!photo)return;
+ const grid=k=>[(k%24)*30,Math.floor(k/24)*30],kept=new Set(row.kept);
+ const active=row[side][cursor];
+ for(const [key,id] of [['strict','a'],['expanded','b']]){
+  const ctx=$(id).getContext('2d'),links=row[key];
+  ctx.drawImage(photo,0,0,720,720);
+  if(!$('overlay').checked)continue;
+  ctx.fillStyle='rgba(8,28,42,.70)';
+  for(let i=0;i<576;i++)if(!kept.has(i))ctx.fillRect(...grid(i),30,30);
+  ctx.fillStyle='rgba(19,235,198,.56)';
+  for(const k of new Set(links.map(x=>x[1])))ctx.fillRect(...grid(k),30,30);
+  ctx.fillStyle='rgba(255,186,36,.86)';
+  for(const [k] of links){const [x,y]=grid(k);ctx.fillRect(x+5,y+5,20,20)}
+  if(active){
+   const src=active[0],link=links.find(t=>t[0]===src);
+   ctx.strokeStyle='white';ctx.lineWidth=4;
+   for(const k of link?[src,link[1]]:[src])ctx.strokeRect(...grid(k),30,30);
+   if(link){
+    const [x,y]=grid(src),[xx,yy]=grid(link[1]);
+    ctx.save();ctx.translate(x+15,y+15);ctx.rotate(Math.atan2(yy-y,xx-x));
+    const end=Math.hypot(yy-y,xx-x);
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(end,0);ctx.moveTo(end-10,-8);ctx.lineTo(end,0);ctx.lineTo(end-10,8);
+    ctx.strokeStyle='#172331';ctx.lineWidth=9;ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke();ctx.restore();
+   }
+  }
+ }
+ $('panes').dataset.drawn=row.qid;
+ const links=row[side];
+ $('back').disabled=$('forth').disabled=links.length<2;
+ txt('traceTitle',(side==='strict'?'原融合':'扩大融合')+'　'+(links.length?cursor+1:0)+' / '+links.length);
+ if(!active){txt('trace','本题没有符合条件的来源。');txt('share','');return}
+ const [a,b,w]=active,g=links.filter(t=>t[1]===b),sum=g.reduce((s,t)=>s+t[2],0);
+ const cos=side==='strict'?w:row.cosine[cursor],loc=k=>(1+Math.floor(k/24))+' 行 '+(k%24+1)+' 列';
+ txt('trace',loc(a)+' → '+loc(b)+'，余弦相似度 '+fmt(cos,3)+'，来源权重 '+fmt(w,3)+'。');
+ txt('share','接收格自身占 75%，其余由 '+g.length+' 格分摊，当前来源占 '+pct(.25*w/sum)+'。'+(side==='expanded'?'局部补偿组给此接收格的注意力分数加 '+fmt(Math.log1p(sum),3)+'。':'原融合组不加偏置。'));
+}
+function read(){
+ row=group.rows[+$('case').value];photo=null;const v=++version;
+ $('prev').disabled=$('case').selectedIndex===0;
+ $('next').disabled=$('case').selectedIndex===$('case').length-1;
+ txt('qid','题号 '+row.qid);txt('k','保留 '+row.k+' 格');txt('avail','有效移出 '+row.available+' 格');
+ txt('countA',row.strict.length+' 个来源');txt('countB',row.expanded.length+' 个来源');
+ txt('question',row.question);txt('answer','参考答案　'+row.expected+'　 ·　图像 '+row.image);
+ inspect();side='expanded';cursor=0;
+ let best=Infinity;
+ row.expanded.forEach(([k,b],i)=>{const d=(k%24-11.5)**2+(Math.floor(k/24)-11.5)**2;if(d<best){best=d;cursor=i}});
+ $('panes').dataset.drawn='';
+ const img=new Image();img.onload=()=>{if(v===version){photo=img;draw()}};img.src=group.images[row.i];
+}
+for(const [id,key] of [['a','strict'],['b','expanded']]){
+ $(id).onclick=e=>{
+  const box=$(id).getBoundingClientRect();
+  const k=Math.floor(24*(e.clientX-box.left)/box.width)+24*Math.floor(24*(e.clientY-box.top)/box.height);
+  const hits=row[key].flatMap(([a,b],i)=>a===k||b===k?[i]:[]);
+  if(!hits.length){txt('trace','该位置没有参与本组融合。点击金色来源格或绿色接收格可查看其连接。');txt('share','');return}
+  cursor=hits[(hits.indexOf(side===key?cursor:-1)+1)%hits.length];side=key;$('overlay').checked=true;draw();
+ };
+}
+for(const id of Object.keys(data))$('phase').add(new Option(id==='hold'?'独立留出集':'开发复测集',id));
+$('phase').onchange=phase;$('method').onchange=comparison;$('filter').onchange=()=>filter();
+$('case').onchange=read;$('overlay').onchange=draw;
+$('sibling').onclick=()=>{const id=Number($('case').value)^1;$('filter').value='all';filter(id)};
+for(const [id,d] of [['prev',-1],['next',1]])$(id).onclick=()=>{$('case').selectedIndex+=d;read()};
+for(const [id,d] of [['back',-1],['forth',1]])$(id).onclick=()=>{
+ const n=row[side].length;cursor=(cursor+n+d)%n;$('overlay').checked=true;draw()
+};
+phase();
+</script>
+</body>
+</html>

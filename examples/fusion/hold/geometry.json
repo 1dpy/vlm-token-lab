@@ -1,0 +1,1812 @@
+{
+  "summary": {
+    "n": 128,
+    "kept": 70.57100426013707,
+    "strict": {
+      "reached": 2.425315331295888,
+      "incoming": 0.5390277327419002,
+      "displaced": 0.6536834243862784,
+      "affected": 50
+    },
+    "expanded": {
+      "reached": 20.18590036071533,
+      "incoming": 2.646074759876661,
+      "displaced": 2.7667166632417177,
+      "affected": 96
+    }
+  },
+  "rows": [
+    {
+      "qid": "08581557",
+      "kept": 0.8815556379516335,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.09237372801054675,
+        "incoming": 0.016575773493181734,
+        "displaced": 0.013668093148766117
+      }
+    },
+    {
+      "qid": "08581671",
+      "kept": 0.5975743243243243,
+      "strict": {
+        "reached": 0.04983108108108103,
+        "incoming": 0.010627815315315309,
+        "displaced": 0.013396208708708708
+      },
+      "expanded": {
+        "reached": 0.3524774774774774,
+        "incoming": 0.03697368484216671,
+        "displaced": 0.04570195195195195
+      }
+    },
+    {
+      "qid": "01309385",
+      "kept": 0.2839634639842755,
+      "strict": {
+        "reached": 0.0976349224701635,
+        "incoming": 0.013456045706947046,
+        "displaced": 0.020246399712233895
+      },
+      "expanded": {
+        "reached": 0.7160365360157244,
+        "incoming": 0.07053985371376353,
+        "displaced": 0.046582135378528004
+      }
+    },
+    {
+      "qid": "01309686",
+      "kept": 0.9672017232992844,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.032798276700715626,
+        "incoming": 0.002778172652433403,
+        "displaced": 0.02258355916892492
+      }
+    },
+    {
+      "qid": "021031610",
+      "kept": 1.0,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      }
+    },
+    {
+      "qid": "021031616",
+      "kept": 0.8812836823040904,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.11871631769590965,
+        "incoming": 0.029307486069408528,
+        "displaced": 0.02953919663103339
+      }
+    },
+    {
+      "qid": "13482917",
+      "kept": 0.8802645467249428,
+      "strict": {
+        "reached": 0.02183495376564689,
+        "incoming": 0.005458738441411723,
+        "displaced": 0.014517921386733282
+      },
+      "expanded": {
+        "reached": 0.08814445633752566,
+        "incoming": 0.015469193318797179,
+        "displaced": 0.029035842773466533
+      }
+    },
+    {
+      "qid": "13482934",
+      "kept": 0.966564173360107,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      }
+    },
+    {
+      "qid": "07470052",
+      "kept": 0.6537000759047173,
+      "strict": {
+        "reached": 0.06540502980376398,
+        "incoming": 0.016351257450940994,
+        "displaced": 0.01600243062532093
+      },
+      "expanded": {
+        "reached": 0.29641768803161206,
+        "incoming": 0.03732958717876958,
+        "displaced": 0.043812649297881354
+      }
+    },
+    {
+      "qid": "07470146",
+      "kept": 0.7148416532474504,
+      "strict": {
+        "reached": 0.10483762748255498,
+        "incoming": 0.026209406870638746,
+        "displaced": 0.026209406870638746
+      },
+      "expanded": {
+        "reached": 0.28093129361245295,
+        "incoming": 0.07009347137549521,
+        "displaced": 0.06604770531400964
+      }
+    },
+    {
+      "qid": "00784718",
+      "kept": 0.7542230959662154,
+      "strict": {
+        "reached": 0.017237689256037865,
+        "incoming": 0.004309422314009466,
+        "displaced": 0.004309422314009466
+      },
+      "expanded": {
+        "reached": 0.1924090180970914,
+        "incoming": 0.0375220655888865,
+        "displaced": 0.04174968337812375
+      }
+    },
+    {
+      "qid": "00784729",
+      "kept": 0.867804264562968,
+      "strict": {
+        "reached": 0.037217267859524734,
+        "incoming": 0.009304316964881184,
+        "displaced": 0.009304316964881184
+      },
+      "expanded": {
+        "reached": 0.07443453571904947,
+        "incoming": 0.00986025801803001,
+        "displaced": 0.02392981001924579
+      }
+    },
+    {
+      "qid": "16939208",
+      "kept": 1.0,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      }
+    },
+    {
+      "qid": "16939289",
+      "kept": 1.0,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      }
+    },
+    {
+      "qid": "01393398",
+      "kept": 0.9999999999999999,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      }
+    },
+    {
+      "qid": "01393422",
+      "kept": 0.6642933255836484,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.2663954276857502,
+        "incoming": 0.03656301001066754,
+        "displaced": 0.04991584326261751
+      }
+    },
+    {
+      "qid": "13647913",
+      "kept": 0.9763686939754013,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.023631306024598783,
+        "incoming": 0.0022742594345042657,
+        "displaced": 0.006904543204085891
+      }
+    },
+    {
+      "qid": "13647922",
+      "kept": 0.18103413714995895,
+      "strict": {
+        "reached": 0.039150981217551645,
+        "incoming": 0.009787745304387911,
+        "displaced": 0.009905198248040578
+      },
+      "expanded": {
+        "reached": 0.38316595505843204,
+        "incoming": 0.03189147074400091,
+        "displaced": 0.028071253532984553
+      }
+    },
+    {
+      "qid": "07235533",
+      "kept": 0.32405244635460473,
+      "strict": {
+        "reached": 0.07234472162529715,
+        "incoming": 0.018086180406324287,
+        "displaced": 0.010137993501302851
+      },
+      "expanded": {
+        "reached": 0.6156840761157306,
+        "incoming": 0.059225535764457674,
+        "displaced": 0.023510412449261386
+      }
+    },
+    {
+      "qid": "07235564",
+      "kept": 0.3894080996884735,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.5809968847352021,
+        "incoming": 0.07895326436560501,
+        "displaced": 0.09735202492211838
+      }
+    },
+    {
+      "qid": "12829157",
+      "kept": 0.9319979020414751,
+      "strict": {
+        "reached": 0.009445296179743028,
+        "incoming": 0.002361324044935757,
+        "displaced": 0.006023785828917751
+      },
+      "expanded": {
+        "reached": 0.06800209795852495,
+        "incoming": 0.011933055505454121,
+        "displaced": 0.025285891677201282
+      }
+    },
+    {
+      "qid": "12829245",
+      "kept": 0.5066650557770529,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.49333494422294716,
+        "incoming": 0.04966334769729693,
+        "displaced": 0.03162881076074263
+      }
+    },
+    {
+      "qid": "16807774",
+      "kept": 1.0,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      }
+    },
+    {
+      "qid": "16807811",
+      "kept": 0.9993548162098067,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0006451837901931881,
+        "incoming": 4.5939469819918296e-05,
+        "displaced": 0.008718699867475758
+      }
+    },
+    {
+      "qid": "12344745",
+      "kept": 0.9999999999999999,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      }
+    },
+    {
+      "qid": "12344765",
+      "kept": 0.0,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 1.0,
+        "incoming": 0.04306232200378587,
+        "displaced": 0.0
+      }
+    },
+    {
+      "qid": "1583845",
+      "kept": 0.6934644174826164,
+      "strict": {
+        "reached": 0.06928923655456222,
+        "incoming": 0.017322309138640555,
+        "displaced": 0.017322309138640555
+      },
+      "expanded": {
+        "reached": 0.27068995080648983,
+        "incoming": 0.04719238474289011,
+        "displaced": 0.03926390071425191
+      }
+    },
+    {
+      "qid": "1583863",
+      "kept": 0.3525641025641029,
+      "strict": {
+        "reached": 0.44871794871794873,
+        "incoming": 0.11217948717948718,
+        "displaced": 0.08814102564102573
+      },
+      "expanded": {
+        "reached": 0.6346153846153846,
+        "incoming": 0.12010510022061548,
+        "displaced": 0.08814102564102573
+      }
+    },
+    {
+      "qid": "11207320",
+      "kept": 0.6610248541931785,
+      "strict": {
+        "reached": 0.007315168307392422,
+        "incoming": 0.0018287920768481054,
+        "displaced": 0.001385448543066746
+      },
+      "expanded": {
+        "reached": 0.2234398209033993,
+        "incoming": 0.038033934399409254,
+        "displaced": 0.035168225817206265
+      }
+    },
+    {
+      "qid": "11207624",
+      "kept": 0.3953189300411525,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      }
+    },
+    {
+      "qid": "13111121",
+      "kept": 0.7048886684303352,
+      "strict": {
+        "reached": 0.10764577821869481,
+        "incoming": 0.013455722277336851,
+        "displaced": 0.013455722277336856
+      },
+      "expanded": {
+        "reached": 0.25463651895943556,
+        "incoming": 0.043405072029848536,
+        "displaced": 0.06770919449955909
+      }
+    },
+    {
+      "qid": "13111158",
+      "kept": 0.8031075285065035,
+      "strict": {
+        "reached": 0.023932999869559123,
+        "incoming": 0.005983249967389781,
+        "displaced": 0.006144686728735877
+      },
+      "expanded": {
+        "reached": 0.17075682845213147,
+        "incoming": 0.026270840512080413,
+        "displaced": 0.025547367483020084
+      }
+    },
+    {
+      "qid": "11959299",
+      "kept": 0.5697463768115942,
+      "strict": {
+        "reached": 0.10402576489533011,
+        "incoming": 0.026006441223832527,
+        "displaced": 0.019657055152979042
+      },
+      "expanded": {
+        "reached": 0.42608695652173917,
+        "incoming": 0.049336233107004995,
+        "displaced": 0.06884057971014497
+      }
+    },
+    {
+      "qid": "11959418",
+      "kept": 0.6974206349206353,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.30257936507936467,
+        "incoming": 0.01746403063923391,
+        "displaced": 0.0
+      }
+    },
+    {
+      "qid": "02191536",
+      "kept": 0.5399283607248204,
+      "strict": {
+        "reached": 0.017407202556538784,
+        "incoming": 0.004351800639134696,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.36095966779041994,
+        "incoming": 0.06735033133028265,
+        "displaced": 0.056722656798707666
+      }
+    },
+    {
+      "qid": "02191570",
+      "kept": 0.934864235920574,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.02381714529601847,
+        "incoming": 0.005954286324004618,
+        "displaced": 0.005954286324004618
+      }
+    },
+    {
+      "qid": "16292446",
+      "kept": 0.7078312071427451,
+      "strict": {
+        "reached": 0.06129470099954491,
+        "incoming": 0.015323675249886228,
+        "displaced": 0.015323675249886228
+      },
+      "expanded": {
+        "reached": 0.29200795556183223,
+        "incoming": 0.054684483220843336,
+        "displaced": 0.05081330712862276
+      }
+    },
+    {
+      "qid": "16292636",
+      "kept": 0.6345029239766081,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.3654970760233919,
+        "incoming": 0.09137426900584797,
+        "displaced": 0.07163742690058478
+      }
+    },
+    {
+      "qid": "15198426",
+      "kept": 0.631782945736435,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.36395623728627136,
+        "incoming": 0.08893643355208383,
+        "displaced": 0.06528671174885932
+      }
+    },
+    {
+      "qid": "15198527",
+      "kept": 0.5843142500445875,
+      "strict": {
+        "reached": 0.05439629035134658,
+        "incoming": 0.013599072587836644,
+        "displaced": 0.013599072587836644
+      },
+      "expanded": {
+        "reached": 0.25236311753165686,
+        "incoming": 0.03920741064300502,
+        "displaced": 0.046426342072409525
+      }
+    },
+    {
+      "qid": "0074698",
+      "kept": 1.0,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.00979844173441739
+      },
+      "expanded": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.00979844173441739
+      }
+    },
+    {
+      "qid": "0074716",
+      "kept": 1.0,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      }
+    },
+    {
+      "qid": "16415619",
+      "kept": 0.10590006255864871,
+      "strict": {
+        "reached": 0.023622406422687925,
+        "incoming": 0.005905601605671981,
+        "displaced": 0.004242529889132173
+      },
+      "expanded": {
+        "reached": 0.6960203576269418,
+        "incoming": 0.02474901580809595,
+        "displaced": 0.022232485750530002
+      }
+    },
+    {
+      "qid": "16415693",
+      "kept": 0.7684680042836072,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.004814638014992628
+      },
+      "expanded": {
+        "reached": 0.13859843203814837,
+        "incoming": 0.031063130609017265,
+        "displaced": 0.024635792366288833
+      }
+    },
+    {
+      "qid": "08235678",
+      "kept": 0.968599033816425,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.012983091787439656
+      }
+    },
+    {
+      "qid": "08235699",
+      "kept": 0.0,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.36616161616161624,
+        "incoming": 0.04124389262255797,
+        "displaced": 0.0
+      }
+    },
+    {
+      "qid": "00503906",
+      "kept": 0.8624574829931972,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.03273809523809478,
+        "incoming": 0.008184523809523695,
+        "displaced": 0.02960246598639448
+      }
+    },
+    {
+      "qid": "00503971",
+      "kept": 0.4773555682476222,
+      "strict": {
+        "reached": 0.052677034498623716,
+        "incoming": 0.013169258624655929,
+        "displaced": 0.014191812823746854
+      },
+      "expanded": {
+        "reached": 0.4440983873142794,
+        "incoming": 0.03987447739603731,
+        "displaced": 0.03944580289220469
+      }
+    },
+    {
+      "qid": "01860111",
+      "kept": 1.0,
+      "strict": {
+        "reached": 0,
+        "incoming": 0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      }
+    },
+    {
+      "qid": "01860182",
+      "kept": 1.0,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      }
+    },
+    {
+      "qid": "01512384",
+      "kept": 0.4871740362811795,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.4045776643990928,
+        "incoming": 0.04340742699926031,
+        "displaced": 0.0375714521919879
+      }
+    },
+    {
+      "qid": "01512518",
+      "kept": 0.7700670949742621,
+      "strict": {
+        "reached": 0.08790047415091626,
+        "incoming": 0.009456914633568157,
+        "displaced": 0.00938867113311591
+      },
+      "expanded": {
+        "reached": 0.20097384311105881,
+        "incoming": 0.022017445214075206,
+        "displaced": 0.02187278969704115
+      }
+    },
+    {
+      "qid": "13766586",
+      "kept": 1.0,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      }
+    },
+    {
+      "qid": "13766665",
+      "kept": 0.8808795689529637,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.11741975077492764,
+        "incoming": 0.020196270946077552,
+        "displaced": 0.030878138717260608
+      }
+    },
+    {
+      "qid": "12642466",
+      "kept": 1.0,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      }
+    },
+    {
+      "qid": "12642579",
+      "kept": 0.9927983539094651,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.007201646090534876,
+        "incoming": 0.0004106504557312484,
+        "displaced": 0.0
+      }
+    },
+    {
+      "qid": "081031642",
+      "kept": 0.9157638363987559,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0842361636012441,
+        "incoming": 0.021059040900311025,
+        "displaced": 0.03141009490215882
+      }
+    },
+    {
+      "qid": "081031646",
+      "kept": 0.739805251616275,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.007237731647180503
+      },
+      "expanded": {
+        "reached": 0.22269943529786082,
+        "incoming": 0.040534177613751,
+        "displaced": 0.035643271863744316
+      }
+    },
+    {
+      "qid": "07251016",
+      "kept": 0.4006874767744329,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.40064102564102577,
+        "incoming": 0.10016025641025644,
+        "displaced": 0.07693468970642887
+      }
+    },
+    {
+      "qid": "07251154",
+      "kept": 0.4699476151089055,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.026359840875970073,
+        "incoming": 0.0018625232823365244,
+        "displaced": 0.004710455315294067
+      }
+    },
+    {
+      "qid": "09788718",
+      "kept": 0.8865963319088319,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.02854567307692308,
+        "incoming": 0.0024140890106779875,
+        "displaced": 0.0
+      }
+    },
+    {
+      "qid": "09788725",
+      "kept": 0.527379865956215,
+      "strict": {
+        "reached": 0.05366412513370036,
+        "incoming": 0.01341603128342509,
+        "displaced": 0.013416031283425086
+      },
+      "expanded": {
+        "reached": 0.34111984456416156,
+        "incoming": 0.0336825883593251,
+        "displaced": 0.032873109796186725
+      }
+    },
+    {
+      "qid": "02763639",
+      "kept": 1.0000000000000002,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      }
+    },
+    {
+      "qid": "02763750",
+      "kept": 0.8981481481481484,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.03462329851218743
+      },
+      "expanded": {
+        "reached": 0.10185185185185186,
+        "incoming": 0.023490956965290813,
+        "displaced": 0.07233796296296298
+      }
+    },
+    {
+      "qid": "04996836",
+      "kept": 0.6936070261437907,
+      "strict": {
+        "reached": 0.04170070806100219,
+        "incoming": 0.010425177015250548,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.25894778050108946,
+        "incoming": 0.034311721390771724,
+        "displaced": 0.028966673474945557
+      }
+    },
+    {
+      "qid": "04997060",
+      "kept": 0.7598569251685784,
+      "strict": {
+        "reached": 0.0054679587199912534,
+        "incoming": 0.00044294714088342885,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.24014307483142175,
+        "incoming": 0.0327120564552208,
+        "displaced": 0.030522592683839292
+      }
+    },
+    {
+      "qid": "05758236",
+      "kept": 0.0,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.6749224290780144,
+        "incoming": 0.10699109608583042,
+        "displaced": 0.0
+      }
+    },
+    {
+      "qid": "05758531",
+      "kept": 0.254783197831978,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.6987127371273716,
+        "incoming": 0.05300631593024347,
+        "displaced": 0.04361449864498649
+      }
+    },
+    {
+      "qid": "18722571",
+      "kept": 0.18774801587301576,
+      "strict": {
+        "reached": 0.03926917989417984,
+        "incoming": 0.00981729497354496,
+        "displaced": 0.008073433366402108
+      },
+      "expanded": {
+        "reached": 0.3077132936507937,
+        "incoming": 0.018485126732184602,
+        "displaced": 0.029258122519841254
+      }
+    },
+    {
+      "qid": "18722589",
+      "kept": 0.7694615912208507,
+      "strict": {
+        "reached": 0.013915760702659567,
+        "incoming": 0.0034789401756648917,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.16860527608869236,
+        "incoming": 0.02778404357217201,
+        "displaced": 0.034853382265626606
+      }
+    },
+    {
+      "qid": "01462232",
+      "kept": 0.6668412755427839,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.32629909003831437,
+        "incoming": 0.022003513146687335,
+        "displaced": 0.02261933269476372
+      }
+    },
+    {
+      "qid": "01462336",
+      "kept": 0.7309492807539684,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.007847377232142867
+      },
+      "expanded": {
+        "reached": 0.24142795138888887,
+        "incoming": 0.034962975175373584,
+        "displaced": 0.04496062748015875
+      }
+    },
+    {
+      "qid": "09608652",
+      "kept": 0.5181740270215767,
+      "strict": {
+        "reached": 0.0787709215567655,
+        "incoming": 0.019692730389191376,
+        "displaced": 0.019692730389191376
+      },
+      "expanded": {
+        "reached": 0.48182597297842317,
+        "incoming": 0.04391842921012965,
+        "displaced": 0.04726255293405931
+      }
+    },
+    {
+      "qid": "09608761",
+      "kept": 0.3800000000000002,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.09500000000000006
+      }
+    },
+    {
+      "qid": "17600425",
+      "kept": 0.314295977011495,
+      "strict": {
+        "reached": 0.14583333333333362,
+        "incoming": 0.036458333333333405,
+        "displaced": 0.07857399425287374
+      },
+      "expanded": {
+        "reached": 0.3489583333333322,
+        "incoming": 0.023555209655319924,
+        "displaced": 0.07857399425287374
+      }
+    },
+    {
+      "qid": "17600504",
+      "kept": 0.9999999999999999,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.014717033844189029
+      }
+    },
+    {
+      "qid": "01873751",
+      "kept": 0.8951641069475466,
+      "strict": {
+        "reached": 0.007467762244832298,
+        "incoming": 0.0013800641194340007,
+        "displaced": 0.008975675775038829
+      },
+      "expanded": {
+        "reached": 0.10483589305245344,
+        "incoming": 0.013739572899815795,
+        "displaced": 0.018518901480684916
+      }
+    },
+    {
+      "qid": "01874000",
+      "kept": 0.9162660256410255,
+      "strict": {
+        "reached": 0.08373397435897452,
+        "incoming": 0.02093349358974363,
+        "displaced": 0.026431178774928777
+      },
+      "expanded": {
+        "reached": 0.08373397435897452,
+        "incoming": 0.02093349358974363,
+        "displaced": 0.04670361467236471
+      }
+    },
+    {
+      "qid": "06113972",
+      "kept": 0.6668810013717427,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.3331189986282573,
+        "incoming": 0.08073388264870628,
+        "displaced": 0.07903592249657047
+      }
+    },
+    {
+      "qid": "06114017",
+      "kept": 0.6973684210526314,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.008442187897279409
+      },
+      "expanded": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.008442187897279409
+      }
+    },
+    {
+      "qid": "00362315",
+      "kept": 1.0,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.007380691502313118
+      }
+    },
+    {
+      "qid": "00362344",
+      "kept": 0.33728491190486,
+      "strict": {
+        "reached": 0.033312476826103055,
+        "incoming": 0.004283579092999841,
+        "displaced": 0.003470612923824821
+      },
+      "expanded": {
+        "reached": 0.4812935154286655,
+        "incoming": 0.04406551208678858,
+        "displaced": 0.03482511003309575
+      }
+    },
+    {
+      "qid": "1028518",
+      "kept": 0.8787878787878787,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      }
+    },
+    {
+      "qid": "1028576",
+      "kept": 0.5972549790356393,
+      "strict": {
+        "reached": 0.0271881551362685,
+        "incoming": 0.006797038784067125,
+        "displaced": 0.05578894785115302
+      },
+      "expanded": {
+        "reached": 0.3670400943396226,
+        "incoming": 0.06087990061739118,
+        "displaced": 0.07210184093291402
+      }
+    },
+    {
+      "qid": "10255644",
+      "kept": 0.9611742424242423,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.03370291456228964,
+        "incoming": 0.0014214945041029414,
+        "displaced": 0.0084257286405724
+      }
+    },
+    {
+      "qid": "10255692",
+      "kept": 0.8333333333333334,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.16666666666666669,
+        "incoming": 0.026071210386848627,
+        "displaced": 0.021545584045584043
+      }
+    },
+    {
+      "qid": "17639640",
+      "kept": 0.0,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      }
+    },
+    {
+      "qid": "17639731",
+      "kept": 1.0,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      }
+    },
+    {
+      "qid": "02420925",
+      "kept": 0.9999999999999999,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.012194113756613804
+      }
+    },
+    {
+      "qid": "02420934",
+      "kept": 1.0,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.01962770061728395
+      }
+    },
+    {
+      "qid": "02986510",
+      "kept": 0.43703620698241963,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.00311270481597689
+      },
+      "expanded": {
+        "reached": 0.18126836495841434,
+        "incoming": 0.03055433082033961,
+        "displaced": 0.033306719707156714
+      }
+    },
+    {
+      "qid": "02986611",
+      "kept": 0.07380186609042334,
+      "strict": {
+        "reached": 0.08585021022831972,
+        "incoming": 0.010196393128708865,
+        "displaced": 0.005103899693451936
+      },
+      "expanded": {
+        "reached": 0.1512848216828317,
+        "incoming": 0.007098316409040408,
+        "displaced": 0.005103899693451936
+      }
+    },
+    {
+      "qid": "14304464",
+      "kept": 0.6431737588652482,
+      "strict": {
+        "reached": 0.17952127659574477,
+        "incoming": 0.04488031914893619,
+        "displaced": 0.03618055555555557
+      },
+      "expanded": {
+        "reached": 0.3568262411347519,
+        "incoming": 0.05029011380169194,
+        "displaced": 0.03618055555555557
+      }
+    },
+    {
+      "qid": "14304658",
+      "kept": 0.7274374540103017,
+      "strict": {
+        "reached": 0.014802934142752031,
+        "incoming": 0.002894300041251123,
+        "displaced": 0.0061657813649742465
+      },
+      "expanded": {
+        "reached": 0.2725625459896984,
+        "incoming": 0.036631304444036554,
+        "displaced": 0.05229919747976455
+      }
+    },
+    {
+      "qid": "17965682",
+      "kept": 1.0,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      }
+    },
+    {
+      "qid": "17965751",
+      "kept": 0.875,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.125,
+        "incoming": 0.03125,
+        "displaced": 0.0
+      }
+    },
+    {
+      "qid": "19348582",
+      "kept": 0.8332198434223941,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0832310641763005,
+        "incoming": 0.015426294477657353,
+        "displaced": 0.010833477600169275
+      }
+    },
+    {
+      "qid": "19348624",
+      "kept": 1.0,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.05578114105245882
+      }
+    },
+    {
+      "qid": "07926984",
+      "kept": 0.9516460905349797,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.013631687242798375
+      }
+    },
+    {
+      "qid": "07926991",
+      "kept": 0.8012885874303617,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.1987114125696383,
+        "incoming": 0.03581687195598215,
+        "displaced": 0.028862067946387675
+      }
+    },
+    {
+      "qid": "01521834",
+      "kept": 0.6864214528309046,
+      "strict": {
+        "reached": 0.08075021582802062,
+        "incoming": 0.016658454098122093,
+        "displaced": 0.017537879596425318
+      },
+      "expanded": {
+        "reached": 0.28711886194596237,
+        "incoming": 0.042896159430653266,
+        "displaced": 0.04566519203950365
+      }
+    },
+    {
+      "qid": "01521879",
+      "kept": 0.49812130971551216,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.501878690284488,
+        "incoming": 0.06829861952568532,
+        "displaced": 0.04345589550903557
+      }
+    },
+    {
+      "qid": "04610205",
+      "kept": 0.4282897238323595,
+      "strict": {
+        "reached": 0.06038014758944987,
+        "incoming": 0.015095036897362468,
+        "displaced": 0.015640640640640635
+      },
+      "expanded": {
+        "reached": 0.4895884256349373,
+        "incoming": 0.033545581008160935,
+        "displaced": 0.04252678065662563
+      }
+    },
+    {
+      "qid": "04610301",
+      "kept": 0.7892390905757244,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.12252291895856242,
+        "incoming": 0.00789597489530612,
+        "displaced": 0.0016616244957829024
+      }
+    },
+    {
+      "qid": "03697798",
+      "kept": 0.1247992784451118,
+      "strict": {
+        "reached": 0.020365417500834163,
+        "incoming": 0.005091354375208541,
+        "displaced": 0.005091354375208541
+      },
+      "expanded": {
+        "reached": 0.35354364781448105,
+        "incoming": 0.02171278428926342,
+        "displaced": 0.021098572530864196
+      }
+    },
+    {
+      "qid": "03697807",
+      "kept": 0.9689938981126722,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.031006101887327896,
+        "incoming": 0.002339622145440623,
+        "displaced": 0.0
+      }
+    },
+    {
+      "qid": "02531940",
+      "kept": 0.5697164351851851,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.3450520833333335,
+        "incoming": 0.04094614974321113,
+        "displaced": 0.01935040509259258
+      }
+    },
+    {
+      "qid": "02532181",
+      "kept": 0.3559415177772666,
+      "strict": {
+        "reached": 0.06912371042805827,
+        "incoming": 0.01344072147212244,
+        "displaced": 0.013440721472122446
+      },
+      "expanded": {
+        "reached": 0.4395992717248757,
+        "incoming": 0.04260873956972088,
+        "displaced": 0.04211938088749684
+      }
+    },
+    {
+      "qid": "17316975",
+      "kept": 0.5413214946024929,
+      "strict": {
+        "reached": 0.04678087910777121,
+        "incoming": 0.009260676162002315,
+        "displaced": 0.007228577712172724
+      },
+      "expanded": {
+        "reached": 0.20669320689449514,
+        "incoming": 0.02827408684137236,
+        "displaced": 0.02664683604699708
+      }
+    },
+    {
+      "qid": "17317074",
+      "kept": 1.0,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      }
+    },
+    {
+      "qid": "11486202",
+      "kept": 0.9359375000000001,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.06406250000000005,
+        "incoming": 0.016015625000000012,
+        "displaced": 0.0
+      }
+    },
+    {
+      "qid": "11486344",
+      "kept": 0.7692258721670487,
+      "strict": {
+        "reached": 0.11450287185581298,
+        "incoming": 0.0212164238563776,
+        "displaced": 0.027631001895707764
+      },
+      "expanded": {
+        "reached": 0.21927963104433687,
+        "incoming": 0.02321759087423913,
+        "displaced": 0.03645877542936366
+      }
+    },
+    {
+      "qid": "02849237",
+      "kept": 0.5098229092632076,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0029850746268656764
+      },
+      "expanded": {
+        "reached": 0.2727611940298508,
+        "incoming": 0.030148299719886435,
+        "displaced": 0.033616885809050014
+      }
+    },
+    {
+      "qid": "02849282",
+      "kept": 0.7884164864586551,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.21158351354134483,
+        "incoming": 0.04751987219176659,
+        "displaced": 0.04394581531253216
+      }
+    },
+    {
+      "qid": "121047503",
+      "kept": 0.8949759945130318,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.1050240054869681,
+        "incoming": 0.026256001371742024,
+        "displaced": 0.04936128257887516
+      }
+    },
+    {
+      "qid": "121047652",
+      "kept": 0.7144444444444448,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.28555555555555506,
+        "incoming": 0.0482619379077467,
+        "displaced": 0.061790123456790184
+      }
+    },
+    {
+      "qid": "18906840",
+      "kept": 0.8514232986838681,
+      "strict": {
+        "reached": 0.026748907788597176,
+        "incoming": 0.006687226947149294,
+        "displaced": 0.006687226947149294
+      },
+      "expanded": {
+        "reached": 0.10220736266896749,
+        "incoming": 0.01648665966448275,
+        "displaced": 0.023753030116274294
+      }
+    },
+    {
+      "qid": "18906872",
+      "kept": 0.44899392268014915,
+      "strict": {
+        "reached": 0.07828166760294834,
+        "incoming": 0.009812898011905847,
+        "displaced": 0.016624321195716933
+      },
+      "expanded": {
+        "reached": 0.5246114430655567,
+        "incoming": 0.0721745056719311,
+        "displaced": 0.08611557972864851
+      }
+    },
+    {
+      "qid": "16269555",
+      "kept": 0.9190506907488039,
+      "strict": {
+        "reached": 0.005543460732139982,
+        "incoming": 0.0013858651830349956,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.06532682900607435,
+        "incoming": 0.01323077194215882,
+        "displaced": 0.008735150244584218
+      }
+    },
+    {
+      "qid": "16269951",
+      "kept": 1.0,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      }
+    },
+    {
+      "qid": "12387531",
+      "kept": 0.734664351851852,
+      "strict": {
+        "reached": 0.03386243386243385,
+        "incoming": 0.008465608465608463,
+        "displaced": 0.015873015873015858
+      },
+      "expanded": {
+        "reached": 0.21428571428571422,
+        "incoming": 0.03199063775822081,
+        "displaced": 0.051589368386243395
+      }
+    },
+    {
+      "qid": "12387574",
+      "kept": 0.8427285513361462,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.00015471167369900698
+      },
+      "expanded": {
+        "reached": 0.03960618846694801,
+        "incoming": 0.0023693815091846873,
+        "displaced": 0.0006047819971870269
+      }
+    },
+    {
+      "qid": "12782367",
+      "kept": 1.0,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      }
+    },
+    {
+      "qid": "12782401",
+      "kept": 0.09940515952540004,
+      "strict": {
+        "reached": 0.02070940823445833,
+        "incoming": 0.0051773520586145825,
+        "displaced": 0.0004970257976270004
+      },
+      "expanded": {
+        "reached": 0.11381890765658302,
+        "incoming": 0.013180274081271544,
+        "displaced": 0.007662481046749591
+      }
+    },
+    {
+      "qid": "17726486",
+      "kept": 0.4912032694044888,
+      "strict": {
+        "reached": 0.05265877979292615,
+        "incoming": 0.013164694948231538,
+        "displaced": 0.012078404037245504
+      },
+      "expanded": {
+        "reached": 0.5087967305955114,
+        "incoming": 0.07055611168721687,
+        "displaced": 0.06751941317490097
+      }
+    },
+    {
+      "qid": "17726589",
+      "kept": 0.534204311385752,
+      "strict": {
+        "reached": 0.057802548713213525,
+        "incoming": 0.011560509742642708,
+        "displaced": 0.011283057508819284
+      },
+      "expanded": {
+        "reached": 0.36272255368515743,
+        "incoming": 0.037373036990652295,
+        "displaced": 0.04078436856310817
+      }
+    },
+    {
+      "qid": "05835980",
+      "kept": 1.0,
+      "strict": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      },
+      "expanded": {
+        "reached": 0.0,
+        "incoming": 0.0,
+        "displaced": 0.0
+      }
+    },
+    {
+      "qid": "05836032",
+      "kept": 0.946770178197065,
+      "strict": {
+        "reached": 0.053229821802935014,
+        "incoming": 0.013307455450733753,
+        "displaced": 0.013307455450733753
+      },
+      "expanded": {
+        "reached": 0.053229821802935014,
+        "incoming": 0.013307455450733753,
+        "displaced": 0.013307455450733753
+      }
+    }
+  ]
+}

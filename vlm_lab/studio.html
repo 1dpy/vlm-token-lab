@@ -166,6 +166,8 @@ const $=id=>document.getElementById(id),txt=(id,v)=>$(id).textContent=v;
 const opts={
  image:{contrast:['问题响应对比 · 成对保留与融合','比较具体问题与通用描述。对差异大的近邻成对保留，仅让响应接近的近邻融合。'],
  guard:['小目标保护 · 实验方法','用前四层的注意力估计问题指向的区域，在总预算内预留至多四分之一的位置。'],
+ pool:['扩大融合 · 实验 11','保持小目标保护选区不变，让两格内的近邻按相似度、距离和问题响应差分配权重。'],
+ local:['局部补偿 · 实验 11','在扩大融合基础上，为接收格增加注意力偏置。可与扩大融合对照，检查本题答案有没有改变。'],
  content:['画面优先 · 几何对照','优先移出纯填充格，按当前问题的对比得分补足。可与小目标保护比较。'],
  adaptive:['自适应删除','依据当前问题的累计注意力决定保留数量，移除其他位置。'],
  fusion:['自适应邻域融合','对入选格周围的相似视觉特征做加权融合。'],
@@ -320,15 +322,18 @@ function showLink(offset=0){
   Number(f(a[0])===frame)-Number(f(b[0])===frame)||d(a[0])+d(a[1])-d(b[0])-d(b[1]));
  if(!incoming.length)return;
  linkCursor=offset?(linkCursor+offset+incoming.length)%incoming.length:0;
- const [source,target,sim]=incoming[linkCursor],group=incoming.filter(x=>x[1]===target);
- const weight=r.mix*sim/group.reduce((s,x)=>s+x[2],0);
+ const [source,target,score]=incoming[linkCursor],group=incoming.filter(x=>x[1]===target);
+ const expanded=!!r.cosines?.length;
+ const sim=expanded?r.cosines[r.links.indexOf(incoming[linkCursor])]:score;
+ const total=group.reduce((s,x)=>s+x[2],0);
+ const weight=r.mix*score/total;
  $('trace').hidden=false;
  $('prevLink').disabled=$('nextLink').disabled=incoming.length===1;
  txt('linkNumber',(linkCursor+1)+' / '+incoming.length);
  txt('linkTitle',(f(source)===f(target)?'帧内相邻':'跨帧相邻')+'　余弦相似度 '+sim.toFixed(3));
- if(r.kind==='image')txt('linkTitle','空间相邻　余弦相似度 '+sim.toFixed(3));
+ if(r.kind==='image')txt('linkTitle','空间近邻　余弦相似度 '+sim.toFixed(3)+(expanded?'　分配权重 '+score.toFixed(3):''));
  txt('contribution','接收格自身占 '+Math.round((1-r.mix)*100)+'%，当前来源格占 '+(100*weight).toFixed(1)+'%。');
- txt('linkNote','接收格共融合 '+group.length+' 个来源格，按相似度分配 '+Math.round(r.mix*100)+'% 的混合权重。框中显示原始图块，模型实际融合的是特征向量。'+(r.kind==='video'?'跨帧记录优先，同类从中心向外排列。':'记录从中心向外排列。'));
+ txt('linkNote','接收格共融合 '+group.length+' 个来源格，按'+(expanded?'相似度、距离和问题响应差':'相似度')+'分配 '+Math.round(r.mix*100)+'% 的混合权重。'+(r.mode==='local'?'接收格的注意力偏置为 +'+Math.log1p(total).toFixed(3)+'。':'')+'框中显示原始图块，模型实际融合的是特征向量。'+(r.kind==='video'?'跨帧记录优先，同类从中心向外排列。':'记录从中心向外排列。'));
  for(const [k,field,label,color] of [[source,'source','来源','#ffbf33'],[target,'target','接收','#28efd0']]){
   const x=k%n,y=Math.floor(k%cells/n);
   txt(field+'Label',label+' · '+(r.kind==='video'?'第 '+(f(k)+1)+' 帧 ':'')+(y+1)+' 行 '+(x+1)+' 列');

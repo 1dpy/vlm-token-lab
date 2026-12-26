@@ -103,7 +103,7 @@ def run_image(runner, im, question, mode, memo):
     cached = False
     guide = None
     ref_peak = 0.
-    if mode in ("contrast","guard","content"):
+    if mode in ("contrast","guard","content","pool","local"):
         cached = "neutral" in memo
         if not cached:
             start = tick()
@@ -111,7 +111,11 @@ def run_image(runner, im, question, mode, memo):
                                           score_only=True).numpy()
             cold_cost = ms(start)
             ref_peak = torch.cuda.max_memory_allocated()/2**20
-        if mode=="guard":
+        if mode in ("pool","local"):
+            from .fusion import FusionGuide
+            weights=load(Path("examples/detail/head.json"))["weights"]
+            guide=FusionGuide(memo["neutral"],runner,mode,weights=weights)
+        elif mode=="guard":
             from .detail import LiveGuide
             weights=load(Path("examples/detail/head.json"))["weights"]
             guide=LiveGuide(memo["neutral"],runner,weights)
@@ -121,7 +125,7 @@ def run_image(runner, im, question, mode, memo):
             guide=DetailGuide(memo["neutral"],visible_area(im.size),"content")
         else:
             guide = ImageGuide(memo["neutral"], "joint")
-    runner.collect=mode=="guard"
+    runner.collect=mode in ("guard","pool","local")
     try:
         compact = runner.run(im,question,"adaptive" if guide else mode,cfg,design["budget"],
                              guide=guide,limit=12)
@@ -130,7 +134,8 @@ def run_image(runner, im, question, mode, memo):
         runner.maps=None
     return dict(grid=24, model="LLaVA-1.5-7B · NF4",original=ref["prediction"],
                 compressed=compact["prediction"],full_count=576,kept=compact["kept"],
-                reserved=guide.reserved if mode=="guard" else [],
+                reserved=guide.reserved if mode in ("guard","pool","local") else [],
+                cosines=guide.cosines if mode in ("pool","local") else [],
                 cls=int(mode=="zip"),swaps=compact.get("swaps",[]),links=compact.get("links",[]),
                 fused=None if mode=="zip" else compact["fused"],
                 full_ms=ref["ttft"], compact_ms=round(compact["ttft"]+cold_cost,2),
@@ -162,8 +167,8 @@ class Engine:
         if not torch.cuda.is_available():
             raise InvalidMedia("未检测到可用的 CUDA 显卡，请检查本机 PyTorch 环境。")
         if kind == "image":
-            from .detail_head import DetailRunner
-            self.runner = DetailRunner()
+            from .fusion import FusionRunner
+            self.runner = FusionRunner()
         else:
             from .media import VideoRunner
             self.runner = VideoRunner()
