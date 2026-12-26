@@ -2,11 +2,30 @@
 
 同一张图换一个问题，哪些区域应该留下？视频倒放后，哪些相似画面仍值得区分？本项目在一张 RTX 4060 Laptop GPU 上研究问题引导的视觉标记压缩与局部特征融合。图像基础实验、小目标保护和融合补偿分别在 128、64、64 张互不重合的留出图像上验证。视频实验覆盖 72 对正反视频和另外 120 个视频的 500 道题。每组均可查询逐题结果和失败案例。
 
+## 快速核查
+
+在仓库根目录准备 Python 3.12 和 [项目依赖](requirements-media.txt)。使用已有环境运行以下命令，无需下载模型或原始媒体。
+
+~~~powershell
+python -m vlm_lab.verify_all
+python -m vlm_lab.replay_report
+~~~
+
+第一条命令从数值记录核对六组实验，第二条生成 `runs/replay-report.html`。生成页面时不需要显卡。核对原始题目与标准答案、重新运行模型时，按对应的复现说明准备数据和权重。
+
+[从问题找到实验记录、实现文件与复测入口](docs/guide.md)
+
 ## 本机交互演示
 
 准备好[模型和运行环境](docs/09-studio.md)后，在仓库根目录双击 `start-studio.cmd`，或运行 `python -m vlm_lab.studio --open`。可上传图片或短视频，对照未压缩与压缩后的回答，换问题检查选区变化，再逐格查看哪些信息被保留、替换或融合。运行时只需本机模型。
 
 同一视频连续提问时，系统复用抽帧、视觉特征和通用提示下的注意力，每个问题重新选区。12 对开发视频共 24 个版本，每个版本实测三轮。模型预热后，本机接口返回压缩前后两组答案和预览的中位耗时从 830.5 ms 降至 213.7 ms。72 次成对核对中，答案、选项分数、保留位置和融合关系全部一致。此处衡量重复提问的缓存收益。[计时范围、失败的合批尝试与并列得分复查](docs/09-studio.md#重复提问的代价)。
+
+## 视频推理的执行优化
+
+在八帧选择题上用 CUDA 图重放固定计算步骤。逐源轮换五种配置，共 300 次测量。投影路径预热后时延中位数从 296.11 ms 降至 181.11 ms，按视频配对降低 38.6%。同等执行优化下全量模型为 156.54 ms，投影仍多用 15.0% 时间。首轮发现一处候选分数差异，保留原记录并恢复完整前缀归一化，重新检查三个数据分组。
+
+[实验 13 的同条件对照](docs/13-results.md) · [原始计时](examples/replay/fresh/latency.csv) · [复核与使用](docs/13-replicate.md)
 
 ## 冗余信息融合与注意力补偿
 
@@ -71,7 +90,7 @@
 
 按[图像](docs/replicate.md)和[视频](docs/07-replicate.md)说明安装依赖并准备本地数据后，运行 `python -m vlm_lab.export_demo`，打开 `runs/showcase/00 实验总览.html`。可切换同一张图的两个问题，比较删除与融合，也可播放视频的正放与倒放帧，检查哪些相似位置被保留。无需在线接口。模型、原始素材及带有题干的回放网页均不上传。
 
-完成[实验 10](docs/10-replicate.md)、[实验 11](docs/11-replicate.md)及[实验 12](docs/12-replicate.md)的数据准备后，运行 `python -m vlm_lab.export_demo --with-detail --with-fusion --with-temporal`，可在本机生成总览和五个离线回放。
+完成[实验 10](docs/10-replicate.md)、[实验 11](docs/11-replicate.md)及[实验 12](docs/12-replicate.md)的数据准备后，运行 `python -m vlm_lab.export_demo --with-detail --with-fusion --with-temporal --with-replay`，可在本机生成总览和六个离线回放。单独运行 `python -m vlm_lab.replay_report` 可从归档生成速度对照页。
 
 ## 早期实验
 - [实验 04 · 注意力头与区域覆盖](docs/04-results.md)。打开 examples/heads/index.html 查看模型实际权重和残差核对结果。

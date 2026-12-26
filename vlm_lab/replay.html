@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>视频推理加速与一致性实验 · VLM Token Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff4f4;color:#102e39;font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1120px;margin:auto;padding:30px 28px 50px}header,.flex{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{font-size:13px;letter-spacing:.6px;color:#38616a;margin-bottom:16px}header b{color:#146c5b}
+section{padding:26px 30px;margin:16px 0;background:#fff;border-radius:15px;border:1px solid #d9e4e4}h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,3.6vw,37px);line-height:1.3;margin:4px 0 11px}h2{font-size:21px}h3{font-size:16px}p,small{color:#48616b}small{font-size:13px;display:block;margin-top:10px}
+.hero{background:#11343f;color:white;border:0;padding:30px}.hero p{color:#d5e8ed;max-width:900px}
+.cards,.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.cards{margin:24px 0 0}.cards div{border-top:1px solid #45717d;padding-top:14px;color:#cee2e5}.cards b{display:block;font-size:30px;line-height:1.45;color:#8de4c8}.cards small{margin:0;color:#c4d6db}.cols{grid-template-columns:1fr 1fr;margin-top:17px;gap:28px}.cols p{margin-top:6px}
+.select{display:flex;align-items:center;gap:8px}select,button{background:white;border:1px solid #a9c5c3;color:#154650;border-radius:8px;font:inherit;font-size:14px;padding:8px 11px;cursor:pointer;max-width:100%}
+button:hover,select:hover{background:#edf9f4}button:focus-visible,select:focus-visible{outline:3px solid #298a77;outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:7px 18px;font-size:13px;margin:18px 0;color:#385761}.legend i{width:11px;height:11px;display:inline-block;margin-right:6px;border-radius:2px}
+.a{background:#246784}.b{background:#de9345}.c{background:#22a387}
+#bars{display:grid;gap:15px;margin:15px 0 18px}.bar{display:grid;grid-template-columns:160px 1fr 95px;align-items:center;gap:14px}.track{display:flex;height:21px;border-radius:4px;overflow:hidden;background:#edf3f5}.bar b{text-align:right}.bar em{font-style:normal;font-size:13px;color:#51707b}.note{margin:16px 0 0;background:#eef8f5;padding:14px 16px;border-radius:8px;color:#225447}
+table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right;font-size:14px}th,td{padding:9px 12px;border-bottom:1px solid #e1eaec}th{font-weight:500;color:#506974;background:#f3f7f8}th:first-child,td:first-child{text-align:left}tr.hot{background:#effaf6;color:#075842;font-weight:600}.scroll{overflow:auto;margin-top:14px}
+#pair{max-width:100%}#delta{font-size:19px;color:#096151;margin:16px 0 5px}#pick{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:18px}#pick button{padding:11px 2px;font-size:13px}#pick b{display:block;font-size:17px}#pick button[aria-pressed=true]{background:#134b52;color:white}#detail{border-top:1px solid #d5e3e4;margin-top:21px;padding-top:20px}
+#detail p{font-size:14px;margin-top:8px}footer{font-size:13px;color:#49656e}summary{font-weight:600;cursor:pointer;color:#096151}details{margin-top:17px}
+@media(max-width:720px){main{padding:16px 12px}section,.hero{padding:18px}header{gap:3px;font-size:12px}h2{font-size:19px}.cards,.cols{grid-template-columns:1fr;gap:14px}.cards{margin-top:15px}.cards div{padding-top:10px;display:grid;grid-template-columns:1fr auto;align-items:center}.cards b{font-size:21px;grid-column:2;grid-row:1/3}.bar{grid-template-columns:1fr auto;gap:4px;font-size:14px}.track{grid-row:2;grid-column:1/-1;height:16px}.bar b{grid-column:2;grid-row:1}#pick{grid-template-columns:repeat(3,1fr)}th,td{padding:8px 9px;font-size:13px}#pair{width:100%}.legend{gap:6px 11px}.cols p,.hero p{font-size:14px}}
+</style>
+<main>
+<header><b>VLM TOKEN LAB　/　实验 13</b><span>SmolVLM2-256M　·　RTX 4060 Laptop　·　FP16</span></header>
+<section class="hero">
+<h1>减少视觉标记后，时间花在哪儿？</h1>
+<p id="lead"></p>
+<div class="cards" id="cards"></div>
+</section>
+<section>
+<div class="flex"><h2>五组推理的耗时分解</h2><button id="download">导出 300 次记录 ↓</button></div>
+<div class="legend"><span><i class="a"></i>编码与选区</span><span><i class="b"></i>融合</span><span><i class="c"></i>作答</span><span>单位为毫秒，越短越快</span></div>
+<div id="bars"></div>
+<small>条形长度按三个阶段各自的中位数绘制。右侧为总耗时中位数，通常与三个中位数之和略有差别。全量组的融合阶段只执行分支判断。</small>
+<div class="scroll"><table><thead><tr><th>每组 60 次 · ms</th><th>编码与选区</th><th>融合</th><th>作答</th><th>总耗时</th><th>P95</th><th>峰值 MiB</th><th>增量 MiB</th></tr></thead><tbody id="rows"></tbody></table></div>
+<small id="memory"></small>
+<p class="note" id="reading"></p>
+</section>
+<section>
+<div class="flex"><h2>逐个视频对照</h2><select id="pair" aria-label="选择比较方法"></select></div>
+<h3 id="delta" aria-live="polite"></h3>
+<p id="interval"></p>
+<div id="pick" aria-label="选择一个视频"></div>
+<small>每个方框是同一视频五轮耗时比的中位数。数值小于 1，表示所选比较中前一组更快。选择视频可核对五轮原始记录。</small>
+<div id="detail" aria-live="polite">
+<h3 id="src"></h3><p id="case"></p>
+<div class="scroll"><table><thead><tr><th>原始记录 · ms</th><th>第 1 轮</th><th>第 2 轮</th><th>第 3 轮</th><th>第 4 轮</th><th>第 5 轮</th></tr></thead><tbody id="trials"></tbody></table></div>
+</div>
+</section>
+<section><h2>这些数值能说明什么？</h2>
+<div class="cols"><div><h3>回答和选区逐题核对</h3><p id="checks"></p></div>
+<div><h3>长度超出范围时保留原计算</h3><p id="fallback"></p></div></div>
+<details><summary>展开查看计时起点、预热和区间估计</summary>
+<div class="cols"><p>沿用实验 12 的 120 个视频，取前 12 个视频各自的第一题。八帧 RGB 数据已解码，计时从处理问题和图像开始，到选出答案字母为止。每轮重新编码，不复用特征、通用提示或答案。文件读取、解码和前端渲染不在其中。显卡在各计时边界同步。</p>
+<p>同一进程预热后，每个输入跑五轮，五种配置轮换顺序。先计算同一轮的耗时比，再取每个视频五轮的中位数，最后取 12 个视频的中位数。按视频有放回重采样 10,000 次，取 2.5% 与 97.5% 分位数。区间只反映这组视频之间的变动。</p></div>
+</details>
+</section>
+<footer>本机离线记录　·　数据来自实验 12 的已用样本　·　统计仅针对本机八帧选择题</footer>
+</main>
+<script>
+const data=/*REPORT*/null;
+const $=id=>document.getElementById(id), put=(id,t)=>$(id).textContent=t;
+const {dev,fresh:f,revisit}=data.phases, s=f.speed;
+const names={orig_full:'原版全量',fast_full:'优化全量',orig_project:'原版投影',vision_project:'投影 · 仅优化视觉',fast_project:'投影 · 完整优化'};
+const order=Object.keys(names),fmt=(n,d=1)=>n.toFixed(d),ms=n=>fmt(n)+' ms',diff=n=>(n>=1?'增加':'减少')+fmt(Math.abs(n-1)*100)+'%';
+const tr=(title,cols,hot)=>'<tr'+(hot?' class="hot"':'')+'><td>'+title+'</td>'+cols.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+const all=[dev,f,revisit],sum=k=>all.reduce((a,x)=>a+x[k],0),falls=all.flatMap(x=>x.fallback);
+put('lead','保留跨帧投影的计算顺序，让显卡重复执行已记录的步骤。比较时对全量模型也做了同样的优化。每组各测 60 次，关闭视频特征复用。');
+$('cards').innerHTML=[['原版投影',ms(s.orig_project.ms),'预热后中位数'],['优化投影',ms(s.fast_project.ms),'配对耗时'+diff(f.pairs[0].ratio)],['优化全量',ms(s.fast_full.ms),'保留全部 512 格']].map(a=>'<div>'+a[0]+'<b>'+a[1]+'</b><small>'+a[2]+'</small></div>').join('');
+const max=Math.max(...Object.values(s).map(x=>x.prepare+x.mix+x.answer))*1.025;
+for(const m of order){
+ const a=s[m];
+ $('bars').innerHTML+='<div class="bar"><span>'+names[m]+'</span><div class="track">'+['prepare','mix','answer'].map((k,i)=>'<i class="'+'abc'[i]+'" style="width:'+a[k]/max*100+'%" title="'+ms(a[k])+'"></i>').join('')+'</div><b>'+ms(a.ms)+'</b></div>';
+ $('rows').innerHTML+=tr(names[m],['prepare','mix','answer','ms','p95','peak','extra'].map(k=>a[k]<.01?'&lt;0.01':fmt(a[k],2)),m==='fast_project');
+}
+put('memory','五组共用进程。建图前已分配 '+fmt(f.base)+' MiB，核对期间记录的最高常驻量为 '+fmt(f.resident)+' MiB。表中峰值含常驻部分，增量是各次峰值减去该次起点后取最大值。');
+put('reading','逐轮对比两组优化方案，投影作答节省的时间中位数为 '+ms(f.cost.answer_saved)+'，但准备与融合多花了 '+ms(f.cost.preparation)+'。'+f.cost.n+' 对记录中，作答更快的有 '+f.cost.faster_answer+' 对，总耗时更长的有 '+f.cost.slower_total+' 对。');
+put('checks','开发输入 '+dev.questions+' 条、常规视频 '+f.questions+' 题、正反视频 '+revisit.questions+' 题，共 '+sum('passed')+' / '+sum('questions')+' 条通过。核对像素、特征、四张注意力图、选区、融合和选项分数。这些样本已用于上一轮算法实验。');
+put('fallback','共 '+falls.length+' 条输入含原流程回退。'+(falls.length?'例如视频 '+falls[0].source+' 的作答序列有 '+falls[0].detail[0][1]+' 个位置，未截断。':'')+'本轮常规视频累计建立 '+f.graphs+' 张图，预热和建图合计 '+fmt(f.build/1000,2)+' 秒，不计入表中耗时。');
+let selected=0;
+f.pairs.forEach((p,i)=>$('pair').add(new Option(names[p.new]+' ÷ '+names[p.old],i)));
+function show(){
+ const p=f.pairs[+$('pair').value],entries=Object.entries(p.by_source),[src,ratio]=entries[selected];
+ put('delta','配对耗时'+diff(p.ratio)+'　·　'+p.faster+' / 12 个视频更快');
+ put('interval','耗时比中位数 '+fmt(p.ratio,3)+'，按视频重采样的 95% 区间为 '+p.ci.map(v=>fmt(v,3)).join(' 至 ')+'。');
+ $('pick').replaceChildren(...entries.map(([k,r],i)=>{
+  const b=document.createElement('button');b.innerHTML='视频 '+String(i+1).padStart(2,'0')+'<b>'+fmt(r,3)+'</b>';
+  b.setAttribute('aria-pressed',i===selected);b.onclick=()=>{selected=i;show();$('pick').children[i].focus({preventScroll:true})};return b;
+ }));
+ const records=data.times.filter(t=>t.source===src),a=records.find(t=>t.method==='orig_full'),b=records.find(t=>t.method==='fast_project');
+ put('src','视频 '+String(selected+1).padStart(2,'0')+'　·　'+src);
+ put('case','全量回答 '+a.pred+'，投影保留 '+b.k+' / 512 格，回答 '+b.pred+'。所选两组配对耗时'+diff(ratio)+'。');
+ $('trials').innerHTML=order.map(m=>tr(names[m],records.filter(t=>t.method===m).map(t=>fmt(t.ms,2)),[p.new,p.old].includes(m))).join('');
+}
+$('pair').onchange=show;show();
+$('download').onclick=()=>{
+ const keys='source trial method k ms prepare mix answer resident mib pred'.split(' ');
+ const text=[keys.join(','),...data.times.map(t=>keys.map(k=>t[k]).join(','))].join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download='latency.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+</script></html>

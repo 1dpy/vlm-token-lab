@@ -1,6 +1,7 @@
 """Local prediction engine. Keep no more than one loaded model and one media key."""
 from dataclasses import replace
 import gc
+import json
 from pathlib import Path
 import time
 
@@ -148,9 +149,21 @@ def run_image(runner, im, question, mode, memo):
                 neutral_ms=cold_cost,cache_hit=cached,peak_mib=round(max(ref_peak,compact["mib"],ref["mib"]),1))
 
 
+def verified_video():
+    from .download import checksum
+    from .get_video import MODEL
+    from .replay_runner import compatible
+    if not compatible():
+        return False
+    files=json.loads(Path(__file__).with_name("video_files.json").read_bytes())["files"]
+    return all((MODEL/Path(k).name).is_file() and checksum(MODEL/Path(k).name)==v
+               for k,v in files.items())
+
+
 class Engine:
     def __init__(self):
         self.runner = None
+        self.fast = None
         self.active = None
         self.memo = {}
         self.last = None
@@ -159,6 +172,9 @@ class Engine:
         self.memo.clear()
         self.last = None
         if unload:
+            if self.fast is not None:
+                self.fast.close()
+                self.fast = None
             self.runner = None
             self.active = None
             gc.collect()
@@ -180,16 +196,44 @@ class Engine:
         self.active = kind
         return True
 
-    def predict(self, kind, frames, times, question, choices, mode, media_key, reuse=True):
+    def predict(self, kind, frames, times, question, choices, mode, media_key, reuse=True, replay=False):
         loaded = self.switch(kind)
-        key = (kind,media_key)
+        requested = replay and kind=="video"
+        reason = ""
+        if requested and not choices:
+            reason = "开放问答沿用原始生成流程"
+        elif requested and self.fast is None:
+            from .replay_runner import ReplayRunner
+            if verified_video():
+                self.fast = ReplayRunner(self.runner)
+            else:
+                reason = "当前环境或模型未通过重放配置检查"
+        fast = self.fast if requested and not reason else None
+        key = (kind,media_key,fast is not None)
         if not reuse or self.last != key:
             self.clear()
         memo = self.memo if reuse else {}
         self.last = key if reuse else None
         try:
             if kind=="video":
-                result = run_video(self.runner,frames,times,question,choices,mode,memo)
+                if fast is not None:
+                    fast.fallbacks.clear()
+                    before=fast.build_ms
+                    try:
+                        result=run_video(fast,frames,times,question,choices,mode,memo)
+                    except RuntimeError:
+                        # Discard all partial graph results before the eager retry.
+                        self.clear()
+                        fast.close()
+                        self.fast=fast=None
+                        reason="图执行失败，已重新用原流程计算"
+                if fast is None:
+                    result=run_video(self.runner,frames,times,question,choices,mode,memo)
+                if requested:
+                    result["replay"]=dict(active=fast is not None,reason=reason,
+                                          graphs=len(fast.graphs) if fast else 0,
+                                          build_ms=round(fast.build_ms-before,2) if fast else 0,
+                                          fallback=list(fast.fallbacks) if fast else [])
             else:
                 result = run_image(self.runner,frames[0],question,mode,memo)
         except Exception:

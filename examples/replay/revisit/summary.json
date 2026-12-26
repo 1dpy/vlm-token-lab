@@ -1,0 +1,13 @@
+{
+  "sources": 72,
+  "questions": 144,
+  "passed": 144,
+  "fallback": [],
+  "graphs": 6,
+  "build": 2152.153599949088,
+  "base": 496.83837890625,
+  "resident": 572.22705078125,
+  "speed": {},
+  "cost": {},
+  "pairs": []
+}

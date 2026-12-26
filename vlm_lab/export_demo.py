@@ -8,7 +8,7 @@ from .video_report import build as video
 from .results import load, summarize
 
 
-def export(output, root, cache,with_detail=False,with_fusion=False,with_temporal=False):
+def export(output, root, cache,with_detail=False,with_fusion=False,with_temporal=False,with_replay=False):
     output.mkdir(parents=True,exist_ok=True)
     image_name="05 图像同图换问与压缩对照实验.html"
     video_name="07 视频倒放与压缩对照实验.html"
@@ -33,7 +33,12 @@ def export(output, root, cache,with_detail=False,with_fusion=False,with_temporal
         from .temporal_report import build as temporal
         temporal_name="12 视频跨帧融合与时间变化实验.html"
         temporal(output/temporal_name,cache)
-    overview(root,output/"00 实验总览.html", image_name, video_name,detail_name,fusion_name,temporal_name)
+    replay_name=None
+    if with_replay:
+        from .replay_report import build as report
+        replay_name="13 视频推理加速与一致性实验.html"
+        report(output/replay_name,root/"replay")
+    overview(root,output/"00 实验总览.html",image_name,video_name,detail_name,fusion_name,temporal_name,replay_name)
     print("Open",output/"00 实验总览.html")
 
 
@@ -45,5 +50,6 @@ if __name__=="__main__":
     p.add_argument("--with-detail",action="store_true",help="Include experiment 10 after preparing its additional GQA images")
     p.add_argument("--with-fusion",action="store_true",help="Include experiment 11 with local GQA images")
     p.add_argument("--with-temporal",action="store_true",help="Include the cross-frame projection study")
+    p.add_argument("--with-replay",action="store_true",help="Include paired latency explorer")
     args=p.parse_args()
-    export(args.output,args.root,args.cache,args.with_detail,args.with_fusion,args.with_temporal)
+    export(args.output,args.root,args.cache,args.with_detail,args.with_fusion,args.with_temporal,args.with_replay)

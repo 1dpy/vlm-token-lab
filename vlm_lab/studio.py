@@ -48,7 +48,7 @@ class Studio:
         page = Path(__file__).with_name("studio.html").read_text(encoding="utf8")
         return page.replace("__LAB_TOKEN__",self.token).replace("/*SAMPLES*/null",json.dumps(available)).encode()
 
-    def predict(self, data, kind, mode, question, reuse):
+    def predict(self, data, kind, mode, question, reuse, replay=False):
         text,choices = validate(kind,mode,question)
         self.stage = "decode"
         digest = hashlib.sha256(data).hexdigest()
@@ -67,7 +67,8 @@ class Studio:
             self.engine = Engine()
         loaded = self.engine.switch(kind)
         self.stage = "predict"
-        result = self.engine.predict(kind,frames,times,text,choices,mode,digest,reuse)
+        extra = {"replay":True} if replay and kind=="video" else {}
+        result = self.engine.predict(kind,frames,times,text,choices,mode,digest,reuse,**extra)
         self.stage = "render"
         if not hit:
             photos = [preview(f,kind) for f in frames]
@@ -152,7 +153,7 @@ def server(port=8766, app=None):
                     raise InvalidMedia("文件接收不完整。")
                 question = unquote(self.headers.get("X-Question",""))
                 out = app.predict(data,kind,self.headers.get("X-Mode",""),question,
-                                  self.headers.get("X-Reuse")=="1")
+                                  self.headers.get("X-Reuse")=="1",self.headers.get("X-Replay")=="1")
                 return self.respond(200,out)
             except InvalidMedia as e:
                 return self.respond(400,{"error":str(e)})

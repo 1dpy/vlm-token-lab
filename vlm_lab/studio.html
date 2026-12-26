@@ -107,6 +107,8 @@ main,.bar,footer{width:94%}.intro{margin:19px 0 13px}.tabs{width:100%;padding:3p
 <div id="exampleQuestions"></div></div>
 <div class="control"><label for="mode">压缩方法</label><select id="mode"></select><small id="how"></small></div>
 <div class="push"><label class="check"><input type="checkbox" id="reuse" checked>重复提问时复用当前素材的特征</label>
+<div id="graphControls" hidden style="margin-top:10px"><label class="check"><input type="checkbox" id="replay">视频选择题使用 CUDA 图重放</label>
+<small>首次建图需要额外时间。关闭特征复用可测每次重新编码的耗时。</small></div>
 <button id="run"><svg viewBox="0 0 24 24"><path d="M6 4v16l14-8z" fill="currentColor" stroke="none"/></svg><span>运行对比</span></button></div>
 </section>
 </div>
@@ -148,6 +150,7 @@ main,.bar,footer{width:94%}.intro{margin:19px 0 13px}.tabs{width:100%;padding:3p
 </section>
 <div class="rule"></div>
 <p id="cache"></p><small id="timing"></small>
+<p id="graphInfo" hidden></p>
 </section>
 <details><summary>演示说明与计时口径</summary>
 <div class="guide"><p><b>提问</b>　建议用英文短问句。视频还支持选择题，第一行写问题，之后每行写一个选项，例如 A. Left 和 B. Right。模型的回答可能出错。</p>
@@ -239,6 +242,7 @@ async function loadSample(){
 function meter(){txt('length',$('q').value.length+' / 400')}
 function change(k){
  if(busy)return;reset();kind=k;
+ $('graphControls').hidden=kind!=='video';
  for(const e of ['image','video']){$(e).classList.toggle('chosen',e===k);$(e).setAttribute('aria-pressed',e===k)}
  $('file').accept=kind==='image'?'.png,.jpeg,.jpg,.webp':'.mp4,.mov,.webm';
  $('q').value='';setQuestions(false);meter();
@@ -257,7 +261,7 @@ async function predict(){
  update();const ticker=setInterval(update,300);
  const poll=setInterval(async()=>{try{const r=await fetch('/progress',{headers});if(r.ok&&id===latest)stage=(await r.json()).stage}catch{}},950);
  try{
-  const res=await fetch('/predict',{method:'POST',body:blob,headers:{...headers,'X-Kind':kind,'X-Mode':$('mode').value,'X-Question':encodeURIComponent(question),'X-Reuse':$('reuse').checked?'1':'0'}});
+  const res=await fetch('/predict',{method:'POST',body:blob,headers:{...headers,'X-Kind':kind,'X-Mode':$('mode').value,'X-Question':encodeURIComponent(question),'X-Reuse':$('reuse').checked?'1':'0','X-Replay':kind==='video'&&$('replay').checked?'1':'0'}});
   const out=await res.json();if(!res.ok)throw Error(out.error||'请求未完成，请刷新页面。');
   out.wait_ms=Math.round(performance.now()-start);
   historyRows.unshift(out);historyRows=historyRows.slice(0,5);selectResult(0);
@@ -293,6 +297,11 @@ function selectResult(i){
  txt('beforeMs','首标记 '+r.full_ms.toFixed(1)+' ms');txt('afterMs','首标记 '+r.compact_ms.toFixed(1)+' ms');
  txt('amount',r.count+' / '+r.full_count);txt('rate','减少 '+(100-100*r.count/r.full_count).toFixed(1)+'% 视觉标记');$('fill').style.width=100*r.count/r.full_count+'%';
  const video=r.kind==='video';$('film').hidden=$('play').hidden=!video;
+ const graph=r.replay;
+ $('graphInfo').hidden=!graph;
+ if(graph)txt('graphInfo',graph.active?'CUDA 图重放 · 已建立 '+graph.graphs+' 张图。'+
+   (graph.build_ms?'本次计时包含预热和建图 '+graph.build_ms.toFixed(1)+' ms。':'本次未新建计算图。')+
+   (graph.fallback.length?'其中 '+graph.fallback.length+' 次计算超出已验证长度范围，沿用原流程。':''):graph.reason+'。');
  $('film').replaceChildren(...r.photos.map((src,j)=>{
   const b=button('',()=>{stop();frame=j;draw()}),im=new Image(),bar=document.createElement('i'),label=document.createElement('small');
   const count=r.kept.filter(k=>Math.floor(k/64)===j).length;

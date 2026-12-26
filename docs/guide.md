@@ -1,0 +1,26 @@
+# 图像与视频实验索引
+
+本仓库将压缩算法、实测结果和演示程序分开。初次阅读可以从下表选择一个问题，先读结果，再对照协议和具体实现。
+
+| 问题 | 结果与数据 | 关键实现 | 复现 |
+| --- | --- | --- | --- |
+| 同一张图换一个问题，选区和回答会变吗？ | [05](05-results.md) · [逐题记录](../examples/gqa/scores.csv) | [策略](../vlm_lab/policy.py)、[缓存](../vlm_lab/llava.py) | [图像基础](replicate.md) |
+| 视频倒放后，模型能同时答对两边吗？ | [07](07-video-results.md) · [记录](../examples/video-test/scores.csv) | [响应差和配对](../vlm_lab/evidence.py)、[正反探测](../vlm_lab/video_study.py) | [视频对照](07-replicate.md) |
+| 预留位置能否减少小目标漏选？ | [10](10-results.md) · [记录](../examples/detail/hold/scores.csv) | [浅层定位](../vlm_lab/detail_head.py) | [小目标](10-replicate.md) |
+| 扩大融合后，怎样补偿注意力？ | [11](11-results.md) · [记录](../examples/fusion/hold/scores.csv) | [补偿实现](../vlm_lab/fusion.py) | [固定选区](11-replicate.md) |
+| 去掉与时间变化平行的融合分量有帮助吗？ | [12](12-results.md) · [记录](../examples/temporal/fresh/scores.csv) | [残差投影](../vlm_lab/temporal.py)、[末层复查](../vlm_lab/temporal_precision.py) | [跨帧对照](12-replicate.md) |
+| 压缩后实际等待多久？ | [13](13-results.md) · [原始计时](../examples/replay/fresh/latency.csv) | [图重放](../vlm_lab/replay_runner.py)、[计时](../vlm_lab/replay_study.py) | [速度对照](13-replicate.md) |
+
+## 分清三种运行方式
+
+1. 只核对已有数值。在仓库根目录运行 `python -m vlm_lab.verify_all`。对 05、07、10 在临时目录重新汇总并核对，对 11、12、13 调用各自的归档审计入口。不会加载权重。用 `python -m pytest -q` 运行单元与归档测试。
+2. 对已有材料做离线回放。速度报告可以从仓库直接生成。其他页面需要本机原始媒体，准备好后按 [README](../README.md) 的导出命令生成。离线回放使用已记录的预测。
+3. 在新素材上真实推理。按[实时系统说明](09-studio.md)准备模型，运行 `python -m vlm_lab.studio --open`。重放选项只对已验证的设备、软件与视频选择题启用。页面的等待时间包括两组推理，请勿作为单组性能数据。
+
+## 对照时保持什么不变
+
+- 05 的固定、交换和自适应策略面向同一批题，完整模型是总体基线。图像 2353078 可用来检查融合引入的错误。
+- 10 与 11 各自使用独立留出图像。前者比较对象覆盖与短答，后者使用同一选区比较首步全词表分布。小目标定位需要单独拟合，成对保留与选择性融合无需训练。
+- 07 的双向探测仅读取当前视频。正放和倒放文件给出两条独立输入，配对仅发生在评测阶段。
+- 12 的候选字母分布和 11 的全词表分布有不同支持集。13 沿用先前视频，目标是输出一致与耗时复测，不能把这些题再次计为新增样本。
+- 程序可从保存的数值重算汇总。重新判分需本地原始数据。复验特征、注意力图和末层输出则需加载模型重新计算。

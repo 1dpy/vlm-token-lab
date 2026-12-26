@@ -25,7 +25,7 @@ def rows(observations):
     ) + '</tbody></table></div>'
 
 
-def build(root,output,image_name,video_name,detail_name=None,fusion_name=None,temporal_name=None):
+def build(root,output,image_name,video_name,detail_name=None,fusion_name=None,temporal_name=None,replay_name=None):
     image = load(root/"gqa/summary.json")
     video = load(root/"video-test/summary.json")
     repeat = load(root/"video-recheck/summary.json")
@@ -85,6 +85,14 @@ def build(root,output,image_name,video_name,detail_name=None,fusion_name=None,te
                 f'{before["correct"]}、{after["correct"]} 题。'
                 '逐帧跟踪一次融合，比较六种方法和本机实测耗时。</p></div>'
                 +link(temporal_name,"打开跨帧实验")+'</article>')+detail
+    if replay_name:
+        speed=load(root/"replay/fresh/summary.json")["speed"]
+        detail=('<article class="details"><div><h2>同一道题，哪些步骤能提速？</h2>'
+                f'<p>12 个视频各测五轮，共 300 次。关闭特征复用后，投影方案的中位耗时从 '
+                f'{speed["orig_project"]["ms"]:.1f} ms 变为 {speed["fast_project"]["ms"]:.1f} ms。'
+                f'同样优化后的全量模型为 {speed["fast_full"]["ms"]:.1f} ms。'
+                '逐个查看五种配置和原始测量值。</p></div>'
+                +link(replay_name,"打开加速实验")+'</article>')+detail
     seen = load(root/"image-transfer/geometry.json")
     coverage=load(root/"gqa/diagnostics.json")["coverage"]
     facts = [
@@ -112,5 +120,6 @@ if __name__ == "__main__":
     parser.add_argument("--detail")
     parser.add_argument("--fusion")
     parser.add_argument("--temporal")
+    parser.add_argument("--replay")
     args=parser.parse_args()
-    build(args.root,args.output,args.image,args.video,args.detail,args.fusion,args.temporal)
+    build(args.root,args.output,args.image,args.video,args.detail,args.fusion,args.temporal,args.replay)

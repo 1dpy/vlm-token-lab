@@ -124,8 +124,24 @@ try{
  assert.doesNotMatch(await p.textContent('#contribution'),/NaN/)
  await p.waitForTimeout(200)
  await p.locator('#trace').screenshot({path:path.join(dir,'rtprojection.png')})
+ await p.check('#replay')
+ const cold=await run(q,'project',false)
+ const warm=await run(q,'project',false)
+ for(const result of [cold,warm]){
+  for(const key of ['scores','kept','links','swaps','temporal_scales'])assert.deepEqual(result[key],projected[key])
+  assert(!result.decode_hit)
+ }
+ if(cold.replay.active){
+  assert(cold.replay.build_ms>0&&warm.replay.active&&warm.replay.build_ms===0)
+  assert.match(await p.textContent('#graphInfo'),/未新建计算图/)
+  console.log('graph verified',cold.replay.graphs,cold.replay.build_ms,warm.compact_ms)
+ }else assert.match(cold.replay.reason,/配置检查/)
+ const open=await run('What is moving in this video?','dual',false)
+ assert(!open.replay.active&&open.compressed===free.compressed)
+ await p.uncheck('#replay')
  {
   await p.click('#image');await loaded()
+  assert(await p.isHidden('#graphControls'))
   await p.check('#reuse')
   assert.equal(await p.inputValue('#q'),'What food is in the picture?')
   const x=await run(null,'contrast',false)
