@@ -1,0 +1,291 @@
+{
+  "images": 24,
+  "questions": 48,
+  "kept": 9216,
+  "removed": 18432,
+  "available": 12288,
+  "links": {
+    "strict": {
+      "sources": 744,
+      "receivers": 643,
+      "active": 48
+    },
+    "expanded": {
+      "sources": 6624,
+      "receivers": 2846,
+      "active": 48
+    }
+  },
+  "methods": {
+    "full": {
+      "correct": 35,
+      "both": 14,
+      "mean_js": 0.0,
+      "median_js": 0.0,
+      "tv": 0.0,
+      "first": 48,
+      "same": 48,
+      "exact": 48
+    },
+    "drop": {
+      "correct": 34,
+      "both": 12,
+      "mean_js": 0.00991118007682269,
+      "median_js": 0.0013900907509418192,
+      "tv": 0.06166198840860576,
+      "first": 45,
+      "same": 45,
+      "exact": 0
+    },
+    "strict": {
+      "correct": 34,
+      "both": 12,
+      "mean_js": 0.009916704915271269,
+      "median_js": 0.0013378997135949922,
+      "tv": 0.06230554596627116,
+      "first": 45,
+      "same": 45,
+      "exact": 0
+    },
+    "pool": {
+      "correct": 34,
+      "both": 12,
+      "mean_js": 0.010377781619703262,
+      "median_js": 0.001164521627131404,
+      "tv": 0.06528856114985986,
+      "first": 45,
+      "same": 45,
+      "exact": 0
+    },
+    "zero": {
+      "correct": 34,
+      "both": 12,
+      "mean_js": 0.010377781619703262,
+      "median_js": 0.001164521627131404,
+      "tv": 0.06528856114985986,
+      "first": 45,
+      "same": 45,
+      "exact": 0
+    },
+    "uniform": {
+      "correct": 34,
+      "both": 12,
+      "mean_js": 0.010469646456529218,
+      "median_js": 0.0010553486424690062,
+      "tv": 0.06511197011593202,
+      "first": 45,
+      "same": 45,
+      "exact": 0
+    },
+    "local": {
+      "correct": 34,
+      "both": 12,
+      "mean_js": 0.01021416968143223,
+      "median_js": 0.0011939086837444157,
+      "tv": 0.06284827203093951,
+      "first": 45,
+      "same": 45,
+      "exact": 0
+    }
+  },
+  "contrasts": {
+    "local-strict": {
+      "js": {
+        "mean": 0.00029746476616096036,
+        "low": -0.0002974289935569728,
+        "high": 0.001019569155300196
+      },
+      "pp": {
+        "mean": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "gain": 0,
+      "loss": 0,
+      "closer": 30,
+      "farther": 18,
+      "changed": 0,
+      "changed_text": 0
+    },
+    "pool-strict": {
+      "js": {
+        "mean": 0.00046107670443199243,
+        "low": -5.8926688966447456e-05,
+        "high": 0.0011403170158431166
+      },
+      "pp": {
+        "mean": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "gain": 0,
+      "loss": 0,
+      "closer": 18,
+      "farther": 30,
+      "changed": 0,
+      "changed_text": 0
+    },
+    "zero-pool": {
+      "js": {
+        "mean": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "pp": {
+        "mean": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "gain": 0,
+      "loss": 0,
+      "closer": 0,
+      "farther": 0,
+      "changed": 0,
+      "changed_text": 0
+    },
+    "uniform-zero": {
+      "js": {
+        "mean": 9.186483682595671e-05,
+        "low": -0.0001579933757909692,
+        "high": 0.00038914395541926323
+      },
+      "pp": {
+        "mean": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "gain": 0,
+      "loss": 0,
+      "closer": 28,
+      "farther": 20,
+      "changed": 0,
+      "changed_text": 0
+    },
+    "local-zero": {
+      "js": {
+        "mean": -0.00016361193827103205,
+        "low": -0.0006797103599749349,
+        "high": 0.00026754672927875085
+      },
+      "pp": {
+        "mean": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "gain": 0,
+      "loss": 0,
+      "closer": 35,
+      "farther": 13,
+      "changed": 0,
+      "changed_text": 0
+    },
+    "local-uniform": {
+      "js": {
+        "mean": -0.00025547677509698874,
+        "low": -0.0008191240946048056,
+        "high": 0.00024155192694686291
+      },
+      "pp": {
+        "mean": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "gain": 0,
+      "loss": 0,
+      "closer": 30,
+      "farther": 18,
+      "changed": 0,
+      "changed_text": 0
+    },
+    "strict-drop": {
+      "js": {
+        "mean": 5.524838448579758e-06,
+        "low": -0.00010777665569020457,
+        "high": 0.00013733312112137786
+      },
+      "pp": {
+        "mean": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "gain": 0,
+      "loss": 0,
+      "closer": 25,
+      "farther": 23,
+      "changed": 0,
+      "changed_text": 0
+    },
+    "pool-drop": {
+      "js": {
+        "mean": 0.0004666015428805722,
+        "low": -9.472007368419467e-05,
+        "high": 0.0012463692759187388
+      },
+      "pp": {
+        "mean": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "gain": 0,
+      "loss": 0,
+      "closer": 19,
+      "farther": 29,
+      "changed": 0,
+      "changed_text": 0
+    },
+    "zero-drop": {
+      "js": {
+        "mean": 0.0004666015428805722,
+        "low": -9.472007368419467e-05,
+        "high": 0.0012463692759187388
+      },
+      "pp": {
+        "mean": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "gain": 0,
+      "loss": 0,
+      "closer": 19,
+      "farther": 29,
+      "changed": 0,
+      "changed_text": 0
+    },
+    "uniform-drop": {
+      "js": {
+        "mean": 0.0005584663797065289,
+        "low": -0.00011770160698686664,
+        "high": 0.0014541455665668713
+      },
+      "pp": {
+        "mean": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "gain": 0,
+      "loss": 0,
+      "closer": 22,
+      "farther": 26,
+      "changed": 0,
+      "changed_text": 0
+    },
+    "local-drop": {
+      "js": {
+        "mean": 0.00030298960460954015,
+        "low": -0.0003369065627142153,
+        "high": 0.0011200629178226547
+      },
+      "pp": {
+        "mean": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "gain": 0,
+      "loss": 0,
+      "closer": 31,
+      "farther": 17,
+      "changed": 0,
+      "changed_text": 0
+    }
+  }
+}
