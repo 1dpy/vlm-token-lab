@@ -25,7 +25,7 @@ def rows(observations):
     ) + '</tbody></table></div>'
 
 
-def build(root,output,image_name,video_name,detail_name=None,fusion_name=None):
+def build(root,output,image_name,video_name,detail_name=None,fusion_name=None,temporal_name=None):
     image = load(root/"gqa/summary.json")
     video = load(root/"video-test/summary.json")
     repeat = load(root/"video-recheck/summary.json")
@@ -76,6 +76,15 @@ def build(root,output,image_name,video_name,detail_name=None,fusion_name=None):
                  f'{data["methods"]["pool"]["correct"]} 和 {data["methods"]["local"]["correct"]} 题。'
                  '点选来源格，查看权重、信息去向与七组预测。</p></div>'
                  +link(fusion_name,"打开融合实验")+'</article>')
+    if temporal_name:
+        s=load(root/"temporal/fresh/summary.json")
+        before,after=(s["methods"][m] for m in ("dual","project"))
+        detail=('<article class="details"><div><h2>跨帧融合，会抹平动作变化吗？</h2>'
+                f'<p>{s["sources"]} 个新视频 · {s["questions"]} 道多选。作答时平均保留 '
+                f'{s["kept"]/s["questions"]:.1f} / 512 格。原双向和投影分别答对 '
+                f'{before["correct"]}、{after["correct"]} 题。'
+                '逐帧跟踪一次融合，比较六种方法和本机实测耗时。</p></div>'
+                +link(temporal_name,"打开跨帧实验")+'</article>')+detail
     seen = load(root/"image-transfer/geometry.json")
     coverage=load(root/"gqa/diagnostics.json")["coverage"]
     facts = [
@@ -102,5 +111,6 @@ if __name__ == "__main__":
     parser.add_argument("--video", default="video-report.html")
     parser.add_argument("--detail")
     parser.add_argument("--fusion")
+    parser.add_argument("--temporal")
     args=parser.parse_args()
-    build(args.root,args.output,args.image,args.video,args.detail,args.fusion)
+    build(args.root,args.output,args.image,args.video,args.detail,args.fusion,args.temporal)

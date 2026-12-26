@@ -47,6 +47,12 @@ def build(folder, out):
     dual=audit["methods"]["dual"]
     full=audit["methods"]["full"]
     case=inspect_case(folder)
+    from .temporal_results import ROOT as TEMPORAL,load as load_temporal
+    projection=json.loads((folder/"rtprojectmc.json").read_bytes())
+    old=next(p for p in load_temporal(TEMPORAL/"revisit")[1] if p["source"]=="1067268403")["rows"][0]
+    if (projection["temporal_scales"]!=old["scales"] or projection["links"]!=old["links"]
+            or projection["scores"][1]!=old["modes"]["project"]["logits"]):
+        raise ValueError("Cross-frame example differs from the research record")
     from .fusion_results import load
     experiment=load(Path("examples/fusion/dev"))[0]["rows"][0]
     if experiment["qid"]!=case["qid"]:
@@ -125,7 +131,12 @@ code{{font-family:Consolas,monospace;overflow-wrap:anywhere}}.alert{{padding:12p
 <figure>{snap("local","局部补偿中的来源与接收图块")}<figcaption>余弦相似度只描述视觉特征的相似程度。分配权重还要考虑距离和问题响应差。当前来源占比是把全部来源权重归一化后，再乘以 25%。</figcaption></figure>
 <p>打开实验 11 的离线页，选择“开发复测集”的第一题，可以看到七组分数。要看全部新样本，切回“独立留出集”，在页底比较方法，并展开“事后分析”。</p>
 </section>
-<section><h2><span>08</span>换成自己的素材</h2>
+<section><h2><span>08</span>一次跨帧融合改变了什么？</h2>
+<p>切回风机视频，使用“旋转方向”问题。先运行“双向成对保留与融合”，再运行“跨帧投影”。两者都保留 {len(old["kept"])} 格，跨帧连接共 {len(old["scales"])} 条。点击各帧查看接收位置，找到标有“跨帧相邻”的记录。</p>
+<figure>{snap("projection","跨帧连接和投影后保留的特征差")}<figcaption>残差长度表示两格特征差的大小。若两格空间位置相同，该条跨帧更新归零。这个百分比不能解释成答案正确的概率。</figcaption></figure>
+<p>在实验 12 离线回放页选择“新视频”，筛选“改变答案”。第 27 题一开始看似被投影改对。展开“检查并列与末层打分精度”后，可见提高末层精度时，两组均答对。再检查第 378 题及第 424 题，两种精度下分别保留了一次改对和一次改错。</p>
+</section>
+<section><h2><span>09</span>换成自己的素材</h2>
 <ul><li>图片用 JPEG、PNG 或静态 WebP，最大 8 MB。视频用 MP4、MOV 或 WebM，最大 32 MB，最长 60 秒，建议 720p，8 至 2000 帧。</li>
 <li>建议使用简短英文。视频选择题将每个选项单独写一行，依次用 A.、B. 等开头，在点号与选项文字之间留一个空格。</li>
 <li>更换文件前，可点击“保存本次记录”。导出的 JSON 含当前问题和推理结果，不含原图或视频。</li></ul></section>

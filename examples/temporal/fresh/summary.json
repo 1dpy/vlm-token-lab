@@ -1,0 +1,213 @@
+{
+  "phase": "fresh",
+  "sources": 120,
+  "questions": 500,
+  "counts": {
+    "action": 263,
+    "attribute_change": 27,
+    "direction": 27,
+    "order": 110,
+    "speed": 73
+  },
+  "kept": 87990,
+  "links": 21507,
+  "cross": 10923,
+  "zero": 1884,
+  "mean_ratio": 0.7520588810838623,
+  "methods": {
+    "full": {
+      "correct": 261,
+      "tie": 8,
+      "same": 500,
+      "js": 0.0,
+      "dims": {
+        "action": 179,
+        "attribute_change": 12,
+        "direction": 12,
+        "order": 41,
+        "speed": 17
+      }
+    },
+    "drop": {
+      "correct": 257,
+      "tie": 9,
+      "same": 382,
+      "js": 0.021752225360953312,
+      "dims": {
+        "action": 171,
+        "attribute_change": 9,
+        "direction": 11,
+        "order": 39,
+        "speed": 27
+      }
+    },
+    "dual": {
+      "correct": 255,
+      "tie": 6,
+      "same": 380,
+      "js": 0.02197424244164147,
+      "dims": {
+        "action": 170,
+        "attribute_change": 9,
+        "direction": 10,
+        "order": 40,
+        "speed": 26
+      }
+    },
+    "stop": {
+      "correct": 255,
+      "tie": 7,
+      "same": 379,
+      "js": 0.021833408836775894,
+      "dims": {
+        "action": 169,
+        "attribute_change": 9,
+        "direction": 11,
+        "order": 40,
+        "speed": 26
+      }
+    },
+    "scale": {
+      "correct": 256,
+      "tie": 6,
+      "same": 381,
+      "js": 0.021963436870663065,
+      "dims": {
+        "action": 171,
+        "attribute_change": 9,
+        "direction": 11,
+        "order": 39,
+        "speed": 26
+      }
+    },
+    "project": {
+      "correct": 255,
+      "tie": 9,
+      "same": 380,
+      "js": 0.021919149863612715,
+      "dims": {
+        "action": 171,
+        "attribute_change": 9,
+        "direction": 10,
+        "order": 39,
+        "speed": 26
+      }
+    }
+  },
+  "contrasts": {
+    "project-dual": {
+      "gain": 3,
+      "loss": 3,
+      "changed": 7,
+      "closer": 208,
+      "farther": 200,
+      "js": {
+        "mean": -5.5092578028758884e-05,
+        "low": -0.0001178373861623642,
+        "high": 8.233684415168813e-06
+      },
+      "pp": {
+        "mean": 0.0,
+        "low": -0.9861932938856016,
+        "high": 0.984251968503937
+      }
+    },
+    "project-scale": {
+      "gain": 2,
+      "loss": 3,
+      "changed": 6,
+      "closer": 221,
+      "farther": 191,
+      "js": {
+        "mean": -4.4287007050351044e-05,
+        "low": -9.269317387260295e-05,
+        "high": 5.132104186903432e-06
+      },
+      "pp": {
+        "mean": -0.2,
+        "low": -1.098901098901099,
+        "high": 0.649385863594106
+      }
+    },
+    "project-stop": {
+      "gain": 2,
+      "loss": 2,
+      "changed": 5,
+      "closer": 194,
+      "farther": 244,
+      "js": {
+        "mean": 8.574102683681834e-05,
+        "low": 1.2906564575231797e-05,
+        "high": 0.0001620687720839516
+      },
+      "pp": {
+        "mean": 0.0,
+        "low": -0.7905138339920948,
+        "high": 0.8213552361396304
+      }
+    },
+    "project-drop": {
+      "gain": 1,
+      "loss": 3,
+      "changed": 4,
+      "closer": 186,
+      "farther": 267,
+      "js": {
+        "mean": 0.00016692450265940256,
+        "low": 6.14685599953038e-05,
+        "high": 0.0002754620469769088
+      },
+      "pp": {
+        "mean": -0.4,
+        "low": -1.2,
+        "high": 0.3968253968253968
+      }
+    },
+    "project-full": {
+      "gain": 40,
+      "loss": 46,
+      "changed": 120,
+      "closer": 0,
+      "farther": 500,
+      "js": {
+        "mean": 0.021919149863612715,
+        "low": 0.019540151045465682,
+        "high": 0.024303957952888817
+      },
+      "pp": {
+        "mean": -1.2,
+        "low": -5.010217567751991,
+        "high": 2.612062351792438
+      }
+    }
+  },
+  "speed": {
+    "full": {
+      "ms": 208.1125999975484,
+      "prepare": 136.18179998593405,
+      "mix": 0.08379999781027436,
+      "answer": 72.31494999723509,
+      "p95": 223.06012499757344,
+      "peak": 714.9775390625,
+      "n": 36
+    },
+    "dual": {
+      "ms": 295.7363999885274,
+      "prepare": 214.51469999738038,
+      "mix": 1.3290999922901392,
+      "answer": 79.22795000195038,
+      "p95": 308.3834249919164,
+      "peak": 714.9775390625,
+      "n": 36
+    },
+    "project": {
+      "ms": 294.466849998571,
+      "prepare": 212.6074499974493,
+      "mix": 2.559000000474043,
+      "answer": 78.34745000582188,
+      "p95": 316.7222749980283,
+      "peak": 714.9775390625,
+      "n": 36
+    }
+  }
+}

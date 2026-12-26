@@ -112,6 +112,18 @@ try{
  assert.equal(again.decode_hit,false)
  for(const k of ['kept','links','swaps','original','compressed','scores'])assert.deepEqual(again[k],sample[k])
  for(const m of ['single','joint','frame'])await run(q,m,false)
+ const temporal=JSON.parse(require('zlib').gunzipSync(fs.readFileSync('examples/temporal/revisit/records.json.gz')))
+ const frozenVideo=temporal.find(x=>x.source==='1067268403').rows[0]
+ const projected=await run(q,'project',false)
+ for(const key of ['kept','links','swaps'])assert.deepEqual(projected[key],frozenVideo[key])
+ assert.deepEqual(projected.temporal_scales,frozenVideo.scales)
+ assert.deepEqual(projected.scores,[frozenVideo.modes.full.logits,frozenVideo.modes.project.logits])
+ const dest=Math.floor(projected.links.find(([a,b])=>Math.floor(a/64)!==Math.floor(b/64))[1]/64)
+ await p.locator('#film button').nth(dest).click()
+ assert.match(await p.textContent('#contribution'),/投影后保留残差长度/)
+ assert.doesNotMatch(await p.textContent('#contribution'),/NaN/)
+ await p.waitForTimeout(200)
+ await p.locator('#trace').screenshot({path:path.join(dir,'rtprojection.png')})
  {
   await p.click('#image');await loaded()
   await p.check('#reuse')

@@ -76,9 +76,14 @@ def run_video(runner, frames, times, question, choices, mode, memo):
     start = tick()
     neutral = runner.prompt(REFERENCE,times)
     forward = frame_probe(runner,ids,region,v,neutral,memo)
-    reverse = frame_probe(runner,ids,region,v,neutral,memo,True) if mode=="dual" else None
-    chosen = plan(mode,v,forward,reverse)
-    compressed = apply_plan(v,chosen)
+    reverse = frame_probe(runner,ids,region,v,neutral,memo,True) if mode in ("dual","project") else None
+    chosen = plan("dual" if mode=="project" else mode,v,forward,reverse)
+    scales=[]
+    if mode=="project":
+        from .temporal import mix
+        compressed,scales=mix(v,chosen,mode,diagnostic=True)
+    else:
+        compressed = apply_plan(v,chosen)
     short = runner.inputs(ids,compressed,chosen.kept)
     prep = ms(start)
     pred, when, compressed_logits = answer(runner,short,choices)
@@ -88,7 +93,7 @@ def run_video(runner, frames, times, question, choices, mode, memo):
                 kept=chosen.kept, swaps=chosen.swaps, links=chosen.links, fused=len(chosen.links),
                 full_ms=round(full_ms,2), compact_ms=round(compact_ms,2),
                 full_total_ms=round(full_total,2), compact_total_ms=round(total,2),
-                shared_ms=shared, prep_ms=prep, cache_hit=cached,
+                shared_ms=shared, prep_ms=prep, cache_hit=cached,temporal_scales=scales,
                 scores=[original_logits,compressed_logits], peak_mib=round(torch.cuda.max_memory_allocated()/2**20,1))
 
 

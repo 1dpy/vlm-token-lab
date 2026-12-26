@@ -1,0 +1,176 @@
+{
+  "phase": "revisit",
+  "sources": 72,
+  "questions": 144,
+  "counts": {
+    "attribute_change": 74,
+    "direction": 70
+  },
+  "kept": 25810,
+  "links": 6284,
+  "cross": 3108,
+  "zero": 547,
+  "mean_ratio": 0.7614395435050878,
+  "methods": {
+    "full": {
+      "correct": 53,
+      "tie": 0,
+      "same": 144,
+      "js": 0.0,
+      "dims": {
+        "attribute_change": 30,
+        "direction": 23
+      },
+      "both": 1,
+      "changed": 5
+    },
+    "drop": {
+      "correct": 55,
+      "tie": 6,
+      "same": 98,
+      "js": 0.01346106228807015,
+      "dims": {
+        "attribute_change": 29,
+        "direction": 26
+      },
+      "both": 4,
+      "changed": 13
+    },
+    "dual": {
+      "correct": 56,
+      "tie": 3,
+      "same": 99,
+      "js": 0.013581668348105804,
+      "dims": {
+        "attribute_change": 30,
+        "direction": 26
+      },
+      "both": 3,
+      "changed": 14
+    },
+    "stop": {
+      "correct": 54,
+      "tie": 3,
+      "same": 96,
+      "js": 0.013585892603346873,
+      "dims": {
+        "attribute_change": 29,
+        "direction": 25
+      },
+      "both": 2,
+      "changed": 11
+    },
+    "scale": {
+      "correct": 56,
+      "tie": 2,
+      "same": 99,
+      "js": 0.013628185855265032,
+      "dims": {
+        "attribute_change": 30,
+        "direction": 26
+      },
+      "both": 3,
+      "changed": 14
+    },
+    "project": {
+      "correct": 56,
+      "tie": 5,
+      "same": 99,
+      "js": 0.013581671510612918,
+      "dims": {
+        "attribute_change": 30,
+        "direction": 26
+      },
+      "both": 3,
+      "changed": 14
+    }
+  },
+  "contrasts": {
+    "project-dual": {
+      "gain": 0,
+      "loss": 0,
+      "changed": 0,
+      "closer": 52,
+      "farther": 58,
+      "js": {
+        "mean": 3.162507113438659e-09,
+        "low": -6.439939302045615e-05,
+        "high": 6.15602191478853e-05
+      },
+      "pp": {
+        "mean": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      }
+    },
+    "project-scale": {
+      "gain": 0,
+      "loss": 0,
+      "changed": 0,
+      "closer": 56,
+      "farther": 59,
+      "js": {
+        "mean": -4.65143446521153e-05,
+        "low": -0.00010990524980067614,
+        "high": 1.4867568136916143e-05
+      },
+      "pp": {
+        "mean": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      }
+    },
+    "project-stop": {
+      "gain": 2,
+      "loss": 0,
+      "changed": 3,
+      "closer": 66,
+      "farther": 52,
+      "js": {
+        "mean": -4.221092733955785e-06,
+        "low": -7.847718642787528e-05,
+        "high": 7.048766540494012e-05
+      },
+      "pp": {
+        "mean": 1.3888888888888888,
+        "low": 0.0,
+        "high": 3.4722222222222223
+      }
+    },
+    "project-drop": {
+      "gain": 2,
+      "loss": 1,
+      "changed": 5,
+      "closer": 50,
+      "farther": 84,
+      "js": {
+        "mean": 0.00012060922254276653,
+        "low": 2.443972418571564e-05,
+        "high": 0.00021726706699474693
+      },
+      "pp": {
+        "mean": 0.6944444444444444,
+        "low": -1.3888888888888888,
+        "high": 3.4722222222222223
+      }
+    },
+    "project-full": {
+      "gain": 16,
+      "loss": 13,
+      "changed": 45,
+      "closer": 0,
+      "farther": 144,
+      "js": {
+        "mean": 0.013581671510612918,
+        "low": 0.011170236817740764,
+        "high": 0.016140852097278852
+      },
+      "pp": {
+        "mean": 2.0833333333333335,
+        "low": -4.166666666666667,
+        "high": 8.333333333333334
+      }
+    }
+  },
+  "speed": {}
+}

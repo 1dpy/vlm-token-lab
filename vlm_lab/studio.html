@@ -175,6 +175,7 @@ const opts={
  zip:['VisionZip 重实现','在投影前选择视觉显著区域并汇总上下文，185 个标记包含一个 CLS。'],
  uniform:['均匀采样','在投影前按规则网格选取 185 格，作为对照。']},
  video:{dual:['双向成对保留与融合','按正反两个方向评估八帧。任一方向的响应差异较大时，尝试同时保留两格。'],
+ project:['跨帧投影 · 实验 12','沿用双向选区。跨帧融合时，去掉与接收格自身时间变化平行的分量。可和双向方法逐帧对照。'],
  joint:['单向成对保留与融合','只观察原来顺序下的响应差异，选择保留双方或合并相似区域。'],
  single:['单向单点筛选','每帧至少保留一格，其余名额按当前问题的全局得分分配。'],
  frame:['逐帧等额筛选','保持相同总预算，在八帧间近似均分保留数量。']}
@@ -334,6 +335,12 @@ function showLink(offset=0){
  if(r.kind==='image')txt('linkTitle','空间近邻　余弦相似度 '+sim.toFixed(3)+(expanded?'　分配权重 '+score.toFixed(3):''));
  txt('contribution','接收格自身占 '+Math.round((1-r.mix)*100)+'%，当前来源格占 '+(100*weight).toFixed(1)+'%。');
  txt('linkNote','接收格共融合 '+group.length+' 个来源格，按'+(expanded?'相似度、距离和问题响应差':'相似度')+'分配 '+Math.round(r.mix*100)+'% 的混合权重。'+(r.mode==='local'?'接收格的注意力偏置为 +'+Math.log1p(total).toFixed(3)+'。':'')+'框中显示原始图块，模型实际融合的是特征向量。'+(r.kind==='video'?'跨帧记录优先，同类从中心向外排列。':'记录从中心向外排列。'));
+ if(r.mode==='project'&&f(source)!==f(target)){
+  const cross=r.links.filter(x=>f(x[0])!==f(x[1]));
+  const scale=r.temporal_scales[cross.indexOf(incoming[linkCursor])];
+  txt('contribution','原混合系数 '+(weight*100).toFixed(1)+'%，投影后保留残差长度的 '+(100*scale).toFixed(1)+'%。');
+  txt('linkNote','在第 '+(f(source)+1)+' 帧取接收位置的同坐标特征，和第 '+(f(target)+1)+' 帧的接收格相减，得到时间变化方向。仅移除沿这个方向的分量。'+(scale===0?'这条连接的更新量为零。':'剩余长度比例不等于答案贡献。'));
+ }
  for(const [k,field,label,color] of [[source,'source','来源','#ffbf33'],[target,'target','接收','#28efd0']]){
   const x=k%n,y=Math.floor(k%cells/n);
   txt(field+'Label',label+' · '+(r.kind==='video'?'第 '+(f(k)+1)+' 帧 ':'')+(y+1)+' 行 '+(x+1)+' 列');
