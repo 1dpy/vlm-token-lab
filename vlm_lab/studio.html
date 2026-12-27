@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>视觉标记压缩实验台 · VLM Token Lab</title>
+<title>图像与视频问答 · 视觉标记压缩实验台 · VLM Token Lab</title>
 <link rel="icon" href="data:,">
 <style>
 :root{--paper:#f4f6f8;--ink:#112d39;--muted:#586d78;--rule:#dce4e7;--green:#006c59;--tint:#e3f5ee;--dark:#0f2732}
@@ -119,11 +119,13 @@ details{padding:17px 22px}footer{font-size:12px;text-align:center}.guide b{color
 #name{max-width:100%;font-size:13px}.metric b{font-size:20px}.config textarea{font-size:16px}#model{padding:4px 6px;font-size:11px}.bar .brand small{display:none}.control{margin-top:15px}#how{min-height:0}#exampleQuestions button{padding:5px 8px}.tag{font-size:11px}details{padding:14px}footer{text-align:left}}
 @media(max-width:370px){.pill{display:none}.card,.config{padding:11px}#choose svg{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+/*CHAT_CSS*/
 </style>
 </head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg"><symbol id="up" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5"/></symbol></svg>
 <header><div class="bar"><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#5341ce"/><path d="M7 8h10v9H7zM7 20h10v8H7zM20 20h9v8h-9z" fill="#f4fffc"/><path d="m20 8 9-2 2 9-9 2z" fill="#ffcb76"/></svg>VLM Token Lab<small>视觉语言模型实验室</small></div>
+<nav id="workspace" aria-label="使用模式"><button id="chatTab" aria-pressed="false">自由对话</button><button id="labTab" aria-pressed="true">压缩实验</button></nav>
 <div class="cluster"><span class="pill">仅本机</span><button class="quiet" id="clear">清空并释放显存</button></div></div></header>
 <main>
 <div class="intro row"><div><h1>视觉标记压缩实验台</h1><p>换个问题，比较保留的画面细节、答案和耗时。</p></div>
@@ -139,7 +141,32 @@ details{padding:17px 22px}footer{font-size:12px;text-align:center}.guide b{color
 <button id="blank"><svg><use href="#up"/></svg>选择或拖入文件</button><span id="filetag" hidden></span></div>
 <div class="row desc"><span id="name"></span><div class="meta"><small id="size"></small><span id="gridInfo"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="2"/><path d="M1 6h14M1 10h14M6 1v14M10 1v14"/></svg><span id="shape"></span></span></div></div><small id="limit"></small>
 </section>
-<section class="card config"><div class="row"><h2><span class="step">02</span>提问与压缩</h2><span class="tag" id="model"></span></div>
+<section class="card" id="chatPanel" hidden>
+<div class="row chatHead"><h2><span class="step">02</span>对话</h2><div class="cluster">
+<button class="quiet" id="chatExport" hidden>导出对话</button>
+<button class="quiet" id="chatReset" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>新对话</button>
+<span id="qwenBadge">Qwen2.5-VL · 3B</span></div></div>
+<div id="noModel" hidden>此电脑还没有安装千问模型。请在项目目录执行 <code>python -m vlm_lab.get_qwen</code> 后刷新页面。压缩实验仍可单独运行。</div>
+<div id="dialog" role="log" aria-label="当前素材的对话" tabindex="0">
+<div id="welcome">
+<svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M17 4 Q18 19 33 20 Q18 21 17 36 Q16 21 1 20 Q16 19 17 4Z" fill="#6655e8"/><path d="M32 1 Q33 8 40 9 Q33 10 32 17 Q31 10 24 9 Q31 8 32 1Z" fill="#f3ab4c"/></svg>
+<h3>你想了解什么？</h3><p id="invitation"></p><div id="suggestions"></div>
+</div>
+<div id="turns"></div>
+</div>
+<div id="chatNotice" role="status" hidden></div>
+<div id="composer">
+<textarea id="ask" aria-label="自由提问" rows="2" maxlength="800" placeholder="用自己的话提问，也可以接着上一句聊…" spellcheck="false"></textarea>
+<div class="row"><div class="cluster">
+<select id="limitChat" aria-label="回答长度"><option value="96">简短</option><option value="256" selected>标准</option><option value="512">详细</option></select>
+<label for="pairChat"><input type="checkbox" id="pairChat"> 同时对比压缩</label>
+</div>
+<button id="sendChat" title="按 Enter 发送，Shift + Enter 换行"><span>发送</span><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+<button id="abortChat" hidden>停止</button></div>
+</div>
+<div class="row chatFoot"><small id="memory"></small><small id="chars"></small></div>
+</section>
+<section class="card config" id="labPanel"><div class="row"><h2><span class="step">02</span>提问与压缩</h2><span class="tag" id="model"></span></div>
 <div class="control"><div class="row"><label for="q">你的问题</label><small id="length"></small></div>
 <textarea id="q" maxlength="400" placeholder="用英文提出一个简短问题" rows="3" spellcheck="false"></textarea>
 <div id="exampleQuestions"></div></div>
@@ -151,6 +178,14 @@ details{padding:17px 22px}footer{font-size:12px;text-align:center}.guide b{color
 </section>
 </div>
 <div class="notice" id="status" role="status" aria-live="polite" hidden><span id="message"></span><small id="elapsed"></small></div>
+<section class="card" id="inspect" hidden>
+<div class="row"><h2><span class="step">03</span>千问压缩对照</h2><span id="focusTurn"></span></div>
+<p id="focusQuestion"></p>
+<div id="visualCheck">
+<div><canvas id="tokenView" aria-label="保留图块及融合方向"></canvas><div id="frameChoices"></div></div>
+<div><h3 id="budget"></h3><div class="meter"><i id="budgetFill"></i></div>
+<p id="counts"></p><p id="tileHelp"></p><div id="visualLegend"><label><input type="checkbox" id="overlay" checked> 遮暗移除区域</label><label><input type="checkbox" id="paths" checked> 融合连线</label></div>
+<div id="timeTable"></div><small id="speedNote"></small></div></div></section>
 <section class="card" id="results" hidden>
 <div class="row wrap"><h2><span class="step">03</span>推理结果</h2><div class="cluster"><button id="save">保存本次记录</button><button id="again">再问一个问题 ↑</button></div></div>
 <div id="history"></div><p id="currentQ"></p>
@@ -190,7 +225,14 @@ details{padding:17px 22px}footer{font-size:12px;text-align:center}.guide b{color
 <p id="cache"></p><small id="timing"></small>
 <p id="graphInfo" hidden></p>
 </section>
-<details><summary>演示说明与计时口径</summary>
+<details id="chatHelp" hidden><summary>自由对话如何记住上文？压缩对照怎么看？</summary>
+<div class="guide">
+<p><b>上下文</b>　千问会结合当前素材和最近最多六轮问答来理解追问。文本过长时自动移除最早的一整轮。两条路径都沿用上文的全量回答。换素材、刷新页面或新建对话后重新开始。对话只在当前页面保留，导出文件不含图片和视频。</p>
+<p><b>回答长度</b>　简短、标准、详细分别最多生成 96、256、512 个标记。想要更长的回答，可以直接说明要分几条、重点看什么。按 Enter 发送，Shift + Enter 换行。</p>
+<p><b>视频</b>　按时间选取含首尾的八帧，千问将连续两帧编码为一个时间组。两帧共用一套选区。模型只看抽取的画面，听不到声音，也可能漏掉短暂出现的动作。</p>
+<p><b>千问对照</b>　两组共用视觉特征和相同的上下文。压缩组按当前问题在第 4 层评分，第 16 层后保留约一半位置，再融合近邻信息。该设置用于观察单次提问。论文的两套基准模型和原评测方法在“压缩实验”页。</p>
+</div></details>
+<details id="labHelp"><summary>演示说明与计时口径</summary>
 <div class="guide"><p><b>提问</b>　建议用英文短问句。视频还支持选择题，第一行写问题，之后每行写一个选项，例如 A. Left 和 B. Right。模型的回答可能出错。</p>
 <p><b>图块</b>　图片展示 24 × 24 个位置。视频取含首末帧的八帧，每帧 8 × 8 格，只分析画面。遮罩标记的是送入后续计算的位置。画面优先和小目标保护会优先移除纯填充格。</p>
 <p><b>小目标保护</b>　从前四层读取问题词对各图块的注意力。用 256 个拟合权重估计目标位置，最多预留四分之一的名额。蓝色角标表示优先保留，包含原本就入选的格子。运行时不会读取标注框。选区可能漏掉细节，也可能导致错误回答。</p>
@@ -199,7 +241,7 @@ details{padding:17px 22px}footer{font-size:12px;text-align:center}.guide b{color
 <p><b>本机缓存</b>　同一视频复用视觉特征和通用提示结果，八帧合计不超过 1680 万像素时，还可复用抽帧。图片的问题响应对比、画面优先和小目标保护可共享通用提示。每次仍根据新问题重新计算选区。缓存只保留最近一份素材，关闭复用后下次执行会重新计算。页面保留最近五次对比。点击“清空并释放显存”可清除记录和模型。</p></div>
 </details>
 </main>
-<footer>素材和问题只发送到此电脑上的推理进程。首次运行或切换模型时需加载权重，退出服务请在启动窗口按 Ctrl+C。</footer>
+<footer>素材和问题只发送到此电脑上的推理进程。首次运行或切换模型时需加载权重。<button class="quiet" id="endServer">退出本机服务</button></footer>
 <script>
 "use strict";
 const key="__LAB_TOKEN__",samples=/*SAMPLES*/null;
@@ -241,6 +283,7 @@ function lock(flag){
  $('run').disabled=flag||!blob;$('run').classList.toggle('running',flag);$('run').querySelector('span').textContent=flag?'正在推理…':'运行对比';
 }
 function reset(){
+ resetChat();
  asset++;token++;stop();blob=null;historyRows=[];chosen=null;reference=null;comparing=false;$('results').hidden=true;txt('deltaText','');
  $('movie').pause();$('movie').removeAttribute('src');$('movie').load();$('photo').removeAttribute('src');
  if(url)URL.revokeObjectURL(url);url='';
@@ -266,6 +309,7 @@ function install(file,example=false){
  txt('size',(file.size/1048576).toFixed(2)+' MB');
  $('q').value=example?questions[kind][0][1]:'';
  setQuestions(example);meter();$('run').disabled=false;
+ chatHints(example);chatButtons();
 }
 function setQuestions(example){
  const list=example?questions[kind]:kind==='image'?[['画面内容','What is in this picture?'],['主体颜色','What color is the main object?']]:
@@ -291,7 +335,8 @@ function change(k){
  txt('model',kind==='image'?'LLaVA-1.5-7B · NF4':'SmolVLM2-256M');
  txt('limit',kind==='image'?'拖入或选择 JPEG、PNG、WebP 图片，最大 8 MB。':'MP4、MOV、WebM，最长 60 秒，最大 32 MB，8 至 2000 帧。建议使用 720p。');
  $('mode').replaceChildren(...Object.entries(opts[kind]).map(([v,x])=>new Option(x[0],v)));
- $('mode').onchange();$('sample').hidden=!samples[kind];loadSample()
+ $('mode').onchange();$('sample').hidden=!samples[kind];chatHints(false);loadSample()
+ refreshWorkspace()
 }
 async function predict(){
  if(!blob||busy)return;
@@ -469,8 +514,8 @@ $('save').onclick=()=>{
 };
 $('clear').onclick=async()=>{
  if(busy)return;lock(true);reset();$('q').value='';meter();setQuestions(false);
- try{const res=await fetch('/clear',{method:'POST',headers});if(!res.ok)throw Error();note('本页记录和本机模型缓存已清空。')}
- catch{note('已清空本页，无法确认模型状态。请检查启动窗口。',true)}finally{lock(false)}
+ try{const res=await fetch('/clear',{method:'POST',headers});if(!res.ok||!(await res.json()).ok)throw Error();note('本页记录和本机模型缓存已清空。')}
+ catch{note('已清空本页，无法确认模型状态。请检查启动窗口。',true)}finally{lock(false);chatButtons()}
 };
 $('again').onclick=()=>{stop();$('q').focus();$('q').select()};
 $('play').onclick=()=>{if(clock){stop();return}txt('play','暂停');clock=setInterval(()=>{frame=(frame+1)%8;draw()},700)};
@@ -488,6 +533,14 @@ for(const event of ['dragover','drop'])window.addEventListener(event,e=>e.preven
 $('preview').ondragover=()=>{if(!busy)$('preview').classList.add('drag')};
 $('preview').ondragleave=()=>$('preview').classList.remove('drag');
 $('preview').ondrop=e=>{$('preview').classList.remove('drag');if(e.dataTransfer.files.length)install(e.dataTransfer.files[0])};
+const chatReady=/*CHAT_READY*/false;
+/*CHAT_JS*/
+// A still-running pre-upgrade server reads this template without the chat bundle.
+if(typeof resetChat==='undefined'){
+ for(const f of ['resetChat','chatButtons','chatHints','refreshWorkspace'])window[f]=()=>{};
+ $('workspace').hidden=$('endServer').hidden=true;
+ document.querySelector('.intro p').textContent='此窗口仍在运行旧版实验。请重新双击“01 启动实时推理”进入新版自由对话。';
+}
 $('run').onclick=predict;document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});change('image');
 </script>
 </body>

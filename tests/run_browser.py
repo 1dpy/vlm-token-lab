@@ -21,7 +21,8 @@ def main():
         thread = threading.Thread(target=srv.serve_forever,daemon=True)
         thread.start()
         try:
-            subprocess.run(["node","tests/studio_browser.cjs",
+            script="tests/chat_browser.cjs" if "--chat" in sys.argv else "tests/studio_browser.cjs"
+            subprocess.run(["node",script,
                             f"http://127.0.0.1:{srv.server_port}/",str(file)],check=True)
         finally:
             srv.shutdown()

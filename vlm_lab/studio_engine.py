@@ -195,14 +195,32 @@ class Engine:
         self.clear(unload=True)
         if not torch.cuda.is_available():
             raise InvalidMedia("未检测到可用的 CUDA 显卡，请检查本机 PyTorch 环境。")
-        if kind == "image":
+        if kind == "chat":
+            from .qwen_chat import QwenChat
+            self.runner = QwenChat()
+        elif kind == "image":
             from .fusion import FusionRunner
             self.runner = FusionRunner()
-        else:
+        elif kind == "video":
             from .media import VideoRunner
             self.runner = VideoRunner()
+        else:
+            raise InvalidMedia("未知的模型类型。")
         self.active = kind
         return True
+
+    def chat(self, kind, frames, times, media_key, turn, emit):
+        key = ("chat",kind,media_key)
+        if self.active!="chat":
+            raise RuntimeError("Chat model not loaded")
+        if self.last!=key:
+            self.clear()
+        self.last = key
+        try:
+            return self.runner.chat(kind,frames,times,memo=self.memo,emit=emit,**turn)
+        except Exception:
+            self.clear()
+            raise
 
     def predict(self, kind, frames, times, question, choices, mode, media_key, reuse=True, replay=False):
         loaded = self.switch(kind)

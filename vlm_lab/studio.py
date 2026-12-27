@@ -2,6 +2,7 @@
 import argparse
 import base64
 import hashlib
+from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
 import json
@@ -15,6 +16,10 @@ import webbrowser
 from PIL import ImageOps
 
 from .studio_io import LIMITS, MODES, SAMPLES, InvalidMedia, decode, sample, validate
+from .chat_io import MAX_METADATA, unpack
+from .get_qwen import available as chat_ready
+
+VERSION = "vlm-token-lab-chat-1"
 
 
 def preview(image,kind):
@@ -37,6 +42,7 @@ class Studio:
         self.token = secrets.token_urlsafe(24)
         self.lock = threading.Lock()
         self.stage = "idle"
+        self.active_turn = None
 
     def clear(self):
         self.decoded = None
@@ -46,7 +52,35 @@ class Studio:
     def home(self):
         available = {k:Path(v[0]).is_file() for k,v in SAMPLES.items()}
         page = Path(__file__).with_name("studio.html").read_text(encoding="utf8")
-        return page.replace("__LAB_TOKEN__",self.token).replace("/*SAMPLES*/null",json.dumps(available)).encode()
+        page = page.replace("/*CHAT_CSS*/",Path(__file__).with_name("chat.css").read_text(encoding="utf8"))
+        page = page.replace("/*CHAT_JS*/",Path(__file__).with_name("chat.js").read_text(encoding="utf8"))
+        page = page.replace("__LAB_TOKEN__",self.token).replace("/*SAMPLES*/null",json.dumps(available))
+        return page.replace("/*CHAT_READY*/false",json.dumps(chat_ready())).encode()
+
+    def chat(self, data, kind, turn, emit):
+        self.stage = "decode"
+        emit(dict(event="stage",stage=self.stage))
+        digest = hashlib.sha256(data).hexdigest()
+        if kind=="video" and self.decoded and self.decoded[0]==digest:
+            _,frames,times,_ = self.decoded
+        else:
+            self.decoded = None
+            frames,times = decode(kind,data)
+            if kind=="video" and sum(f.width*f.height for f in frames)<=16_800_000:
+                self.decoded = digest,frames,times,[preview(f,kind) for f in frames]
+        self.stage = "load"
+        emit(dict(event="stage",stage=self.stage))
+        if self.engine is None:
+            from .studio_engine import Engine
+            self.engine = Engine()
+        loaded = self.engine.switch("chat")
+        self.stage = "predict"
+        emit(dict(event="stage",stage="encode"))
+        result = self.engine.chat(kind,frames,times,digest,turn,emit)
+        result["loaded"] = loaded
+        if turn["compare"]:
+            result["photos"] = [chat_preview(f) for f in frames]
+        emit(dict(event="done",result=result))
 
     def predict(self, data, kind, mode, question, reuse, replay=False):
         text,choices = validate(kind,mode,question)
@@ -78,6 +112,15 @@ class Studio:
         result.update(loaded=loaded, decode_ms=round(decode_ms,2), decode_hit=hit,
                       question=text, photos=photos)
         return result
+
+
+def chat_preview(image):
+    # Qwen resizes with the aspect ratio retained, without square padding.
+    view = image.copy()
+    view.thumbnail((680,680))
+    buf = BytesIO()
+    view.save(buf,"JPEG",quality=86)
+    return "data:image/jpeg;base64,"+base64.b64encode(buf.getvalue()).decode("ascii")
 
 
 def server(port=8766, app=None):
@@ -115,6 +158,8 @@ def server(port=8766, app=None):
                 return self.respond(403,{})
             if self.path=="/":
                 return self.respond(200,app.home(),"text/html; charset=utf-8")
+            if self.path=="/version":
+                return self.respond(200,{"studio":VERSION})
             if self.headers.get("X-Lab") != app.token:
                 return self.respond(403,{})
             if self.path=="/progress":
@@ -127,17 +172,70 @@ def server(port=8766, app=None):
                         return self.respond(404,{"error":"未找到本地示例，请上传自己的文件。"})
             return self.respond(404,{})
 
+        def send_chat(self, data, kind, turn):
+            turn_id = secrets.token_urlsafe(18)
+            cancelled = threading.Event()
+            app.active_turn = (turn_id,cancelled)
+            self.send_response(200)
+            self.send_header("Content-Type","application/x-ndjson; charset=utf-8")
+            self.send_header("X-Turn",turn_id)
+            self.send_header("Cache-Control","no-store")
+            self.send_header("X-Content-Type-Options","nosniff")
+            self.send_header("Connection","close")
+            self.end_headers()
+            self.close_connection = True
+
+            def write(payload):
+                self.wfile.write((json.dumps(payload,ensure_ascii=False,allow_nan=False)+"\n").encode())
+                self.wfile.flush()
+
+            def emit(payload):
+                if cancelled.is_set():
+                    raise InterruptedError
+                write(payload)
+
+            try:
+                app.chat(data,kind,turn,emit)
+            except InterruptedError:
+                write(dict(event="stopped"))
+            except (ConnectionError,TimeoutError):
+                # A closed tab can also break an active stream.
+                return
+            except InvalidMedia as e:
+                write(dict(event="error",error=str(e)))
+            except Exception as e:
+                print("Chat:",type(e).__name__,flush=True)
+                app.clear()
+                if "out of memory" in str(e).lower():
+                    message = "显存不足。请先释放其他实验台的显存，再重试。"
+                elif isinstance(e,(OSError,ImportError)):
+                    message = "无法读取千问模型。请检查安装和权重文件。"
+                else:
+                    message = "本次回答失败，请重新提问或检查启动窗口。"
+                write(dict(event="error",error=message))
+
         def do_POST(self):
             if (not self.allowed() or self.headers.get("X-Lab")!=app.token or
                     self.headers.get("Origin")!="http://"+self.headers.get("Host","")):
                 return self.respond(403,{"error":"页面已失效，请刷新。"})
+            if self.path=="/stop":
+                active = app.active_turn
+                matched = bool(active and self.headers.get("X-Turn")==active[0])
+                if matched:
+                    active[1].set()
+                return self.respond(200,{"stopping":matched})
             if not app.lock.acquire(blocking=False):
                 return self.respond(409,{"error":"上一条推理仍在进行，请稍后再试。"})
             try:
+                if self.path=="/shutdown":
+                    app.clear()
+                    self.respond(200,{"ok":True})
+                    self.server.shutdown()
+                    return
                 if self.path=="/clear":
                     app.clear()
                     return self.respond(200,{"ok":True})
-                if self.path!="/predict":
+                if self.path not in ("/predict","/chat"):
                     return self.respond(404,{})
                 kind = self.headers.get("X-Kind","")
                 if kind not in MODES:
@@ -146,17 +244,26 @@ def server(port=8766, app=None):
                     size = int(self.headers.get("Content-Length","0"))
                 except ValueError:
                     size=0
-                if not 0 < size <= LIMITS[kind]:
+                if not 0 < size <= LIMITS[kind]+(MAX_METADATA if self.path=="/chat" else 0):
                     return self.respond(413,{"error":"文件为空或超出大小限制。"})
                 data = self.rfile.read(size)
                 if len(data)!=size:
                     raise InvalidMedia("文件接收不完整。")
+                if self.path=="/chat":
+                    try:
+                        meta_size = int(self.headers.get("X-Text-Bytes","0"))
+                    except ValueError:
+                        raise InvalidMedia("无法读取对话长度。") from None
+                    media, turn = unpack(data,meta_size,kind)
+                    return self.send_chat(media,kind,turn)
                 question = unquote(self.headers.get("X-Question",""))
                 out = app.predict(data,kind,self.headers.get("X-Mode",""),question,
                                   self.headers.get("X-Reuse")=="1",self.headers.get("X-Replay")=="1")
                 return self.respond(200,out)
             except InvalidMedia as e:
                 return self.respond(400,{"error":str(e)})
+            except (ConnectionError,TimeoutError):
+                return
             except (OSError,ImportError) as e:
                 print("Local resources:",type(e).__name__,flush=True)
                 return self.respond(503,{"error":"无法读取模型或本机依赖，请检查模型目录及启动窗口。"})
@@ -167,10 +274,23 @@ def server(port=8766, app=None):
                           else "本次推理失败。请检查模型环境或改用较短的提问。")
                 return self.respond(500,{"error":reason})
             finally:
+                app.active_turn = None
                 app.stage = "idle"
                 app.lock.release()
 
     return ThreadingHTTPServer(("127.0.0.1",port), Handler)
+
+
+def running(port):
+    conn = HTTPConnection("127.0.0.1",port,timeout=1)
+    try:
+        conn.request("GET","/version")
+        response = conn.getresponse()
+        return response.status==200 and json.loads(response.read(128))=={"studio":VERSION}
+    except (HTTPException,OSError,ValueError):
+        return False
+    finally:
+        conn.close()
 
 
 def main():
@@ -197,10 +317,23 @@ def main():
         if not torch.cuda.is_available():
             raise SystemExit("CUDA unavailable")
         print(f"OK | {torch.cuda.get_device_name()} | PyTorch {torch.__version__} | PyAV {av.__version__}")
+        print("Qwen chat:","ready" if chat_ready() else "optional model missing")
         return
-    try:
-        host=server(args.port)
-    except OSError:
+    ports = [8766,8767] if args.open and args.port==8766 else [args.port]
+    if args.open:
+        for port in ports:
+            if port and running(port):
+                webbrowser.open(f"http://127.0.0.1:{port}/")
+                return
+    for port in ports:
+        try:
+            host=server(port)
+            break
+        except OSError:
+            if args.open and running(port):
+                webbrowser.open(f"http://127.0.0.1:{port}/")
+                return
+    else:
         print("Port unavailable. If an instance is open, use it or run with --port 0.")
         raise SystemExit(1)
     with host:

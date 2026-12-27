@@ -33,10 +33,14 @@ def inspect_case(folder):
 
 
 def build(folder, out):
-    def snap(stem,alt):
-        data=base64.b64encode((folder/f"rt{stem}.png").read_bytes()).decode("ascii")
+    def snap(stem,alt,prefix="rt"):
+        data=base64.b64encode((folder/f"{prefix}{stem}.png").read_bytes()).decode("ascii")
         return f'<img alt="{escape(alt)}" src="data:image/png;base64,{data}">'
 
+    conversation = ""
+    if (folder/"chat-image.png").is_file():
+        conversation = (f'<figure>{snap("image","千问对同一幅画面的全量回答和压缩回答","chat-")}'
+                        '<figcaption>勾选“同时对比压缩”后，点击回答下的“查看选区”。亮格是保留位置，金线连接同组内参与融合的格子。</figcaption></figure>')
     stats=json.loads(Path("examples/studio-http/summary.json").read_text(encoding="utf8"))
     audit=json.loads(Path("examples/score-ties.json").read_text(encoding="utf8"))
     video=json.loads((folder/"rtdualmc.json").read_text(encoding="utf8"))
@@ -89,15 +93,22 @@ code{{font-family:Consolas,monospace;overflow-wrap:anywhere}}.alert{{padding:12p
 @media print{{body,header{{background:white;color:#183640}}header p,.eyebrow{{color:#385459}}header{{padding:0}}section{{padding:16px}}}}
 </style></head>
 <body><header><nav><div class="eyebrow">VLM TOKEN LAB　 /　 本机演示指南</div>
-<h1>换一个问题，模型会看哪里？</h1>
-<p>按下面的顺序操作，可以把问题感知、图块替换和信息融合在同一台电脑上演示清楚。</p></nav></header>
+<h1>用中文看图、聊视频，再观察压缩后的变化</h1>
+<p>在“自由对话”里连续追问。切到“压缩实验”，就能复查论文使用的模型和方法。</p></nav></header>
 <main>
 <section><h2><span>01</span>先启动本机程序</h2>
-<p>回到当前文件夹，双击 <b>01 启动实时推理.cmd</b>。保留启动窗口，在自动打开的浏览器中操作。本页是操作指南。若浏览器没有弹出，请复制启动窗口中的本机地址。</p>
-<p>首次提问会加载模型，通常需要几十秒。建议先完成图片演示，再切换到视频，减少反复加载。运行结束后点击“清空并释放显存”，在启动窗口按 Ctrl+C。</p>
-<small>这份演示使用本机 Python 环境和模型。单独复制启动脚本到其他电脑无法运行。无显卡时可直接打开 00 实验总览.html 查看离线记录。</small></section>
+<p>在原电脑的“毕业设计交付”文件夹里双击 <b>01 启动实时推理.cmd</b>。保留启动窗口，在自动打开的浏览器中操作。首次提问和更换模型都需要等待加载。结束后可点击页脚“退出本机服务”。</p>
+<p>换电脑时请先解压源码包，按 docs/15-chat.md 安装千问。复现压缩实验还要按 docs/09-studio.md 准备两套基准模型。无显卡时可直接打开 00 实验总览.html 查看离线记录。</p>
+<h3>先试试中文连续追问</h3>
+<div class="row"><div class="box"><b>图片</b><p>“这是什么吃的？”</p><p>“那它上面有啥配料？”</p></div>
+<div class="box"><b>视频</b><p>“画面里什么东西在转？”</p><p>“它们周围是什么环境？”</p></div></div>
+<p>顶部选择<b>自由对话</b>。可以直接在输入框里打字，也可以点提示词后改写。按 Enter 发送，Shift + Enter 换行。回答生成时可以停止。新对话、换素材和刷新页面都会清空上文。导出对话可保存文字和实验结果，文件不含原图或视频。</p>
+<p>千问最多参考最近六轮，内容过长时会少用几轮。视频按时间抽取八帧，每两帧共用一组选区。短暂动作可能落在采样点之间，模型听不到声音。辨认小字、位置和数量时请对照原图。</p>
+<p>想看压缩怎样影响回答，发送前勾选<b>同时对比压缩</b>。千问在同一份素材和相同上文上回答两次。第二次在第 16 层后保留约一半视觉标记。两种回答可能长短不同，比较时要同时看内容与耗时。下一轮会沿用全量回答。</p>
+{conversation}
+<p>下面的例子都在<b>压缩实验</b>中运行，图片用 LLaVA，视频用 SmolVLM2。千问对话的单次结果单独保存。</p></section>
 <section><h2><span>02</span>同一张披萨图，问两次</h2>
-<p>使用默认的“问题响应对比”方法。依次点“物体位置”和“画面内容”，每次都点一次“运行对比”。在第二条结果中查看“换问对照”。</p>
+<p>选择“压缩实验”和“图片”，载入示例，把压缩方法改成“问题响应对比”。依次点“物体位置”和“画面内容”，每次都点一次“运行对比”。在第二条结果中查看“换问对照”。</p>
 <div class="row"><div class="box">披萨在画面哪一侧？<strong>217 / 576 格</strong><small>On which side is the pizza?</small></div>
 <div class="box">画面中是什么食物？<strong>207 / 576 格</strong><small>What food is in the picture?</small></div></div>
 <p>两次都留下 164 格，任一次留下的共有 260 格。两者相除得到 <b>63.1% 的选区交并比</b>。从第一问到第二问移除 53 格、新增 43 格。这个比例描述选区变化，答案对错需要单独核对。</p>
@@ -118,7 +129,7 @@ code{{font-family:Consolas,monospace;overflow-wrap:anywhere}}.alert{{padding:12p
 <p>数值来自本机 12 对开发视频共 {stats["clips"]} 个版本的选择题接口测试，每种条件各跑 {stats["rounds"]} 轮。模型已加载，计时包含文件传输、解码或复用、两组回答、预览生成或复用和接收结果，未计入页面绘图。每个版本先取中位数，再对版本取中位数。</p>
 <p>有 {stats["identical"]} 个版本在各轮中都保持答案、选项得分、抽帧时间、选区、替换与融合记录一致。这里比较同一套推理流程是否复用素材，单次压缩仍有额外计算成本。</p></section>
 <section><h2><span>06</span>模型答错时，回到画面找线索</h2>
-<p>回到披萨图片，选择“桌上物品”。这次问的是餐具放在什么上面。未压缩模型回答 <b>Table</b>，与标注相符。压缩后回答 <b>Pizza</b>。选择“原图对照”，观察图像左上角。</p>
+<p>回到披萨图片，选择“桌上物品”和“问题响应对比”。这次问的是餐具放在什么上面。未压缩模型回答 <b>Table</b>，与标注相符。压缩后回答 <b>Pizza</b>。选择“原图对照”，观察图像左上角。</p>
 <p>餐具标注框与 {case["overlapping_cells"]} 个网格相交。保留 200 格时，自适应删除覆盖了标注框面积的 {case["results"]["adaptive"]["coverage"]:.2f}%，问题响应对比组合覆盖了 {case["results"]["joint"]["coverage"]:.0f}%。两者都未答对。实验 08 的六个相同预算条件也都回答 Pizza。</p>
 <figure>{snap("utensil","餐具问题压缩前后回答与保留区域")}<figcaption>这是开发集中的真实失败案例。下一步固定 200 格预算，单独检查补回餐具位置能否改变答案。</figcaption></figure>
 <p>为分开考察选区和融合，下面只用不做融合的问题响应单点筛选。取出 12 个位置，换入餐具框对应的 3 × 4 格，或换入别处同样大小的区域。每组对照移出的位置完全相同。</p>
@@ -138,8 +149,12 @@ code{{font-family:Consolas,monospace;overflow-wrap:anywhere}}.alert{{padding:12p
 </section>
 <section><h2><span>09</span>换成自己的素材</h2>
 <ul><li>图片用 JPEG、PNG 或静态 WebP，最大 8 MB。视频用 MP4、MOV 或 WebM，最大 32 MB，最长 60 秒，建议 720p，8 至 2000 帧。</li>
-<li>建议使用简短英文。视频选择题将每个选项单独写一行，依次用 A.、B. 等开头，在点号与选项文字之间留一个空格。</li>
+<li>自由对话可以用中文提问。压缩实验建议使用简短英文。视频选择题将每个选项单独写一行，依次用 A.、B. 等开头，在点号与选项文字之间留一个空格。</li>
 <li>更换文件前，可点击“保存本次记录”。导出的 JSON 含当前问题和推理结果，不含原图或视频。</li></ul></section>
+<section><h2><span>10</span>用同一道视频选择题检查推理加速</h2>
+<p>在压缩实验中载入视频示例，选择一道带字母选项的问题，压缩方法选“跨帧投影”。取消“重复提问时复用当前素材的特征”，先运行一次并保存记录。勾选“视频选择题使用 CUDA 图重放”，保持问题和方法不变，再运行两次。</p>
+<p>第一次启用会核验模型并建立计算图，可能等待更久。后一次查看结果区的建图提示，再比较两种设置下的选项得分、保留格和融合连接。问题长度超出已核验范围时，相应步骤自动走原流程。自由短答和图像沿用原流程。</p>
+<p>演示页同时计算全量与压缩回答，还包含解码和页面传输。要比较单个方案的速度，打开“13 视频推理加速与一致性实验”，在“逐个视频对照”中分别选择原版投影和优化全量作为参照。</p></section>
 </main><footer>VLM Token Lab　·　RTX 4060 Laptop GPU　·　本机研究与答辩演示材料</footer></body></html>"""
     out.parent.mkdir(exist_ok=True,parents=True)
     out.write_text(html,encoding="utf8")

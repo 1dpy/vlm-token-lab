@@ -6,7 +6,7 @@ try{
  const p=await b.newPage({viewport:{width:1366,height:910}}),errs=[]
  p.on('pageerror',e=>{errs.push(e.message);console.error(e)})
  p.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(url))errs.push(r.url())})
- await p.goto(url)
+ await p.goto(url+'#lab')
  const loaded=()=>p.waitForFunction(()=>document.querySelector('#filetag').textContent==='本机示例'&&!document.querySelector('#run').disabled)
  const width=async w=>{await p.setViewportSize({width:w,height:910});await p.waitForTimeout(250);assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),w)}
  const shot=async (name,fullPage=false)=>{await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(720);await p.screenshot({path:path.join(dir,'rt'+name+'.png'),fullPage})}

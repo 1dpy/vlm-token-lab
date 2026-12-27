@@ -1,0 +1,70 @@
+/* Local visual dialogue */
+#endServer{display:inline-flex;font-size:12px;color:#5441bc}
+#workspace{display:flex;align-items:center;gap:24px;height:100%}
+#workspace button{position:relative;font-size:15px;font-weight:600;border:0;border-radius:0;background:transparent;padding:0 6px;height:100%;color:var(--muted)}
+#workspace button[aria-pressed=true]{color:var(--green)}
+#workspace button[aria-pressed=true]:after{content:"";height:3px;position:absolute;bottom:0;left:3px;right:3px;background:#5b48da;border-radius:4px 4px 0 0}
+.chatMode .layout{grid-template-columns:minmax(0,1.1fr) minmax(436px,1fr)}
+#chatPanel{display:flex;flex-direction:column;min-width:0;min-height:534px;height:clamp(534px,62vh,730px);padding:21px 22px 14px}
+#chatPanel h2,#inspect h2{display:flex;align-items:center;gap:10px}
+.chatHead{border-bottom:1px solid #edf0f6;padding-bottom:15px;flex-wrap:wrap;gap:6px}
+#qwenBadge{background:#f0effe;border-radius:7px;padding:4px 9px;color:#5242bf;font:600 12px/1.6 'Segoe UI',sans-serif}
+.chatHead button{font-size:13px;color:#4c4a74;padding:4px 5px}
+#noModel{padding:16px;margin-top:12px;color:#90360c;background:#fff6f0;border-radius:9px}
+#dialog{min-height:0;flex:1;overflow:auto;scrollbar-width:thin;scrollbar-color:#dde1ee transparent;overscroll-behavior:contain;overflow-wrap:anywhere}
+#dialog:focus-visible{outline:2px solid #b1a7f6;outline-offset:2px}
+#welcome{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:100%;padding:13px 0;text-align:center}
+#welcome h3{font-size:21px;letter-spacing:-.5px;margin:6px 0 1px}
+#invitation{color:var(--muted);font-size:14px}
+#suggestions{display:flex;gap:8px;margin:17px auto 0;justify-content:center;flex-wrap:wrap}
+#suggestions button{font-size:13px;color:#504781;gap:8px;padding:7px 12px;border-radius:18px}
+#suggestions button:after{content:"↗";color:#7664da;font-size:13px}
+#composer{background:#fcfcff;border:1px solid #d5d8e8;border-radius:14px;padding:11px 12px;box-shadow:0 2px 7px #1e1d4010;margin-top:8px}
+#composer:focus-within{border-color:#8476e8;box-shadow:0 0 0 3px #6853e913}
+#ask{font:15px/1.65 "Segoe UI","Microsoft YaHei UI",sans-serif;padding:0 3px;display:block;background:none;border:0;min-height:58px;height:58px;resize:none;outline:none}
+#ask::placeholder{color:#79809b}
+#composer .row{flex-wrap:wrap;gap:7px}
+#composer label{font-size:13px;color:#525774;cursor:pointer}
+#limitChat{background:#efeff7;border-color:transparent;font-size:13px;padding:6px 8px;border-radius:8px}
+#sendChat,#abortChat{padding:9px 14px;font-weight:600;background:#5544d8;color:white;border:0;border-radius:10px;gap:6px}
+#sendChat:hover{background:#4735ba}
+#sendChat:disabled,#chatReset:disabled,#chatExport:disabled{opacity:.63;cursor:default}
+#abortChat{color:#a22a28;background:#fceaea}
+.chatFoot{margin:8px 1px 0}.chatFoot small{font-size:12px}
+#chatNotice{font-size:13px;margin:7px 2px 0;color:#5141c2;overflow-wrap:anywhere}
+#chatNotice.error{color:#a03812}
+#turns{padding:0 5px 0 0}
+#turns article{padding:15px 0 5px;font-size:15px;line-height:1.72}
+.chatQuestion{max-width:86%;width:fit-content;margin:0 0 14px auto;color:#fff;background:#5444cc;padding:9px 14px;border-radius:14px 14px 3px 14px;white-space:pre-wrap}
+.reply{white-space:pre-wrap;word-break:break-word;color:#20253d}
+.turnCap{font-size:12px;color:#565b79;display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:3px}
+.turnCap:before{content:"";width:7px;height:7px;border-radius:50%;background:#6552de}
+.alt .turnCap:before{background:#108469}
+.alt{margin-top:12px;background:#f2f9f7;padding:12px 14px;border-radius:12px}
+.turnNote{display:block;font-size:12px;padding-top:5px}
+.viewSelection{font-size:13px;padding:6px 12px;color:#4335ad;margin-top:10px}
+#inspect{margin-top:19px;scroll-margin-top:14px}
+#inspect>.row{flex-wrap:wrap;gap:9px}
+#focusQuestion{font-weight:600;white-space:pre-wrap;color:#443799;margin-top:14px;overflow-wrap:anywhere}
+#focusTurn{font-size:13px;color:#645992}
+#visualCheck{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,1fr);gap:30px;align-items:center;margin-top:18px}
+#tokenView{width:100%;max-height:520px;aspect-ratio:auto;object-fit:contain;margin:0;background:#181b2d;border-radius:11px}
+#visualCheck h3{font-size:22px;letter-spacing:-.4px}
+#budgetFill{display:block;background:#6753dc;height:100%}
+#visualCheck p{font-size:14px;line-height:1.7;margin:12px 0;color:#535c77}
+#frameChoices,#visualLegend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+#frameChoices{margin-top:10px}
+#frameChoices button{padding:6px 10px;font-size:13px}
+#frameChoices button[aria-pressed=true]{background:#eeeaff;border-color:#ada6df;color:#493abd}
+#visualLegend{gap:16px}
+#timeTable{margin:15px 0}
+#timeTable div{display:grid;grid-template-columns:1fr 1.12fr 1.12fr;gap:10px;border-bottom:1px solid var(--rule);padding:7px 0;font-size:14px}
+#timeTable div:first-child{color:var(--muted);font-size:13px}
+#timeTable span:not(:first-child){text-align:right}
+#speedNote{display:block;line-height:1.7}
+@media(max-width:1050px){.brand small{display:none}#workspace{gap:14px}}
+@media(max-width:960px){.chatMode .layout{grid-template-columns:1fr}#chatPanel{height:560px}#visualCheck{grid-template-columns:1fr;gap:15px}.chatMode .intro{align-items:center;flex-direction:row}.chatMode .tabs{margin-top:0}}
+@media(max-width:790px){.bar{height:auto;min-height:60px;display:grid;grid-template-columns:1fr auto;row-gap:3px;padding-top:11px}#workspace{grid-row:2;grid-column:1/3;height:43px;justify-content:center;gap:24px}#workspace button{padding:0 14px;font-size:14px}.chatMode .intro{align-items:start;flex-direction:column;gap:10px}.chatMode .tabs{width:100%}.chatMode .tabs button{flex:1}}
+@media(max-width:620px){#chatPanel{padding:15px 13px 10px;height:510px;min-height:450px}.chatHead{padding-bottom:10px}.chatHead .cluster{gap:3px}.chatHead button{font-size:12px;padding:5px}.chatHead button svg{display:none}#qwenBadge{font-size:11px}#composer{padding:10px 9px}#ask{font-size:16px}#suggestions{gap:6px;margin-top:12px}#suggestions button{font-size:12px;padding:6px 9px}
+#sendChat,#abortChat{padding:8px 11px;font-size:13px}#composer label,#limitChat{font-size:12px}#limitChat{padding:6px}#sendChat svg{display:none}#inspect{padding:15px}#visualCheck h3{font-size:18px}.chatFoot small{font-size:11px}#dialog{overscroll-behavior:auto}.chatMode .intro p{font-size:13px}.chatMode .intro{margin-top:16px}.chatMode .preview{aspect-ratio:1.55}}
+@media(max-width:390px){#qwenBadge:has(+ *){display:none}.chatHead:has(#chatReset:not([hidden])) #qwenBadge{display:none}.chatFoot{gap:0}#composer .cluster{gap:5px}#composer label{font-size:12px}}
