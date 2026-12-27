@@ -41,6 +41,14 @@ def build(folder, out):
     if (folder/"chat-image.png").is_file():
         conversation = (f'<figure>{snap("image","千问对同一幅画面的全量回答和压缩回答","chat-")}'
                         '<figcaption>勾选“同时对比压缩”后，点击回答下的“查看选区”。亮格是保留位置，金线连接同组内参与融合的格子。</figcaption></figure>')
+    details=""
+    for stem,caption in [
+        ("reading","读小字。在识别清单里点一行，框选区域会自动对准原图中的相应文字。"),
+        ("location","先问烤箱在哪儿，再问它的门把手在哪儿。编号对应原图上的物体框。"),
+        ("scene","梳理场景。对照多个位置，核实左右关系。"),
+        ("video","按变化抽取关键帧。点击时间点可跳到原视频，对照动作发生的时刻。")]:
+        if (folder/f"chat-{stem}.png").is_file():
+            details+=f'<details><summary>{caption}</summary>{snap(stem,caption,"chat-")}</details>'
     stats=json.loads(Path("examples/studio-http/summary.json").read_text(encoding="utf8"))
     audit=json.loads(Path("examples/score-ties.json").read_text(encoding="utf8"))
     video=json.loads((folder/"rtdualmc.json").read_text(encoding="utf8"))
@@ -89,6 +97,7 @@ figcaption,small,footer{{font-size:14px;color:#526d76}}figcaption{{margin:7px 0}
 strong{{display:block;font-size:clamp(20px,4vw,33px);font-weight:650;line-height:1.25;color:#105859}}
 ul{{padding-left:21px;margin-bottom:0}}li{{margin-bottom:8px}}footer{{padding-bottom:28px}}
 code{{font-family:Consolas,monospace;overflow-wrap:anywhere}}.alert{{padding:12px 16px;background:#fff6e6;border-radius:8px;color:#784b19}}
+details{{border-top:1px solid #e1e7ee}}summary{{cursor:pointer;font-weight:600;color:#33469a;padding:12px 0}}
 @media(max-width:560px){{.row{{gap:6px}}.box{{padding:11px}}body{{font-size:15px}}}}
 @media print{{body,header{{background:white;color:#183640}}header p,.eyebrow{{color:#385459}}header{{padding:0}}section{{padding:16px}}}}
 </style></head>
@@ -103,8 +112,12 @@ code{{font-family:Consolas,monospace;overflow-wrap:anywhere}}.alert{{padding:12p
 <div class="row"><div class="box"><b>图片</b><p>“这是什么吃的？”</p><p>“那它上面有啥配料？”</p></div>
 <div class="box"><b>视频</b><p>“画面里什么东西在转？”</p><p>“它们周围是什么环境？”</p></div></div>
 <p>顶部选择<b>自由对话</b>。可以直接在输入框里打字，也可以点提示词后改写。按 Enter 发送，Shift + Enter 换行。回答生成时可以停止。新对话、换素材和刷新页面都会清空上文。导出对话可保存文字和实验结果，文件不含原图或视频。</p>
-<p>千问最多参考最近六轮，内容过长时会少用几轮。视频按时间抽取八帧，每两帧共用一组选区。短暂动作可能落在采样点之间，模型听不到声音。辨认小字、位置和数量时请对照原图。</p>
-<p>想看压缩怎样影响回答，发送前勾选<b>同时对比压缩</b>。千问在同一份素材和相同上文上回答两次。第二次在第 16 层后保留约一半视觉标记。两种回答可能长短不同，比较时要同时看内容与耗时。下一轮会沿用全量回答。</p>
+<p>千问最多参考最近十轮，内容过长时会少用几轮。想接着几轮前的问题聊，点那一轮的<b>引用这条</b>。比如先问“底下那行中间的代码是多少”，再问日期，最后引用第一条回答，说“把那串代码再发一遍”。</p>
+<h3>看细节和关键帧</h3>
+<p><b>图片</b>　默认自动判断提问意图。看屏幕或文档可以选“读小字”，确认物体在哪里选“定位物体”，比较多件物品选“梳理场景”。识别框可能偏离目标，画面有两个同类物体时最好说明左右。点“框选细节”并在图上拖动，先看放大预览再发送。退出局部模式请点“看全图”。</p>
+<p><b>视频</b>　自由对话根据画面变化抽取 4 至 16 帧。下方显示实际帧数、选帧理由和时刻，点击缩略图即可跳转。每两帧共用一组选区。模型听不到声音，短暂动作仍可能漏掉。</p>
+{details}
+<p>想看压缩怎样影响回答，发送前勾选<b>同时对比压缩</b>。千问在同一份素材和相同上文上回答两次。识字与定位只供查看，本轮两组都不读这些辅助结果。第二次在第 16 层后保留约一半视觉标记。两种回答可能长短不同，比较时要同时看内容与耗时。下一轮会沿用全量回答。</p>
 {conversation}
 <p>下面的例子都在<b>压缩实验</b>中运行，图片用 LLaVA，视频用 SmolVLM2。千问对话的单次结果单独保存。</p></section>
 <section><h2><span>02</span>同一张披萨图，问两次</h2>
@@ -148,7 +161,7 @@ code{{font-family:Consolas,monospace;overflow-wrap:anywhere}}.alert{{padding:12p
 <p>在实验 12 离线回放页选择“新视频”，筛选“改变答案”。第 27 题一开始看似被投影改对。展开“检查并列与末层打分精度”后，可见提高末层精度时，两组均答对。再检查第 378 题及第 424 题，两种精度下分别保留了一次改对和一次改错。</p>
 </section>
 <section><h2><span>09</span>换成自己的素材</h2>
-<ul><li>图片用 JPEG、PNG 或静态 WebP，最大 8 MB。视频用 MP4、MOV 或 WebM，最大 32 MB，最长 60 秒，建议 720p，8 至 2000 帧。</li>
+<ul><li>图片用 JPEG、PNG 或静态 WebP，最大 8 MB。视频用 MP4、MOV 或 WebM，最大 32 MB，最长 60 秒，建议 720p，最多 2000 帧。自由对话至少 4 帧，压缩实验至少 8 帧。</li>
 <li>自由对话可以用中文提问。压缩实验建议使用简短英文。视频选择题将每个选项单独写一行，依次用 A.、B. 等开头，在点号与选项文字之间留一个空格。</li>
 <li>更换文件前，可点击“保存本次记录”。导出的 JSON 含当前问题和推理结果，不含原图或视频。</li></ul></section>
 <section><h2><span>10</span>用同一道视频选择题检查推理加速</h2>

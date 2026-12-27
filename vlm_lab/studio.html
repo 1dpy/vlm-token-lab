@@ -138,7 +138,14 @@ details{padding:17px 22px}footer{font-size:12px;text-align:center}.guide b{color
 <button id="sample" class="quiet">载入示例</button><button id="choose"><svg><use href="#up"/></svg><span>选择文件</span></button></div>
 <input type="file" hidden id="file"></div>
 <div id="preview" class="preview"><img id="photo" hidden alt="已选图片"><video controls muted playsinline preload="metadata" hidden id="movie"></video>
-<button id="blank"><svg><use href="#up"/></svg>选择或拖入文件</button><span id="filetag" hidden></span></div>
+<button id="blank"><svg><use href="#up"/></svg>选择或拖入文件</button><span id="filetag" hidden></span>
+<div id="regionLayer" hidden><div id="detected"></div><div id="cropRect" hidden></div></div></div>
+<div id="imageTools" class="row" hidden>
+<select id="visionMode" aria-label="图片分析方式"><option value="auto">自动分析</option><option value="read">读小字</option><option value="locate">定位物体</option><option value="scene">梳理场景</option><option value="plain">直接问答</option></select>
+<div class="cluster"><button id="drawBox" aria-pressed="false">框选细节</button><button id="allImage" hidden>看全图</button><button id="toggleBoxes" hidden>隐藏标记</button></div>
+</div>
+<small id="roiHint" hidden></small>
+<div id="zoomPanel" hidden><canvas id="zoomImage" aria-label="框选区域预览"></canvas><small id="zoomSize"></small></div>
 <div class="row desc"><span id="name"></span><div class="meta"><small id="size"></small><span id="gridInfo"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="2"/><path d="M1 6h14M1 10h14M6 1v14M10 1v14"/></svg><span id="shape"></span></span></div></div><small id="limit"></small>
 </section>
 <section class="card" id="chatPanel" hidden>
@@ -156,6 +163,7 @@ details{padding:17px 22px}footer{font-size:12px;text-align:center}.guide b{color
 </div>
 <div id="chatNotice" role="status" hidden></div>
 <div id="composer">
+<div id="replyBar" hidden><span id="replyText"></span><button class="quiet" id="unquote" aria-label="取消引用">×</button></div>
 <textarea id="ask" aria-label="自由提问" rows="2" maxlength="800" placeholder="用自己的话提问，也可以接着上一句聊…" spellcheck="false"></textarea>
 <div class="row"><div class="cluster">
 <select id="limitChat" aria-label="回答长度"><option value="96">简短</option><option value="256" selected>标准</option><option value="512">详细</option></select>
@@ -178,6 +186,10 @@ details{padding:17px 22px}footer{font-size:12px;text-align:center}.guide b{color
 </section>
 </div>
 <div class="notice" id="status" role="status" aria-live="polite" hidden><span id="message"></span><small id="elapsed"></small></div>
+<section class="card" id="evidencePanel" hidden>
+<div class="row"><h2 id="evidenceTitle"></h2><button class="quiet" id="backToAsk">回到提问 ↑</button></div>
+<p id="evidenceInfo"></p><div id="evidenceItems"></div>
+</section>
 <section class="card" id="inspect" hidden>
 <div class="row"><h2><span class="step">03</span>千问压缩对照</h2><span id="focusTurn"></span></div>
 <p id="focusQuestion"></p>
@@ -227,10 +239,11 @@ details{padding:17px 22px}footer{font-size:12px;text-align:center}.guide b{color
 </section>
 <details id="chatHelp" hidden><summary>自由对话如何记住上文？压缩对照怎么看？</summary>
 <div class="guide">
-<p><b>上下文</b>　千问会结合当前素材和最近最多六轮问答来理解追问。文本过长时自动移除最早的一整轮。两条路径都沿用上文的全量回答。换素材、刷新页面或新建对话后重新开始。对话只在当前页面保留，导出文件不含图片和视频。</p>
+<p><b>上下文</b>　千问会参考最近最多十轮问答。文本过长时自动移除最早的一整轮。点“引用这条”可以指定想追问的回答。两条路径都沿用上文的全量回答。换素材、刷新页面或新建对话后重新开始。导出文件不含图片和视频。</p>
+<p><b>图片</b>　默认随问题选择分析方式。可手动切换“读小字”“定位物体”“梳理场景”。下面的识别结果可逐项点选放大，也能用“框选细节”画出下一轮要看的部分。点“看全图”恢复整体。自动框是模型估计，识别小字时请核对原图。</p>
 <p><b>回答长度</b>　简短、标准、详细分别最多生成 96、256、512 个标记。想要更长的回答，可以直接说明要分几条、重点看什么。按 Enter 发送，Shift + Enter 换行。</p>
-<p><b>视频</b>　按时间选取含首尾的八帧，千问将连续两帧编码为一个时间组。两帧共用一套选区。模型只看抽取的画面，听不到声音，也可能漏掉短暂出现的动作。</p>
-<p><b>千问对照</b>　两组共用视觉特征和相同的上下文。压缩组按当前问题在第 4 层评分，第 16 层后保留约一半位置，再融合近邻信息。该设置用于观察单次提问。论文的两套基准模型和原评测方法在“压缩实验”页。</p>
+<p><b>视频</b>　按全局和局部画面变化抽取 4 到 16 帧。点击关键帧可以跳到对应时刻。千问将选出的画面按时间每两帧编码为一组，共用一套选区。模型听不到声音，仍可能漏掉短暂动作。</p>
+<p><b>千问对照</b>　两组共用视觉特征和相同的上下文。勾选对比时，当轮文字识别和物体框仅供查看，两组都不读取这些辅助结果。压缩组在第 4 层评分，第 16 层后保留约一半位置并融合近邻信息。论文的两套基准模型和固定八帧评测在“压缩实验”页。</p>
 </div></details>
 <details id="labHelp"><summary>演示说明与计时口径</summary>
 <div class="guide"><p><b>提问</b>　建议用英文短问句。视频还支持选择题，第一行写问题，之后每行写一个选项，例如 A. Left 和 B. Right。模型的回答可能出错。</p>
@@ -310,6 +323,7 @@ function install(file,example=false){
  $('q').value=example?questions[kind][0][1]:'';
  setQuestions(example);meter();$('run').disabled=false;
  chatHints(example);chatButtons();
+ if(typeof refreshTools==='function')refreshTools()
 }
 function setQuestions(example){
  const list=example?questions[kind]:kind==='image'?[['画面内容','What is in this picture?'],['主体颜色','What color is the main object?']]:
@@ -534,6 +548,7 @@ $('preview').ondragover=()=>{if(!busy)$('preview').classList.add('drag')};
 $('preview').ondragleave=()=>$('preview').classList.remove('drag');
 $('preview').ondrop=e=>{$('preview').classList.remove('drag');if(e.dataTransfer.files.length)install(e.dataTransfer.files[0])};
 const chatReady=/*CHAT_READY*/false;
+const adaptive=/*ADAPTIVE*/false;
 /*CHAT_JS*/
 // A still-running pre-upgrade server reads this template without the chat bundle.
 if(typeof resetChat==='undefined'){

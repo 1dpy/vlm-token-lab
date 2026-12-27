@@ -61,6 +61,57 @@
 #timeTable div{display:grid;grid-template-columns:1fr 1.12fr 1.12fr;gap:10px;border-bottom:1px solid var(--rule);padding:7px 0;font-size:14px}
 #timeTable div:first-child{color:var(--muted);font-size:13px}
 #timeTable span:not(:first-child){text-align:right}
+
+#imageTools{margin:12px 0 0;gap:6px;flex-wrap:wrap}
+#imageTools .cluster{gap:6px;flex-wrap:wrap}
+#imageTools button,#visionMode{padding:6px 10px;font-size:13px;border-radius:9px;color:#4b4890;background:#f6f6fd;border:1px solid #e2e1fa}
+#imageTools button:hover,#visionMode:hover{background:#ecebff}
+#imageTools button[aria-pressed=true]{background:#5444cc;color:#fff}
+#visionMode{width:auto;font-weight:600}
+#roiHint{margin-top:8px;display:block;color:#4b41aa;line-height:1.6}
+#zoomPanel{margin-top:10px;display:grid;place-items:center;background:#f4f5fb;border-radius:9px;padding:9px;gap:4px}
+#zoomImage{display:block;background:#fff;max-width:100%;max-height:110px;object-fit:contain;border-radius:4px}
+#zoomSize{color:#535475;font-size:12px}
+#regionLayer{position:absolute;pointer-events:none;overflow:hidden;z-index:1}
+#regionLayer.drawing{pointer-events:auto;touch-action:none;cursor:crosshair;background:#26286721;user-select:none}
+#cropRect,.rect{position:absolute;pointer-events:none}
+#cropRect{border:2px solid white;outline:2px solid #604cec;box-shadow:0 0 0 3000px #1412338f;border-radius:2px}
+.rect{border:2px solid #60f9d9;outline:1px solid #062b2866;border-radius:3px}
+.rect b{display:block;position:absolute;top:-1px;left:-1px;background:#116859;color:white;padding:1px 5px;border-radius:0 0 5px 0;font:600 12px/1.4 'Segoe UI',sans-serif}
+.rect.word{border-color:#ffbc46;background:#ffdb7433;outline-color:#75500250}
+.rect.word b{top:-19px;background:#8e5203;border-radius:4px 4px 0 0}
+.rect.active{background:#fffab980;outline:3px solid #6958ec;z-index:2}
+#evidencePanel{margin-top:18px;padding:20px 24px;scroll-margin-top:15px}
+#evidencePanel h2{font-size:17px}
+#evidencePanel .row{gap:6px;flex-wrap:wrap}
+#evidenceInfo{font-size:13px;color:var(--muted);margin:6px 0 15px;line-height:1.75}
+#evidenceItems{display:grid;gap:9px}
+#evidenceItems.wordlist{grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));overflow-y:auto;max-height:290px}
+#evidenceItems button{border-radius:11px;padding:9px 11px;min-width:0;font-size:14px;display:flex;justify-content:start;gap:9px;text-align:left;background:#fafbff}
+#evidenceItems button:hover,#evidenceItems button[aria-pressed=true]{border-color:#604adc;background:#f0edff}
+#evidenceItems button b{font:600 13px/1.5 'Segoe UI',sans-serif;color:#5141bc}
+#evidenceItems button span{font-weight:500;overflow-wrap:anywhere;word-break:break-word}
+#evidenceItems button small{margin-left:auto;color:#606683;font-weight:400;font-size:12px}
+#evidenceItems.filmstrip{grid-template-columns:repeat(auto-fit,minmax(122px,1fr))}
+#evidenceItems.filmstrip button{display:grid;grid-template-columns:1fr auto;align-content:start;gap:4px;padding:5px 5px 8px}
+#evidenceItems.filmstrip img{width:100%;background:#201f36;border-radius:7px;aspect-ratio:16/10;object-fit:contain;grid-column:1/-1}
+#evidenceItems.filmstrip button b{padding-left:3px}
+#evidenceItems.filmstrip button small{padding-right:3px;white-space:nowrap}
+.replyActions{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.replyActions button,#backToAsk{font-size:13px;color:#5343c5;padding:6px 0}
+#replyBar{display:flex;align-items:center;gap:10px;font-size:13px;color:#5141bb;border-left:3px solid #7061de;padding:4px 8px;margin-bottom:9px;background:#eeecff;border-radius:0 8px 8px 0}
+#unquote{padding:0 5px;color:#4234ac;font-size:18px;margin-left:auto}
+#replyText{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.askedAbout,.toolWarning{display:block;color:#595f80;font-size:12px;line-height:1.65;margin:6px auto}
+.askedAbout{text-align:right}.toolWarning{color:#905109}
+@media(max-width:620px){
+ #imageTools button,#visionMode{padding:5px 6px;font-size:12px}
+ #evidencePanel{padding:14px}
+ #evidenceItems.filmstrip{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #evidencePanel .row{align-items:center}
+ #evidencePanel h2{font-size:15px}
+ #evidenceItems button small{font-size:11px}
+}
 #speedNote{display:block;line-height:1.7}
 @media(max-width:1050px){.brand small{display:none}#workspace{gap:14px}}
 @media(max-width:960px){.chatMode .layout{grid-template-columns:1fr}#chatPanel{height:560px}#visualCheck{grid-template-columns:1fr;gap:15px}.chatMode .intro{align-items:center;flex-direction:row}.chatMode .tabs{margin-top:0}}

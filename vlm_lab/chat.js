@@ -1,6 +1,8 @@
 // History lives in this tab. It is never recovered from another tab or from disk.
 let talking=location.hash==='#chat'||(chatReady&&location.hash!=='#lab');
 let turns=[],chatAbort=null,inspection=null,viewFrame=0,viewToken=0;
+let roi=null,replyTo=null,boxing=false,dragBox=null,showMarks=true,support=null,thumbs=[];
+let cropPhotos=new Map();
 const headerTitle=document.querySelector('.intro h1'),introText=document.querySelector('.intro p');
 function refreshWorkspace(){
  document.body.classList.toggle('chatMode',talking);
@@ -13,7 +15,8 @@ function refreshWorkspace(){
  $('noModel').hidden=chatReady;
  headerTitle.textContent=talking?'图像与视频问答':'视觉标记压缩实验台';
  introText.textContent=talking?'用自己的话提问，或接着上一个回答追问。':'换个问题，比较保留的画面细节、答案和耗时。';
- txt('shape',talking?(kind==='image'?'动态分辨率':'抽取 8 帧'):(kind==='image'?'24 × 24 格':'8 帧 × 64 格'));
+ if(talking&&!adaptive)introText.textContent='此窗口为旧版，请重新双击启动文件，进入自适应抽帧版。';
+ refreshTools();
  if(!talking&&chosen)draw();
  chatButtons()
 }
@@ -67,6 +70,11 @@ function notifyChat(message,error=false){
 }
 function resetChat(){
  turns=[];chatPhotos=[];inspection=null;viewToken++;viewFrame=0;
+ roi=replyTo=dragBox=support=null;boxing=false;showMarks=true;thumbs=[];cropPhotos.clear();
+ $('visionMode').value='auto';$('evidenceItems').replaceChildren();$('detected').replaceChildren();
+ $('replyBar').hidden=$('evidencePanel').hidden=$('cropRect').hidden=true;txt('replyText','');
+ $('zoomPanel').hidden=true;$('zoomImage').width=1;txt('zoomSize','');
+ txt('evidenceTitle','');txt('evidenceInfo','');refreshTools();
  $('ask').value='';$('turns').replaceChildren();$('inspect').hidden=true;
  $('tokenView').width=1;$('frameChoices').replaceChildren();
  for(const id of ['focusQuestion','focusTurn','counts','budget','speedNote','tileHelp'])txt(id,'');
@@ -78,6 +86,7 @@ function node(tag,cls,text=''){
 }
 function startTurn(q,compare){
  const item=node('article','');
+ if(replyTo!==null||roi)item.append(node('small','askedAbout',[replyTo!==null?'引用第 '+(replyTo+1)+' 轮':'',roi?'框选局部':''].filter(Boolean).join(' · ')));
  item.append(node('p','chatQuestion',q));
  const fields={item};
  for(const key of (compare?['full','compact']:['full'])){
@@ -95,16 +104,20 @@ function scrollEnd(){
 }
 function briefTime(x){return (x/1000).toFixed(2)+' 秒'}
 function presentResult(q,r,fields){
- const {photos,...payload}=r;
- // Keep one preview of the current asset for the inspection view, never per turn.
- if(photos)chatPhotos=photos;
- turns.push({question:q,result:payload});
+ const {photos,thumbs:small,...payload}=r;
+ if(small)thumbs=small;
+ if(photos){
+  if(r.roi)cropPhotos.set(JSON.stringify(r.roi),photos);
+  else chatPhotos=photos
+ }
+ turns.push({question:q,result:payload,reply_to:replyTo===null?null:replyTo+1});
+ quoteTurn(null);
  const ix=turns.length-1;
  for(const key of ['full','compact']){
   if(!r[key])continue;
   const o=r[key];
   fields[key].textContent=o.text;
-  const timing=briefTime(o.total_ms)+' · '+o.tokens+' 个生成标记';
+  const timing='生成 '+briefTime(o.total_ms)+' · '+o.tokens+' 个标记'+(key==='full'&&r.assist_ms>20?' · 辅助分析 '+briefTime(r.assist_ms):'');
   fields[key].parentNode.append(node('small','turnNote',timing+(o.limited?' · 已到长度上限，可追问“请继续”':'')));
  }
  if(r.compact){
@@ -113,6 +126,17 @@ function presentResult(q,r,fields){
  }else{
   inspection=null;$('inspect').hidden=true;viewToken++
  }
+ if(adaptive){
+  const actions=node('div','replyActions'),quote=button('引用这条',()=>quoteTurn(ix));
+  quote.className='quiet quoteButton';actions.append(quote);
+  if(r.sampling||r.boxes?.length){
+   const label=r.sampling?r.times.length+' 张关键帧':r.boxes.length+(r.tool==='read'?' 行文字':' 个定位框');
+   const view=button(label+' ↓',()=>showSupport(ix,true));view.className='quiet showEvidence';actions.append(view)
+  }
+  if(r.warning)fields.item.append(node('small','toolWarning',r.warning));
+  fields.item.append(actions);
+  showSupport(ix,false)
+ }
  scrollEnd();
 }
 let chatPhotos=[];
@@ -120,8 +144,16 @@ async function sendChat(){
  if(busy||!blob||!chatReady)return;
  const q=$('ask').value.trim();if(!q)return;
  const compare=$('pairChat').checked;
- const context=turns.slice(-6).map(t=>[t.question,t.result.full.text.replaceAll('<|','< |')]);
- const meta=new TextEncoder().encode(JSON.stringify({question:q,history:context,compare,limit:Number($('limitChat').value)}));
+ const pair=t=>[t.question,t.result.full.text.replaceAll('<|','< |')];
+ const context=turns.slice(adaptive?-10:-6).map(pair);
+ const prior=replyTo===null?turns.at(-1):turns[replyTo];
+ const ref=prior?.result.boxes;
+ const subject=ref?.length===1&&ref[0].source==='model'&&!prior.result.roi?ref[0].text:null;
+ const parent=subject?ref[0].box:null;
+ const parent_box=parent&&parent[2]-parent[0]>=.005&&parent[3]-parent[1]>=.005?parent:null;
+ const extra=adaptive?{mode:kind==='video'?'auto':$('visionMode').value,roi,reply:replyTo===null?null:pair(prior),subject,parent_box}:{};
+ const meta=new TextEncoder().encode(JSON.stringify({question:q,history:context,compare,limit:Number($('limitChat').value),...extra}));
+ boxing=false;dragBox=null;refreshTools();
  const controller=new AbortController();
  let stopping=false,turnId='';
  async function cancelTurn(){
@@ -141,13 +173,13 @@ async function sendChat(){
  $('movie').pause();stop();note('');lock(true);$('ask').value='';chatButtons();
  const fields=startTurn(q,compare),start=performance.now();
  let stage='decode',out=null;
- const states={decode:'读取本机素材',load:'正在加载千问，首次使用需要一些时间',encode:'读取画面和上文',full:'千问正在回答',compact:'正在生成压缩后的回答'};
+ const states={decode:'读取本机素材',load:'正在加载千问，首次使用需要一些时间',encode:'读取画面和上文',read:'正在识别原图文字',locate:'正在定位物体',scene:'正在核对场景中的物体',full:'千问正在回答',compact:'正在生成压缩后的回答'};
  function update(){notifyChat((stopping?'正在停止，请稍候':states[stage]||'正在处理')+'　'+((performance.now()-start)/1000).toFixed(1)+' 秒')}
  update();const timer=setInterval(update,250);
  function consume(line){
   const d=JSON.parse(line);
   if(d.event==='error')throw Error(d.error);
-  if(d.event==='stage'){stage=d.stage;update()}
+  if(d.event==='stage'){stage=d.stage;if(stage==='scan')states.scan='扫描画面变化 · 已读 '+d.frames+' 帧';update()}
   if(d.event==='text'){
    const log=$('dialog'),near=log.scrollHeight-log.scrollTop-log.clientHeight<72;
    const field=fields[d.target];field.parentNode.hidden=false;field.textContent=d.text;
@@ -177,7 +209,7 @@ async function sendChat(){
   if(stopping)notifyChat('已停止。本轮不加入上下文。');
   else notifyChat(e instanceof TypeError?'无法连接本机实验台，请检查启动窗口。':e.message,true)
  }finally{
-  clearInterval(timer);chatAbort=null;lock(false);chatButtons();
+  clearInterval(timer);chatAbort=null;lock(false);chatButtons();refreshTools();
   if(window.innerWidth>760)$('ask').focus({preventScroll:true})
  }
 }
@@ -249,6 +281,145 @@ function paintTokens(){
    }
   }
  };
- photo.src=chatPhotos[f]
+ const source=r.roi?cropPhotos.get(JSON.stringify(r.roi)):chatPhotos;
+ photo.src=source[f]
 }
 $('overlay').onchange=$('paths').onchange=paintTokens;
+
+function quoteTurn(i){
+ if(busy&&i!==null)return;
+ replyTo=i;$('replyBar').hidden=i===null;
+ txt('replyText',i===null?'':'引用第 '+(i+1)+' 轮　'+turns[i].question);
+ if(i!==null)$('ask').focus()
+}
+$('unquote').onclick=()=>quoteTurn(null);
+$('backToAsk').onclick=()=>{$('ask').focus();$('composer').scrollIntoView({block:'center',behavior:'smooth'})};
+function refreshTools(){
+ const enabled=talking&&adaptive,isImage=enabled&&kind==='image';
+ $('imageTools').hidden=!isImage||!chatReady;
+ $('drawBox').disabled=busy||!blob;
+ $('drawBox').setAttribute('aria-pressed',boxing);
+ txt('drawBox',boxing?'取消框选':'框选细节');
+ $('regionLayer').hidden=!isImage||!blob;
+ $('regionLayer').classList.toggle('drawing',boxing);
+ $('allImage').hidden=!roi;
+ $('toggleBoxes').hidden=!support?.boxes?.length;
+ txt('toggleBoxes',showMarks?'隐藏标记':'显示标记');
+ $('detected').hidden=!showMarks||boxing;
+ $('roiHint').hidden=!isImage||(!roi&&!boxing);
+ txt('roiHint',boxing?'在图片上按住拖动，框出下一轮要看的部分。':roi?'当前只看框内。想问周围的情况，先点“看全图”。':'');
+ $('evidencePanel').hidden=!enabled||!(support?.sampling||support?.boxes?.length);
+ txt('shape',!talking?(kind==='image'?'24 × 24 格':'8 帧 × 64 格'):
+     kind==='image'?(roi?'局部放大':'动态分辨率'):!adaptive?'抽取 8 帧':
+     support?.sampling?support.times.length+' 张关键帧':'自适应抽帧');
+ if(kind==='video')txt('limit','MP4、MOV、WebM，最长 60 秒，最大 32 MB，'+(enabled?'4':'8')+' 至 2000 帧。仅分析画面。');
+ alignLayer();paintCrop(roi);$('zoomPanel').hidden=!roi||!isImage||boxing
+}
+function alignLayer(){
+ const photo=$('photo'),host=$('preview'),layer=$('regionLayer');
+ if(layer.hidden||!photo.naturalWidth)return;
+ const s=Math.min(host.clientWidth/photo.naturalWidth,host.clientHeight/photo.naturalHeight);
+ const w=s*photo.naturalWidth,h=s*photo.naturalHeight;
+ Object.assign(layer.style,{width:w+'px',height:h+'px',left:(host.clientWidth-w)/2+'px',top:(host.clientHeight-h)/2+'px'})
+}
+new ResizeObserver(alignLayer).observe($('preview'));
+$('photo').addEventListener('load',alignLayer);
+function setRect(el,box){
+ const [x,y,u,v]=box;
+ Object.assign(el.style,{left:x*100+'%',top:y*100+'%',width:(u-x)*100+'%',height:(v-y)*100+'%'})
+}
+function paintCrop(box){
+ $('cropRect').hidden=!box;
+ if(box)setRect($('cropRect'),box)
+}
+function useCrop(box){
+ if(busy)return;
+ roi=box;boxing=false;dragBox=null;
+ if(roi){
+  showMarks=false;
+  const im=$('photo'),c=$('zoomImage');
+  const [x,y,u,v]=roi.map((n,i)=>Math.round(n*(i%2?im.naturalHeight:im.naturalWidth)));
+  const w=u-x,h=v-y,s=Math.min(1024/Math.max(1,w),400/Math.max(1,h),5);
+  c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));
+  c.getContext('2d').drawImage(im,x,y,w,h,0,0,c.width,c.height);
+  txt('zoomSize','框内预览 · '+w+' × '+h+' 像素')
+ }else{
+  $('zoomImage').width=1;showMarks=true
+ }
+ refreshTools();$('ask').focus({preventScroll:true})
+}
+$('drawBox').onclick=()=>{boxing=!boxing;dragBox=null;refreshTools()};
+$('allImage').onclick=()=>useCrop(null);
+$('toggleBoxes').onclick=()=>{showMarks=!showMarks;refreshTools()};
+function point(e){
+ const r=$('regionLayer').getBoundingClientRect(),clip=x=>Math.max(0,Math.min(1,x));
+ return [clip((e.clientX-r.left)/r.width),clip((e.clientY-r.top)/r.height)]
+}
+function drawn(e){
+ const [x,y]=dragBox,[u,v]=point(e);
+ return [Math.min(x,u),Math.min(y,v),Math.max(x,u),Math.max(y,v)]
+}
+$('regionLayer').onpointerdown=e=>{
+ if(!boxing||busy||e.button!==0||!e.isPrimary)return;
+ e.preventDefault();dragBox=point(e);$('regionLayer').setPointerCapture(e.pointerId)
+};
+$('regionLayer').onpointermove=e=>{if(dragBox&&e.isPrimary)paintCrop(drawn(e))};
+$('regionLayer').onpointercancel=()=>{dragBox=null;paintCrop(roi)};
+$('regionLayer').onpointerup=e=>{
+ if(!dragBox||!e.isPrimary)return;
+ const b=drawn(e);dragBox=null;
+ const im=$('photo');
+ if(b[2]-b[0]<Math.max(.005,8/im.naturalWidth)||b[3]-b[1]<Math.max(.005,8/im.naturalHeight)){
+  paintCrop(roi);txt('roiHint','框太小了，请稍微扩大范围后再试。');return
+ }
+ useCrop(b)
+};
+function focusMark(row){
+ if(busy)return;
+ const [x,y,u,v]=row.box,p=Math.max(.018,(u-x)*.045),q=Math.max(.025,(v-y)*.1);
+ useCrop([Math.max(0,x-p),Math.max(0,y-q),Math.min(1,u+p),Math.min(1,v+q)]);
+ $('preview').scrollIntoView({block:'center',behavior:'smooth'})
+}
+function showSupport(i,scroll){
+ if(busy&&scroll)return;
+ const r=turns[i].result;
+ support=r;showMarks=true;
+ const list=$('evidenceItems'),marks=$('detected');
+ list.replaceChildren();marks.replaceChildren();
+ list.className=r.sampling?'filmstrip':'wordlist';
+ if(r.sampling){
+  const a=r.sampling;
+  txt('evidenceTitle','关键帧　'+r.times.length+' / '+a.total+' 帧');
+  txt('evidenceInfo','片段长约 '+a.duration.toFixed(2)+' 秒，'+(r.sample_hit?'本轮复用已选帧。':'按画面变化与时间覆盖选取。')+'点击缩略图可跳到原视频相应时刻。');
+  r.times.forEach((t,j)=>{
+   const b=button('',()=>{
+    if(busy)return;
+    const movie=$('movie');movie.pause();
+    if(movie.readyState>=1)movie.currentTime=t;
+    [...list.children].forEach((el,k)=>el.setAttribute('aria-pressed',j===k));
+    if(inspection?.kind==='video'){viewFrame=j;paintTokens()}
+    movie.scrollIntoView({block:'center',behavior:'smooth'})
+   });
+   const thumb=node('img','');thumb.src=thumbs[j];thumb.alt='第 '+(a.indices[j]+1)+' 帧';
+   b.append(thumb,node('b','',t.toFixed(2)+' s'),node('small','',a.reasons[j]));
+   b.title='原视频第 '+(a.indices[j]+1)+' 帧';list.append(b)
+  })
+ }else if(r.boxes?.length){
+  const read=r.tool==='read';
+  txt('evidenceTitle','第 '+(i+1)+' 轮 · '+(read?'文字识别':'物体定位')+'　'+r.boxes.length+(read?' 行':' 处'));
+  txt('evidenceInfo',(read?'数字为识别引擎的评分。':'标记为千问估计的位置。')+(r.relation||'')+'点击条目可选中该区域继续提问。'+(r.compact?'这轮仅展示辅助结果，两组回答都未读取这些结果。':''));
+  r.boxes.forEach((row,j)=>{
+   const [x,y,u,v]=row.box,[w,h]=r.original_size;
+   const pos=[Math.round(x*w),Math.round(y*h),Math.round(u*w),Math.round(v*h)];
+   const b=button('',()=>focusMark(row)),n=String(j+1);
+   b.append(node('b','',n),node('span','',row.text),node('small','',read?(row.score*100).toFixed(1)+'%':pos[0]+', '+pos[1]+' → '+pos[2]+', '+pos[3]+' px'));
+   b.title='原图像素范围 '+pos.join(', ');list.append(b);
+   const mark=node('div','rect '+(read?'word':''));setRect(mark,row.box);
+   mark.append(node('b','',n));marks.append(mark);
+   b.onmouseenter=b.onfocus=()=>mark.classList.add('active');
+   b.onmouseleave=b.onblur=()=>mark.classList.remove('active')
+  })
+ }
+ refreshTools();
+ if(scroll)$('evidencePanel').scrollIntoView({block:'start',behavior:'smooth'})
+}

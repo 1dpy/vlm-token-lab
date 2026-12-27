@@ -1,0 +1,482 @@
+[
+  {
+    "video": "1012085909",
+    "row": 1538,
+    "dim": "action",
+    "correct": "C",
+    "fixed8": {
+      "frames": 8,
+      "visual_tokens": 836,
+      "predicted": "C",
+      "hit": true
+    },
+    "adaptive": {
+      "frames": 10,
+      "visual_tokens": 1045,
+      "predicted": "C",
+      "hit": true
+    },
+    "matched": {
+      "frames": 10,
+      "visual_tokens": 1045,
+      "predicted": "C",
+      "hit": true
+    }
+  },
+  {
+    "video": "1034049020",
+    "row": 677,
+    "dim": "action",
+    "correct": "C",
+    "fixed8": {
+      "frames": 8,
+      "visual_tokens": 836,
+      "predicted": "C",
+      "hit": true
+    },
+    "adaptive": {
+      "frames": 10,
+      "visual_tokens": 1045,
+      "predicted": "C",
+      "hit": true
+    },
+    "matched": {
+      "frames": 10,
+      "visual_tokens": 1045,
+      "predicted": "C",
+      "hit": true
+    }
+  },
+  {
+    "video": "1049965795",
+    "row": 403,
+    "dim": "attribute_change",
+    "correct": "C",
+    "fixed8": {
+      "frames": 8,
+      "visual_tokens": 836,
+      "predicted": "C",
+      "hit": true
+    },
+    "adaptive": {
+      "frames": 8,
+      "visual_tokens": 836,
+      "predicted": "C",
+      "hit": true
+    },
+    "matched": {
+      "frames": 8,
+      "visual_tokens": 836,
+      "predicted": "C",
+      "hit": true
+    }
+  },
+  {
+    "video": "1054717541_1047368344_1",
+    "row": 1253,
+    "dim": "order",
+    "correct": "A",
+    "fixed8": {
+      "frames": 8,
+      "visual_tokens": 836,
+      "predicted": "A",
+      "hit": true
+    },
+    "adaptive": {
+      "frames": 16,
+      "visual_tokens": 960,
+      "predicted": "A",
+      "hit": true
+    },
+    "matched": {
+      "frames": 16,
+      "visual_tokens": 960,
+      "predicted": "A",
+      "hit": true
+    }
+  },
+  {
+    "video": "1057447372",
+    "row": 1169,
+    "dim": "attribute_change",
+    "correct": "B",
+    "fixed8": {
+      "frames": 8,
+      "visual_tokens": 800,
+      "predicted": "B",
+      "hit": true
+    },
+    "adaptive": {
+      "frames": 6,
+      "visual_tokens": 600,
+      "predicted": "B",
+      "hit": true
+    },
+    "matched": {
+      "frames": 6,
+      "visual_tokens": 600,
+      "predicted": "B",
+      "hit": true
+    }
+  },
+  {
+    "video": "1059462749_concat_1",
+    "row": 971,
+    "dim": "speed",
+    "correct": "A",
+    "fixed8": {
+      "frames": 8,
+      "visual_tokens": 840,
+      "predicted": "A",
+      "hit": true
+    },
+    "adaptive": {
+      "frames": 14,
+      "visual_tokens": 1001,
+      "predicted": "A",
+      "hit": true
+    },
+    "matched": {
+      "frames": 14,
+      "visual_tokens": 1001,
+      "predicted": "A",
+      "hit": true
+    }
+  },
+  {
+    "video": "1062609286",
+    "row": 662,
+    "dim": "attribute_change",
+    "correct": "C",
+    "fixed8": {
+      "frames": 8,
+      "visual_tokens": 836,
+      "predicted": "C",
+      "hit": true
+    },
+    "adaptive": {
+      "frames": 6,
+      "visual_tokens": 627,
+      "predicted": "C",
+      "hit": true
+    },
+    "matched": {
+      "frames": 6,
+      "visual_tokens": 627,
+      "predicted": "C",
+      "hit": true
+    }
+  },
+  {
+    "video": "1067268406_1067427023_1",
+    "row": 1361,
+    "dim": "order",
+    "correct": "A",
+    "fixed8": {
+      "frames": 8,
+      "visual_tokens": 836,
+      "predicted": "A",
+      "hit": true
+    },
+    "adaptive": {
+      "frames": 16,
+      "visual_tokens": 960,
+      "predicted": "A",
+      "hit": true
+    },
+    "matched": {
+      "frames": 16,
+      "visual_tokens": 960,
+      "predicted": "A",
+      "hit": true
+    }
+  },
+  {
+    "video": "1073831006_reverse",
+    "row": 806,
+    "dim": "direction",
+    "correct": "A",
+    "fixed8": {
+      "frames": 8,
+      "visual_tokens": 800,
+      "predicted": "B",
+      "hit": false
+    },
+    "adaptive": {
+      "frames": 10,
+      "visual_tokens": 1000,
+      "predicted": "B",
+      "hit": false
+    },
+    "matched": {
+      "frames": 10,
+      "visual_tokens": 1000,
+      "predicted": "B",
+      "hit": false
+    }
+  },
+  {
+    "video": "1077275024",
+    "row": 1523,
+    "dim": "action",
+    "correct": "C",
+    "fixed8": {
+      "frames": 8,
+      "visual_tokens": 836,
+      "predicted": "C",
+      "hit": true
+    },
+    "adaptive": {
+      "frames": 8,
+      "visual_tokens": 836,
+      "predicted": "C",
+      "hit": true
+    },
+    "matched": {
+      "frames": 8,
+      "visual_tokens": 836,
+      "predicted": "C",
+      "hit": true
+    }
+  },
+  {
+    "video": "1081092839_reverse",
+    "row": 725,
+    "dim": "direction",
+    "correct": "B",
+    "fixed8": {
+      "frames": 8,
+      "visual_tokens": 880,
+      "predicted": "A",
+      "hit": false
+    },
+    "adaptive": {
+      "frames": 6,
+      "visual_tokens": 660,
+      "predicted": "A",
+      "hit": false
+    },
+    "matched": {
+      "frames": 6,
+      "visual_tokens": 660,
+      "predicted": "A",
+      "hit": false
+    }
+  },
+  {
+    "video": "1084153195_reverse",
+    "row": 722,
+    "dim": "direction",
+    "correct": "C",
+    "fixed8": {
+      "frames": 8,
+      "visual_tokens": 880,
+      "predicted": "A",
+      "hit": false
+    },
+    "adaptive": {
+      "frames": 16,
+      "visual_tokens": 960,
+      "predicted": "C",
+      "hit": true
+    },
+    "matched": {
+      "frames": 16,
+      "visual_tokens": 960,
+      "predicted": "A",
+      "hit": false
+    }
+  },
+  {
+    "video": "1086820415_concat_1",
+    "row": 1025,
+    "dim": "speed",
+    "correct": "A",
+    "fixed8": {
+      "frames": 8,
+      "visual_tokens": 840,
+      "predicted": "A",
+      "hit": true
+    },
+    "adaptive": {
+      "frames": 10,
+      "visual_tokens": 1050,
+      "predicted": "A",
+      "hit": true
+    },
+    "matched": {
+      "frames": 10,
+      "visual_tokens": 1050,
+      "predicted": "A",
+      "hit": true
+    }
+  },
+  {
+    "video": "1091090295",
+    "row": 650,
+    "dim": "order",
+    "correct": "A",
+    "fixed8": {
+      "frames": 8,
+      "visual_tokens": 836,
+      "predicted": "C",
+      "hit": false
+    },
+    "adaptive": {
+      "frames": 6,
+      "visual_tokens": 627,
+      "predicted": "C",
+      "hit": false
+    },
+    "matched": {
+      "frames": 6,
+      "visual_tokens": 627,
+      "predicted": "C",
+      "hit": false
+    }
+  },
+  {
+    "video": "1093719871",
+    "row": 563,
+    "dim": "attribute_change",
+    "correct": "C",
+    "fixed8": {
+      "frames": 8,
+      "visual_tokens": 836,
+      "predicted": "D",
+      "hit": false
+    },
+    "adaptive": {
+      "frames": 6,
+      "visual_tokens": 627,
+      "predicted": "D",
+      "hit": false
+    },
+    "matched": {
+      "frames": 6,
+      "visual_tokens": 627,
+      "predicted": "D",
+      "hit": false
+    }
+  },
+  {
+    "video": "1096238125_concat_0",
+    "row": 1031,
+    "dim": "speed",
+    "correct": "C",
+    "fixed8": {
+      "frames": 8,
+      "visual_tokens": 840,
+      "predicted": "C",
+      "hit": true
+    },
+    "adaptive": {
+      "frames": 16,
+      "visual_tokens": 1056,
+      "predicted": "C",
+      "hit": true
+    },
+    "matched": {
+      "frames": 16,
+      "visual_tokens": 1056,
+      "predicted": "C",
+      "hit": true
+    }
+  },
+  {
+    "video": "1099360359",
+    "row": 554,
+    "dim": "speed",
+    "correct": "D",
+    "fixed8": {
+      "frames": 8,
+      "visual_tokens": 836,
+      "predicted": "B",
+      "hit": false
+    },
+    "adaptive": {
+      "frames": 8,
+      "visual_tokens": 836,
+      "predicted": "B",
+      "hit": false
+    },
+    "matched": {
+      "frames": 8,
+      "visual_tokens": 836,
+      "predicted": "B",
+      "hit": false
+    }
+  },
+  {
+    "video": "1100350201",
+    "row": 695,
+    "dim": "order",
+    "correct": "C",
+    "fixed8": {
+      "frames": 8,
+      "visual_tokens": 836,
+      "predicted": "C",
+      "hit": true
+    },
+    "adaptive": {
+      "frames": 4,
+      "visual_tokens": 418,
+      "predicted": "C",
+      "hit": true
+    },
+    "matched": {
+      "frames": 4,
+      "visual_tokens": 418,
+      "predicted": "C",
+      "hit": true
+    }
+  },
+  {
+    "video": "1108398787",
+    "row": 593,
+    "dim": "action",
+    "correct": "B",
+    "fixed8": {
+      "frames": 8,
+      "visual_tokens": 800,
+      "predicted": "B",
+      "hit": true
+    },
+    "adaptive": {
+      "frames": 16,
+      "visual_tokens": 1024,
+      "predicted": "B",
+      "hit": true
+    },
+    "matched": {
+      "frames": 16,
+      "visual_tokens": 1024,
+      "predicted": "B",
+      "hit": true
+    }
+  },
+  {
+    "video": "23391142_reverse",
+    "row": 779,
+    "dim": "direction",
+    "correct": "C",
+    "fixed8": {
+      "frames": 8,
+      "visual_tokens": 880,
+      "predicted": "D",
+      "hit": false
+    },
+    "adaptive": {
+      "frames": 16,
+      "visual_tokens": 960,
+      "predicted": "D",
+      "hit": false
+    },
+    "matched": {
+      "frames": 16,
+      "visual_tokens": 960,
+      "predicted": "D",
+      "hit": false
+    }
+  }
+]

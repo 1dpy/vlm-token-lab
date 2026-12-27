@@ -15,7 +15,7 @@ python -m vlm_lab.studio --check
 python -m vlm_lab.studio --open
 ~~~
 
-第一条命令检查实验用权重、Python 依赖和 CUDA 可用性。第二条在本机启动服务并打开浏览器。若浏览器没有自动打开，复制控制台中的地址。默认用 8766 端口，旧版仍在使用该端口时启动器会尝试 8767，也可指定 --port 0。第一次提问才加载权重，图片模型可能要几十秒。结束时点击页脚的“退出本机服务”或在启动窗口按 Ctrl+C。
+第一条命令检查实验用权重、Python 依赖和 CUDA 可用性。第二条在本机启动服务并打开浏览器。若浏览器没有自动打开，复制控制台中的地址。默认用 8766 端口，旧版仍在使用该端口时启动器会尝试 8767 和 8768，也可指定 --port 0。第一次提问才加载权重，图片模型可能要几十秒。结束时点击页脚的“退出本机服务”或在启动窗口按 Ctrl+C。
 
 新电脑先按[图像环境说明](replicate.md)准备 Python 3.12、CUDA 版 PyTorch 及 LLaVA。再安装 requirements-media.txt，按[视频环境说明](07-replicate.md)准备 SmolVLM2。图像和视频权重分别放在 models/llava 与 models/video。自己的文件可直接上传，缺少 GQA 与 TempCompass 示例文件时，载入示例按钮会隐藏。切换图片与视频后，提交下一次推理会卸载前一个模型。
 

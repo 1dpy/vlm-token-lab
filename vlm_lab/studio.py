@@ -15,11 +15,12 @@ import webbrowser
 
 from PIL import ImageOps
 
-from .studio_io import LIMITS, MODES, SAMPLES, InvalidMedia, decode, sample, validate
+from .studio_io import LIMITS, MODES, SAMPLES, InvalidMedia, decode, decode_video, sample, validate
 from .chat_io import MAX_METADATA, unpack
+from .visual_help import crop_image
 from .get_qwen import available as chat_ready
 
-VERSION = "vlm-token-lab-chat-1"
+VERSION = "vlm-token-lab-chat-2"
 
 
 def preview(image,kind):
@@ -39,6 +40,7 @@ class Studio:
     def __init__(self, engine=None):
         self.engine = engine
         self.decoded = None
+        self.adaptive = None
         self.token = secrets.token_urlsafe(24)
         self.lock = threading.Lock()
         self.stage = "idle"
@@ -46,6 +48,7 @@ class Studio:
 
     def clear(self):
         self.decoded = None
+        self.adaptive = None
         if self.engine is not None:
             self.engine.clear(unload=True)
 
@@ -55,19 +58,34 @@ class Studio:
         page = page.replace("/*CHAT_CSS*/",Path(__file__).with_name("chat.css").read_text(encoding="utf8"))
         page = page.replace("/*CHAT_JS*/",Path(__file__).with_name("chat.js").read_text(encoding="utf8"))
         page = page.replace("__LAB_TOKEN__",self.token).replace("/*SAMPLES*/null",json.dumps(available))
+        page=page.replace("/*ADAPTIVE*/false","true")
         return page.replace("/*CHAT_READY*/false",json.dumps(chat_ready())).encode()
 
     def chat(self, data, kind, turn, emit):
         self.stage = "decode"
         emit(dict(event="stage",stage=self.stage))
         digest = hashlib.sha256(data).hexdigest()
-        if kind=="video" and self.decoded and self.decoded[0]==digest:
-            _,frames,times,_ = self.decoded
-        else:
+        start=time.perf_counter()
+        analysis=None
+        turn=turn.copy()
+        if kind=="video":
             self.decoded = None
+            hit=bool(self.adaptive and self.adaptive[0]==digest)
+            if not hit:
+                self.adaptive=None
+                def progress(n):
+                    emit(dict(event="stage",stage="scan",frames=n))
+                frames,times,analysis=decode_video(data,adaptive=True,progress=progress)
+                self.adaptive=digest,frames,times,analysis
+            _,frames,times,analysis=self.adaptive
+            digest=("adaptive",digest)
+        else:
+            self.adaptive=self.decoded=None
             frames,times = decode(kind,data)
-            if kind=="video" and sum(f.width*f.height for f in frames)<=16_800_000:
-                self.decoded = digest,frames,times,[preview(f,kind) for f in frames]
+            original=frames[0].size
+            frames[0],turn["roi"]=crop_image(frames[0],turn.get("roi"))
+            digest=(digest,tuple(turn["roi"] or []))
+        decode_ms=(time.perf_counter()-start)*1000
         self.stage = "load"
         emit(dict(event="stage",stage=self.stage))
         if self.engine is None:
@@ -78,11 +96,19 @@ class Studio:
         emit(dict(event="stage",stage="encode"))
         result = self.engine.chat(kind,frames,times,digest,turn,emit)
         result["loaded"] = loaded
+        result["decode_ms"]=round(decode_ms,2)
+        if analysis:
+            result["sampling"]=analysis
+            result["sample_hit"]=hit
+            result["thumbs"]=[chat_preview(f,168) for f in frames]
+        else:
+            result["original_size"]=original
         if turn["compare"]:
             result["photos"] = [chat_preview(f) for f in frames]
         emit(dict(event="done",result=result))
 
     def predict(self, data, kind, mode, question, reuse, replay=False):
+        self.adaptive=None
         text,choices = validate(kind,mode,question)
         self.stage = "decode"
         digest = hashlib.sha256(data).hexdigest()
@@ -114,10 +140,10 @@ class Studio:
         return result
 
 
-def chat_preview(image):
+def chat_preview(image,edge=680):
     # Qwen resizes with the aspect ratio retained, without square padding.
     view = image.copy()
-    view.thumbnail((680,680))
+    view.thumbnail((edge,edge))
     buf = BytesIO()
     view.save(buf,"JPEG",quality=86)
     return "data:image/jpeg;base64,"+base64.b64encode(buf.getvalue()).decode("ascii")
@@ -319,7 +345,7 @@ def main():
         print(f"OK | {torch.cuda.get_device_name()} | PyTorch {torch.__version__} | PyAV {av.__version__}")
         print("Qwen chat:","ready" if chat_ready() else "optional model missing")
         return
-    ports = [8766,8767] if args.open and args.port==8766 else [args.port]
+    ports = [8766,8767,8768] if args.open and args.port==8766 else [args.port]
     if args.open:
         for port in ports:
             if port and running(port):

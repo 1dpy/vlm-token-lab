@@ -66,23 +66,25 @@ def decode_image(data):
         raise InvalidMedia("无法读取这张图片，请使用 JPEG、PNG 或静态 WebP。") from e
 
 
-def positions(stamps):
+def positions(stamps,count=8):
     import numpy as np
     t = np.array(stamps,dtype=float)
-    if len(t)<8 or not np.isfinite(t).all() or np.any(np.diff(t)<=0):
-        raise InvalidMedia("视频需要至少 8 帧，且时间戳必须递增。")
+    if count<2 or len(t)<count or not np.isfinite(t).all() or np.any(np.diff(t)<=0):
+        raise InvalidMedia(f"视频需要至少 {count} 帧，且时间戳必须递增。")
     t -= t[0]
     if t[-1]>MAX_SECONDS+.001:
         raise InvalidMedia(f"请截取 {MAX_SECONDS} 秒以内的片段。")
-    targets = np.linspace(0, t[-1], 8)
+    targets = np.linspace(0, t[-1], count)
     pick = np.argmin(abs(targets[:,None]-t[None,:]),axis=1)
-    if len(set(pick))<8:
-        pick = np.linspace(0,len(t)-1,8).round().astype(int)
+    if len(set(pick))<count:
+        pick = np.linspace(0,len(t)-1,count).round().astype(int)
     return pick.tolist(), t[pick].tolist()
 
 
-def decode_video(data):
+def decode_video(data, *, adaptive=False, progress=None, uniform_count=8):
     import av
+    if adaptive:
+        from .keyframes import fingerprint, select
     if data[4:8] == b"ftyp":
         fmt = "mov"
     elif data.startswith(b"\x1aE\xdf\xa3"):
@@ -95,6 +97,7 @@ def decode_video(data):
 
     try:
         stamps = []
+        features = []
         pixels = 0
         with open_stream() as movie:
             if not movie.streams.video:
@@ -114,7 +117,14 @@ def decode_video(data):
                 if pixels>2_000_000_000:
                     raise InvalidMedia("视频解码量太大，请截短或改用 720p。")
                 stamps.append(stamp)
-        pick, times = positions(stamps)
+                if adaptive:
+                    features.append(fingerprint(frame))
+                    if progress and i%100==0:
+                        progress(i+1)
+        if adaptive:
+            pick,times,analysis=select(stamps,features)
+        else:
+            pick, times = positions(stamps,uniform_count)
         frames = []
         with open_stream() as movie:
             for i, frame in enumerate(movie.decode(video=0)):
@@ -123,10 +133,16 @@ def decode_video(data):
                     angle = getattr(frame, "rotation", 0) % 360
                     if angle in (90,180,270):
                         image = image.rotate(angle, expand=True)
+                    if adaptive:
+                        image.thumbnail((1024,1024))
                     frames.append(image)
-        if len(frames)!=8:
+        if len(frames)!=len(pick):
             raise InvalidMedia("视频解码不完整，请换一个文件。")
+        if adaptive:
+            return frames,times,analysis
         return frames, times
+    except (InterruptedError,ConnectionError,TimeoutError):
+        raise
     except InvalidMedia:
         raise
     except (ValueError, OSError, av.error.FFmpegError, OverflowError) as e:

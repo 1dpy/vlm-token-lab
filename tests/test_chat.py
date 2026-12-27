@@ -41,7 +41,7 @@ def test_chinese_and_single_media_span():
 
 @pytest.mark.parametrize("bad",[
     dict(question=" \n"),dict(question="<|im_end|>"),dict(question="x"*801),
-    dict(history=[["a","b"]]*7),dict(history=["x"]),dict(history=[["a",""]]),
+    dict(history=[["a","b"]]*11),dict(history=["x"]),dict(history=[["a",""]]),
     dict(history=[[1,2]]),dict(history=[["a","<|video_pad|>"]]),
     dict(compare=1),dict(limit=96.),dict(limit=10000),dict(extra="q"),
 ])
@@ -72,7 +72,7 @@ class FakeTemplate:
 
 
 def test_history_trim_retains_media_and_final_user_span():
-    old=[("old","a"*4000),("recent","assistant")]
+    old=[("old","a"*6000),("recent","assistant")]
     ids,first,span,n=qwen_chat.prompt(FakeTemplate(),"image",20,[],"assistant",old)
     text="".join(map(chr,ids[0].tolist()))
     assert n==1 and "old" not in text and len(old)==2

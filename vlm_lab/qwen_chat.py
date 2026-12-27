@@ -19,9 +19,11 @@ from .get_qwen import MODEL, available
 from .llava import capture, shrink
 from .studio_io import InvalidMedia
 from .temporal import residuals
+from .visual_help import (ACTION, choose_tool, evidence_text, grounding_request, make_reader,
+                          parse_boxes, place, read_words, referent, relative_hint)
 
 SCORE_LAYER, CUT = 4, 16
-CONTEXT = 3584
+CONTEXT = 4608
 MODEL_NAME = "Qwen2.5-VL-3B-Instruct · NF4"
 
 
@@ -39,13 +41,14 @@ class Visual:
 
 def media_batch(proc, kind, frames):
     video = kind=="video"
-    if len(frames)!=(8 if video else 1) or any(f.size!=frames[0].size for f in frames):
+    valid=(4<=len(frames)<=16 and len(frames)%2==0) if video else len(frames)==1
+    if not valid or any(f.size!=frames[0].size for f in frames):
         raise InvalidMedia("请使用分辨率固定的图片或视频。")
     w,h = frames[0].size
     if max(w,h)>40*min(w,h):
         raise InvalidMedia("画面过窄，请先裁剪到常规宽高比。")
     # Limit the visual length before the vision encoder sees a UHD input.
-    max_area = (160 if video else 672)*28*28
+    max_area = (min(224,2240//len(frames)) if video else 1120)*28*28
     min_area = (72 if video else 384)*28*28
     opts = dict(return_tensors="pt", min_pixels=min_area, max_pixels=max_area)
     if video:
@@ -54,13 +57,13 @@ def media_batch(proc, kind, frames):
     return proc.image_processor(images=frames, **opts)
 
 
-def prompt(proc, kind, count, times, question, history):
+def prompt(proc, kind, count, times, question, history, notes=""):
     """Insert the visual span once, even after dropping old turns to fit the context."""
     marker = proc.image_token if kind=="image" else proc.video_token
     code = proc.image_token_id if kind=="image" else proc.video_token_id
     history = list(history)
     while True:
-        text = proc.apply_chat_template(messages(kind,question,history,times),
+        text = proc.apply_chat_template(messages(kind,question,history,times,notes),
                                         tokenize=False,add_generation_prompt=True)
         if text.count(marker)!=1:
             raise InvalidMedia("素材占位符数量异常，请新建对话。")
@@ -69,6 +72,9 @@ def prompt(proc, kind, count, times, question, history):
         if len(enc.input_ids)<=CONTEXT:
             break
         if not history:
+            if len(notes)>300:
+                notes=notes[:300]
+                continue
             raise InvalidMedia("问题太长，请缩短后再试。")
         history.pop(0)
     first = enc.input_ids.index(code)
@@ -142,6 +148,7 @@ class QwenChat:
             quantization_config=cfg,attn_implementation="sdpa").eval()
         self.model = self.net.model
         self.lm = self.model.language_model
+        self.reader = None
         if (len(self.lm.layers)!=36 or self.lm.has_sliding_layers
                 or self.lm.config._attn_implementation!="sdpa"
                 or self.net.config.vision_config.spatial_merge_size!=2):
@@ -154,7 +161,7 @@ class QwenChat:
         thw = batch[kind+"_grid_thw"]
         t,h,w = map(int,thw[0])
         grid = (t,h//2,w//2)
-        if t!=(1 if kind=="image" else 4) or not 1<=np.prod(grid)<=800:
+        if t!=(1 if kind=="image" else len(frames)//2) or not 1<=np.prod(grid)<=1320:
             raise InvalidMedia("素材分辨率超出当前模型的处理范围。")
         if kind=="image":
             values, = self.model.get_image_features(batch.pixel_values.cuda(), thw.cuda())
@@ -246,8 +253,53 @@ class QwenChat:
         emit(dict(event="text",target=target,text=text))
         return info
 
+    def prepare(self,visual,kind,times,question,history,notes):
+        ids,first,span,used=prompt(self.proc,kind,len(visual.values),times,question,history,notes)
+        pos=position_ids(self.model,ids,kind,visual.thw,times,first,visual.grid).cuda()
+        ids=ids.cuda()
+        embeds=self.lm.embed_tokens(ids)
+        embeds[0,first:first+len(visual.values)]=visual.values.to(embeds.dtype)
+        return (ids,embeds,pos,first,span,visual),used
+
+    def assist(self,tool,image,visual,question,history,roi,notes,memo,emit):
+        if tool=="read":
+            emit(dict(event="stage",stage="read"))
+            if "words" not in memo:
+                try:
+                    if self.reader is None:
+                        self.reader=make_reader()
+                    memo["words"]=read_words(self.reader,image,roi)
+                except (ImportError,OSError) as exc:
+                    print("OCR unavailable:",type(exc).__name__,flush=True)
+                    return [],"未安装文字识别组件，本轮由千问直接读图。"
+                except (ValueError,RuntimeError) as exc:
+                    print("OCR failed:",type(exc).__name__,flush=True)
+                    return [],"文字识别未完成，本轮由千问直接读图。"
+            rows=memo["words"]
+            return rows,"" if rows else "未识别到清晰文字，可框选局部后重试。"
+        if tool not in ("locate","scene"):
+            return [],""
+        def progress(_=None):
+            emit(dict(event="stage",stage=tool))
+        progress()
+        request=grounding_request(tool,question)
+        if tool=="locate" and ACTION.search(question):
+            name_prompt=("用户问“"+question+"”。结合画面，用户要用手操作哪个物体的哪个部件？"
+                         "仅输出一个包含所属物体和部件的简短名称。")
+            args,_=self.prepare(visual,"image",[0.],name_prompt,history[-2:],notes)
+            name=self.answer(*args,20,False,progress)["text"].strip("。 \n")
+            if 1<len(name)<=24 and "<|" not in name:
+                request="请定位图中的"+name+"，输出格式为 JSON 列表，每项包含 bbox_2d 和 label。"
+        independent=request.startswith("请定位图中的") or tool=="scene"
+        args,_=self.prepare(visual,"image",[0.],request,[] if independent else history[-3:],
+                            "" if independent else notes)
+        raw=self.answer(*args,156 if tool=="scene" else 90,False,progress)
+        boxes=parse_boxes(raw["text"],visual.grid,roi)
+        return boxes,"" if boxes else "模型没有给出有效位置，可拖框指定区域。"
+
     @torch.inference_mode()
-    def chat(self,kind,frames,times,question,history,limit,compare,memo,emit):
+    def chat(self,kind,frames,times,question,history,limit,compare,memo,emit,
+             mode="auto",roi=None,reply=None,subject=None,parent_box=None):
         torch.cuda.reset_peak_memory_stats()
         cached = "visual" in memo
         t = stamp()
@@ -255,16 +307,42 @@ class QwenChat:
             memo["visual"] = self.encode(kind,frames)
         visual = memo["visual"]
         vision_ms = (stamp()-t)*1000
-        ids,first,span,used = prompt(self.proc,kind,len(visual.values),times,question,history)
-        pos = position_ids(self.model,ids,kind,visual.thw,times,first,visual.grid).cuda()
-        ids = ids.cuda()
-        embeds = self.lm.embed_tokens(ids)
-        embeds[0,first:first+len(visual.values)] = visual.values.to(embeds.dtype)
+        tool=choose_tool(mode,question,[reply] if reply else history) if kind=="image" else "plain"
+        notes=[]
+        if roi:
+            notes.append("本轮仅看用户框选的局部，位于原图"+place(roi)+"。此前回答可能来自其他区域。")
+        if reply:
+            notes.append("用户明确引用了这一轮，优先用它理解本轮代词。问题为“"+
+                         reply[0][:320]+"”，当时的回答为“"+reply[1][:500]+"”。")
+        start=stamp()
+        resolved=referent(question,subject) if not roi and tool=="locate" else question
+        boxes,warning=self.assist(tool,frames[0],visual,resolved,history,roi,
+                                  "\n".join(notes),memo,emit)
+        assist_ms=(stamp()-start)*1000
+        # Keep the matched comparison free of hints decoded from a full-model
+        # pass. OCR and boxes are still available for visual inspection.
+        relation=""
+        if boxes and not compare:
+            notes.append(evidence_text(boxes,question,tool))
+            if resolved!=question:
+                notes.append("上文指向的物体是"+subject+"。请按“"+resolved+"”理解本轮问题。")
+                if parent_box and len(boxes)==1:
+                    relation=relative_hint(parent_box,boxes[0],subject)
+                    notes.append(relation)
+            if tool=="locate" and ACTION.search(question) and len(boxes)==1:
+                target=boxes[0]
+                notes.append("需要操作的部件候选为"+target["text"]+"，在画面"+place(target["box"])+
+                             "。请指出要触碰的部件名和它所在的画面区域，不要猜测手的起始位置或移动方向。")
+        if tool=="scene":
+            notes.append("先分清用户问到的对象，再按它们的位置、动作或遮挡关系组织回答，避免混淆同类物体。")
+        args,used=self.prepare(visual,kind,times,question,history,"\n".join(notes))
         out = dict(model=MODEL_NAME,grid=visual.grid,count=len(visual.values),context=used,
-                   times=times,kind=kind,vision_ms=round(vision_ms,2),cache_hit=cached)
+                   times=times,kind=kind,vision_ms=round(vision_ms,2),cache_hit=cached,
+                   tool=tool,boxes=boxes,warning=warning,roi=roi,assist_ms=round(assist_ms,2),
+                   used_hints=bool(boxes and not compare),relation=relation)
         for short in ([False,True] if compare else [False]):
             key = "compact" if short else "full"
             emit(dict(event="stage",stage=key))
-            out[key] = self.answer(ids,embeds,pos,first,span,visual,limit,short,emit)
+            out[key] = self.answer(*args,limit,short,emit)
         out["peak_mib"] = round(torch.cuda.max_memory_allocated()/2**20,1)
         return out
