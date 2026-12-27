@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>压缩时机与推理耗时 | VLM Token Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.65 "Segoe UI","Microsoft YaHei UI",sans-serif;color:#1c2039;background:#f4f5fa;font-variant-numeric:tabular-nums}header{background:#191c36;color:white;padding:22px 0 65px}main,header>div{width:min(1130px,92%);margin:auto}
+nav,.row,button,.tabs,.filter,footer,.strip{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav,.row,footer,.strip{justify-content:space-between}
+nav{font-size:18px;font-weight:700;letter-spacing:-.5px}nav b{color:#ffc470}nav span{font:13px Consolas,monospace;letter-spacing:.05em;color:#c2c5e3}h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,3.2vw,40px);letter-spacing:-1.3px;margin:30px 0 5px;line-height:1.36}header p{color:#c4c9ea;max-width:720px}main{margin-top:-36px}
+section{background:white;border:1px solid #e1e4f1;border-radius:17px;padding:24px 28px;margin-bottom:18px;box-shadow:0 5px 20px #18193406;min-width:0}
+button,select,input{font:inherit;font-size:14px;border:1px solid #d8daeb;color:inherit;background:white;padding:8px 14px;border-radius:9px;cursor:pointer;max-width:100%}button{justify-content:center;font-weight:600}button:hover,select:hover{border-color:#6450cc;color:#4435ac}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #d97930;outline-offset:2px}
+.tabs{gap:4px;background:#f0f1f8;padding:4px;border-radius:12px}.tabs button{background:none;border:0;padding:9px 22px}.tabs [aria-pressed=true]{background:#5444cc;color:white;box-shadow:0 2px 6px #5243d322}
+.layout{display:grid;grid-template-columns:1.35fr 1fr;gap:36px;align-items:center;margin:23px 0 14px}h2{font-size:20px;letter-spacing:-.4px}h3{font-size:16px}
+small,footer,p{color:#626a82}small,footer{font-size:13px}footer{margin:16px 0 40px}
+.flow{border-radius:12px;padding:22px 23px;background:#f3f1ff}.flow strong{font-size:30px;color:#4838b3;letter-spacing:-.75px}.flow p{color:#48496e;margin:6px 0 0}
+.bar{display:grid;grid-template-columns:108px 1fr 95px;align-items:center;gap:12px;margin:14px 0;font-size:14px}.bar b{text-align:right}.track{background:#f2f3f8;border-radius:5px}.track i{display:block;border-radius:5px;background:#8793b1;height:17px}.bar:last-child .track i{background:#5544d6}.bar:nth-child(3) .track i{background:#e69d61}
+.scroll{overflow:auto;max-height:420px;margin:15px 0 10px}table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;white-space:nowrap}
+th,td{padding:10px;border-bottom:1px solid #e8e9f1}th{background:#f6f7fb;color:#535d79;font-weight:600;position:sticky;top:0}td:first-child,th:first-child{text-align:left}tbody tr:last-child td{border-bottom:0}
+.ok{color:#0c7359}.err{color:#ae4618}#summary tbody tr:last-child{font-weight:700;color:#4838b3}#summary td{font-size:15px}.strip{gap:12px;margin-top:14px}.filter{gap:8px}input{cursor:text;max-width:156px}
+#export{color:#493cb4;background:#f4f3fd}.facts{display:grid;grid-template-columns:1fr 1fr;gap:30px;border-top:1px solid #e6e7f1;padding-top:16px;margin-top:18px}.facts p{margin-top:4px;font-size:14px;line-height:1.8}
+[hidden]{display:none!important}@media(max-width:810px){.layout,.facts{grid-template-columns:1fr;gap:16px}.layout{margin-top:20px}.bar{grid-template-columns:95px 1fr 84px;gap:8px;font-size:13px}section{padding:19px}.flow strong{font-size:24px}header{padding-bottom:58px}nav span{font-size:11px}.tabs button{padding:9px 14px}header p{font-size:14px}h1{margin:25px 0 9px}.flow{padding:15px 18px}body{font-size:14px}}
+@media(max-width:520px){section{padding:15px}main,header>div{width:93%}.tabs{width:100%}.tabs button{flex:1}nav{font-size:16px}.scroll td,.scroll th{padding:8px;font-size:13px}#summary td{font-size:13px}input,select{font-size:13px;padding:8px}#source{width:100%}.bar{grid-template-columns:83px 1fr 78px;gap:5px}h2{font-size:18px}.filter{width:100%}.filter input{flex:1;min-width:80px}.facts{gap:12px}}
+</style>
+<header><div><nav><div>VLM Token Lab <b> / 14</b></div><span>RTX 4060 LAPTOP GPU</span></nav><h1>同一批问题，压缩后表现如何？</h1><p>图片比较压缩深度，视频比较探测次数和邻域搜索。所有结果来自本机实测，可按题号或视频逐轮查看。</p></div></header>
+<main><section>
+<div class="row"><div class="tabs"><button id="image">图像问答</button><button id="video">视频问答</button></div><select id="source" aria-label="样本组"><option value="image">GQA 原组　128 张图 / 256 题</option><option value="hold">GQA 追加组　32 张图 / 64 题</option></select><small id="vlabel" hidden>TempCompass　120 个视频 / 500 题</small></div>
+<div class="layout" aria-live="polite"><div id="bars"></div><div class="flow"><strong id="highlight"></strong><p id="lead"></p></div></div>
+<div id="summary" class="scroll"></div><small id="protocol"></small><div id="facts" class="facts"></div>
+</section>
+<section><div class="row"><h2 id="recordTitle"></h2><button id="export">导出当前记录 ↓</button></div>
+<div class="strip"><div class="filter" id="filters"><select id="change" aria-label="答案变化"><option value="gain">延后融合改对</option><option value="loss">延后融合改错</option><option value="pos">全部方位短答</option><option value="all">全部问题</option></select><input id="search" placeholder="查找题号或图号" aria-label="题号或图号"></div><select id="clip" hidden aria-label="选择视频"></select><small id="count"></small></div>
+<div id="detail" class="scroll"></div><small id="hint"></small></section>
+<footer>数据来自 GQA 和 TempCompass。计时从已解码输入开始，排除权重加载、文件解码和首次建图。</footer></main>
+<script>
+const d=/*RECORDS*/null, $=id=>document.getElementById(id),fmt=(x,n=2)=>Number(x).toFixed(n),pct=x=>fmt(100*x)+'%',video=()=>tab==='video';
+let tab='image',data=[],labels=[];
+const vnames={full:'全量',project:'四次探测',fixed:'四次定额',quick:'单次探测',local:'单次加邻接表'},inames={full:'全量',adaptive:'第 4 层删除',fusion:'第 4 层融合',late_drop:'第 16 层删除',late:'第 16 层融合'};
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function table(id,head,rows){
+ $(id).innerHTML='<table><thead><tr>'+head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td class="'+(String(x).startsWith('✓')?'ok':String(x).startsWith('×')?'err':'')+'">'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';$(id).scrollTop=0
+}
+function bar(label,x,upper,value){return '<div class="bar"><span>'+label+'</span><div class="track"><i style="width:'+x*100/upper+'%"></i></div><b>'+value+'</b></div>'}
+function draw(){
+ let v=video(),a=d[tab],b=a.methods,t=a.timing,hold=tab==='hold';
+ $('image').setAttribute('aria-pressed',!v);$('video').setAttribute('aria-pressed',v);$('source').hidden=$('filters').hidden=v;$('clip').hidden=$('vlabel').hidden=!v;
+ const keys=v?['full','project','quick','local']:['full','fusion','late'];
+ $('bars').innerHTML='<h2>'+(v?'每次作答的中位耗时':'相同图片上的答对数')+'</h2>'+keys.map(k=>v?bar(vnames[k],t[k].ms,210,fmt(t[k].ms)+' ms'):bar(inames[k],b[k].correct,a.n,b[k].correct+' / '+a.n)).join('');
+ $('highlight').textContent=v?'配对耗时降低 '+pct(1-t.local.full.ratio):'多答对 '+(b.late.correct-b.fusion.correct)+' 题';
+ let c=a.comparisons[v?'local-full':'late-fusion'];
+ $('lead').textContent=v?'12 个视频的配对中位耗时都低于全量。500 题中，单次探测相对全量改对 '+c.gain+' 题，改错 '+c.loss+' 题。':'从第 4 层移到第 16 层，保留位置不变。延后融合改对 '+c.gain+' 题，改错 '+c.loss+' 题。'+a.position.n+' 道方位短答中，答对数从 '+a.position.fusion+' 增加到 '+a.position.late+'。';
+ let names=v?vnames:inames;
+ table('summary',['方案','答对','准确率','平均保留','中位耗时','P90 耗时'],Object.keys(names).filter(k=>b[k]).map(k=>[names[k],b[k].correct,pct(b[k].correct/a.n),fmt(b[k].k),t?.[k]?fmt(t[k][v?'ms':'ttft'])+' ms':'—',t?.[k]?fmt(t[k].p90)+' ms':'—']));
+ $('protocol').textContent=v?'四次定额与单次探测都保留 176 格。四次定额只测答题，未测时延。其余四种配置在相同 12 个视频上各测 8 轮。':hold?'追加组排除了此前研究的 408 张图像。沿用第 16 层和原预算参数，只比较回答。':'同一批 8 道题，每种计时方法各测 3 轮，统计从输入到生成首个标记的耗时。破折号表示该组未参加本轮计时。';
+ const facts=v?[['快在哪里？','单次探测把四次问题与通用提示的比较缩减到一次。相邻位置提前建表，每个位置最多检查 26 个邻格。500 题的选区、连线和候选分数与建表前逐一相同。'],['如何读 7.55%？','先求同一视频、同一轮的耗时比，再依次取轮次与视频的中位数。这个统计量与直接相除表内两个总体中位数的结果不同。']]:[['先选位置，再做压缩','第 4 层确定保留集合。延后方案让所有 576 个视觉标记继续计算 12 层，再缩短序列。原组第 16 层删除与融合的完整回答逐题相同。'],['同分时也要看错题','延后融合与全量答对数相同，两组各有 '+a.comparisons['late-full'].gain+' 题只有自己答对。延后融合相对早期融合的准确率差，按图片重采样的 95% 区间为 '+fmt(c.ci[0])+' 至 '+fmt(c.ci[1])+' 个百分点。']];
+ $('facts').innerHTML=facts.map(([h,s])=>'<div><h3>'+h+'</h3><p>'+s+'</p></div>').join('');
+ $('recordTitle').textContent=v?'逐轮计时':'逐题回答';detail()
+}
+function detail(){
+ if(video()){
+ labels=['视频编号','轮次','配置','准备 / ms','融合 / ms','作答 / ms','总计 / ms','保留','答案'];
+ data=d.video.rows.filter(r=>!$('clip').value||r.source===$('clip').value).map(r=>[r.source,r.trial+1,vnames[r.mode],...[r.prepare,r.mix,r.answer,r.ms].map(x=>fmt(x,3)),r.k,r.pred]);
+ $('hint').textContent='各次均重新编码八帧。总耗时用未舍入的阶段时间计算。'
+ }else{
+ labels=['题号','图像编号','题组','保留','全量','第 4 层融合','第 16 层融合'];
+ let mode=$('change').value,term=$('search').value.trim();
+ data=d[tab].rows.filter(r=>(r[0].includes(term)||r[1].includes(term))&&({gain:!r[5][1]&&r[6][1],loss:r[5][1]&&!r[6][1],pos:!!r[2],all:true})[mode]).map(r=>[r[0],r[1],r[2]?'方位':'其他',r[3],...r.slice(4).map(([s,c])=>(c?'✓ ':'× ')+s)]);
+ $('hint').textContent='✓ 表示回答正确，× 表示回答错误。方位组按参考答案为 left、right、top 或 bottom 划分。'
+ }
+ $('count').textContent=data.length?data.length+' 条记录':'没有匹配的记录';$('export').disabled=!data.length;table('detail',labels,data)
+}
+$('clip').add(new Option('全部视频　384 次计时',''));[...new Set(d.video.rows.map(x=>x.source))].forEach((src,i)=>$('clip').add(new Option('视频 '+(i+1)+'　'+src,src)));
+$('image').onclick=$('source').onchange=()=>{tab=$('source').value;$('search').value='';draw()};$('video').onclick=()=>{tab='video';draw()};
+$('change').onchange=$('clip').onchange=$('search').oninput=detail;
+$('export').onclick=()=>{const csv=[labels,...data].map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));a.download='vlm-14-'+tab+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};draw()
+</script></html>

@@ -25,7 +25,7 @@ def rows(observations):
     ) + '</tbody></table></div>'
 
 
-def build(root,output,image_name,video_name,detail_name=None,fusion_name=None,temporal_name=None,replay_name=None):
+def build(root,output,image_name,video_name,detail_name=None,fusion_name=None,temporal_name=None,replay_name=None,refine_name=None):
     image = load(root/"gqa/summary.json")
     video = load(root/"video-test/summary.json")
     repeat = load(root/"video-recheck/summary.json")
@@ -93,6 +93,14 @@ def build(root,output,image_name,video_name,detail_name=None,fusion_name=None,te
                 f'同样优化后的全量模型为 {speed["fast_full"]["ms"]:.1f} ms。'
                 '逐个查看五种配置和原始测量值。</p></div>'
                 +link(replay_name,"打开加速实验")+'</article>')+detail
+    if refine_name:
+        refined=load(root/"refine/summary.json")
+        speed=refined["video"]["timing"]["local"]["full"]["ratio"]
+        detail=('<article class="details latest"><div><h2>延后压缩和单次探测</h2>'
+                f'<p>固定保留位置，图像答对数从 185 增至 197，追加组从 43 增至 46。'
+                f'视频改用单次探测和邻接表后，相对同样优化的全量模型，配对耗时降低 {(1-speed)*100:.2f}%。'
+                '可按题号核查答案，或逐轮查看 384 次计时。</p></div>'
+                +link(refine_name,"打开最新复测")+'</article>')+detail
     seen = load(root/"image-transfer/geometry.json")
     coverage=load(root/"gqa/diagnostics.json")["coverage"]
     facts = [
@@ -121,5 +129,6 @@ if __name__ == "__main__":
     parser.add_argument("--fusion")
     parser.add_argument("--temporal")
     parser.add_argument("--replay")
+    parser.add_argument("--refine")
     args=parser.parse_args()
-    build(args.root,args.output,args.image,args.video,args.detail,args.fusion,args.temporal,args.replay)
+    build(args.root,args.output,args.image,args.video,args.detail,args.fusion,args.temporal,args.replay,args.refine)

@@ -1,4 +1,4 @@
-"""Recompute six published experiments from numeric records, without running inference."""
+"""Recompute seven published experiments from numeric records, without running inference."""
 import json
 from pathlib import Path
 import subprocess
@@ -20,7 +20,8 @@ def verify():
             ("12","temporal_precision",None),
             ("13","replay_results","dev"),
             ("13","replay_results","fresh"),
-            ("13","replay_results","revisit")]
+            ("13","replay_results","revisit"),
+            ("14","refine_results",None)]
         for number,module,source in jobs:
             args=[sys.executable,"-m","vlm_lab."+module]
             if source:
@@ -39,7 +40,7 @@ def verify():
                 if computed!=reference:
                     raise ValueError("Summary mismatch: "+source)
             print("OK",number,module,source or "",flush=True)
-    print("Six studies checked. No weights or raw media were loaded.")
+    print("Seven studies checked. No weights or raw media were loaded.")
 
 
 if __name__=="__main__":

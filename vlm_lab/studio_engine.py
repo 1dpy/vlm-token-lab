@@ -75,14 +75,18 @@ def run_video(runner, frames, times, question, choices, mode, memo):
     full_ms = shared + (when-start)*1000
     full_total = shared + ms(start)
     start = tick()
-    neutral = runner.prompt(REFERENCE,times)
-    forward = frame_probe(runner,ids,region,v,neutral,memo)
-    reverse = frame_probe(runner,ids,region,v,neutral,memo,True) if mode in ("dual","project") else None
-    chosen = plan("dual" if mode=="project" else mode,v,forward,reverse)
+    if mode == "quick":
+        from .local_probe import choose
+        chosen = choose(v, runner.score(ids, region, v))
+    else:
+        neutral = runner.prompt(REFERENCE,times)
+        forward = frame_probe(runner,ids,region,v,neutral,memo)
+        reverse = frame_probe(runner,ids,region,v,neutral,memo,True) if mode in ("dual","project") else None
+        chosen = plan("dual" if mode=="project" else mode,v,forward,reverse)
     scales=[]
-    if mode=="project":
+    if mode in ("project","quick"):
         from .temporal import mix
-        compressed,scales=mix(v,chosen,mode,diagnostic=True)
+        compressed,scales=mix(v,chosen,"project",diagnostic=True)
     else:
         compressed = apply_plan(v,chosen)
     short = runner.inputs(ids,compressed,chosen.kept)
@@ -133,8 +137,12 @@ def run_image(runner, im, question, mode, memo):
             guide = ImageGuide(memo["neutral"], "joint")
     runner.collect=mode in ("guard","pool","local")
     try:
-        compact = runner.run(im,question,"adaptive" if guide else mode,cfg,design["budget"],
-                             guide=guide,limit=12)
+        if mode in ("late","late_drop"):
+            from .delayed import delayed
+            compact = delayed(runner,im,question,cfg,fuse=mode=="late",limit=12,diagnostic=True)
+        else:
+            compact = runner.run(im,question,"adaptive" if guide else mode,cfg,design["budget"],
+                                 guide=guide,limit=12)
     finally:
         runner.collect=False
         runner.maps=None

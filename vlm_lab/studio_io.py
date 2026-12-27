@@ -9,8 +9,8 @@ from PIL import Image, ImageOps
 LIMITS = {"image": 8*1024**2, "video": 32*1024**2}
 MAX_SECONDS = 60
 MAX_FRAMES = 2000
-MODES = {"image": ("contrast", "guard", "pool", "local", "content", "adaptive", "fusion", "fixed", "zip", "uniform"),
-         "video": ("dual", "project", "joint", "single", "frame")}
+MODES = {"image": ("late", "late_drop", "contrast", "guard", "pool", "local", "content", "adaptive", "fusion", "fixed", "zip", "uniform"),
+         "video": ("quick", "dual", "project", "joint", "single", "frame")}
 SAMPLES = {"image": ("data/gqa/2341884.jpg", None),
            "video": ("data/tempcompass/tempcompass_videos.zip","videos/1067268403.mp4")}
 
