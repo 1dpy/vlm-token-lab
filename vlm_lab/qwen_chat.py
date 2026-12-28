@@ -17,7 +17,9 @@ from .chat_io import messages
 from .evidence import apply_plan, make_plan
 from .get_qwen import MODEL, available
 from .get_grounding import available as detector_ready
+from .get_base import available as base_ready, MODEL as BASE
 from .grounding import Grounder, describe, target as object_target
+from .instances import resolve
 from .llava import capture, shrink
 from .studio_io import InvalidMedia
 from .temporal import residuals
@@ -152,6 +154,7 @@ class QwenChat:
         self.lm = self.model.language_model
         self.reader = None
         self.grounder = None
+        self.second = None
         self.use_detector = detector_ready()
         if (len(self.lm.layers)!=36 or self.lm.has_sliding_layers
                 or self.lm.config._attn_implementation!="sdpa"
@@ -291,18 +294,35 @@ class QwenChat:
             # The engine scopes this cache to the current file AND crop.
             results = memo.setdefault("detections", {})
             try:
-                if wanted not in results:
+                key = wanted.phrase, wanted.color
+                if key not in results:
                     if self.grounder is None:
                         self.grounder = Grounder()
                     if len(results) >= 16:
                         results.pop(next(iter(results)))
-                    results[wanted] = self.grounder.locate(image, wanted, roi)
-                boxes = results[wanted]
+                    tiny = self.grounder.detect(image, wanted)
+                    base = []
+                    if base_ready():
+                        try:
+                            if self.second is None:
+                                torch.cuda.empty_cache()
+                                if torch.cuda.mem_get_info()[0] > 1500*2**20:
+                                    self.second = Grounder(model=BASE)
+                            if self.second is not None:
+                                base = self.second.detect(image, wanted)
+                        except (ImportError,OSError,ValueError,RuntimeError) as exc:
+                            print("Base unavailable, using Tiny:",type(exc).__name__,flush=True)
+                            self.second=None
+                            torch.cuda.empty_cache()
+                    results[key] = tiny, base
+                boxes = resolve(*results[key], wanted, roi)
                 if boxes:
                     return boxes, ""
+                if wanted.ordinal:
+                    return [],"候选物体不足，无法确认这个序号。可以框选要查看的区域。"
             except (ImportError, OSError, ValueError, RuntimeError) as exc:
                 print("Detector unavailable, using Qwen:", type(exc).__name__, flush=True)
-                self.grounder = None
+                self.grounder = self.second = None
                 torch.cuda.empty_cache()
             # Restore the original free-form locator on weak or failed detections.
         request=grounding_request(tool,question)
@@ -324,7 +344,7 @@ class QwenChat:
     def chat(self,kind,frames,times,question,history,limit,compare,memo,emit,
              mode="auto",roi=None,reply=None,subject=None,parent_box=None):
         if kind=="video" and self.grounder is not None:
-            self.grounder = None
+            self.grounder = self.second = None
             torch.cuda.empty_cache()
         torch.cuda.reset_peak_memory_stats()
         cached = "visual" in memo
@@ -365,10 +385,18 @@ class QwenChat:
                    times=times,kind=kind,vision_ms=round(vision_ms,2),cache_hit=cached,
                    tool=tool,boxes=boxes,warning=warning,roi=roi,assist_ms=round(assist_ms,2),
                    used_hints=bool(boxes and not compare),relation=relation)
+        if not boxes and not compare and warning.startswith("候选物体不足"):
+            emit(dict(event="text",target="full",text=warning))
+            out.update(model="Grounding DINO", context=0, warning="",
+                       full=dict(text=warning,source="coordinates",tokens=0,limited=False,
+                                 first_ms=None,total_ms=None),
+                       peak_mib=round(torch.cuda.max_memory_allocated()/2**20,1))
+            return out
         if boxes and boxes[0].get("detector") and not compare:
             text = describe(boxes)
             emit(dict(event="text",target="full",text=text))
-            out.update(model="Grounding DINO Tiny", context=0,
+            name = "Grounding DINO Tiny + Base" if boxes[0]["detector"].endswith("pair") else "Grounding DINO Tiny"
+            out.update(model=name, context=0,
                        full=dict(text=text,source="coordinates",tokens=0,limited=False,
                                  first_ms=None,total_ms=None),
                        peak_mib=round(torch.cuda.max_memory_allocated()/2**20,1))

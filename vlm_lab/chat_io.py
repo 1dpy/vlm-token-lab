@@ -30,7 +30,7 @@ def unpack(data, size, kind):
     if not isinstance(turn,dict) or set(turn)-{"mode","roi","reply","subject","parent_box","sampling"}!={"question","history","limit","compare"}:
         raise InvalidMedia("对话请求格式错误。")
     sampling = turn.get("sampling", "adaptive")
-    if sampling not in ("adaptive", "fixed8", "matched") or ("sampling" in turn and kind != "video"):
+    if sampling not in ("adaptive", "fixed8", "matched", "question", "search") or ("sampling" in turn and kind != "video"):
         raise InvalidMedia("请选择有效的视频抽帧方式。")
     if type(turn["compare"]) is not bool or type(turn["limit"]) is not int or turn["limit"] not in LENGTHS:
         raise InvalidMedia("请选择有效的回答长度和对比模式。")

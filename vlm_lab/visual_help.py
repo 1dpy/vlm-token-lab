@@ -17,6 +17,11 @@ ACTION=re.compile(r"伸手|手.{0,10}伸|打开|拉开|关上|关掉|拧开|按�
 def choose_tool(mode,q,history):
     if mode!="auto":
         return mode
+    if history and q.rstrip("？?").endswith("呢"):
+        from .grounding import ORDINAL, ZONE
+        tail = re.sub(r"^(?:那么|那)", "", q).rstrip("呢？?")
+        if ORDINAL.fullmatch(tail) or ZONE.fullmatch(tail):
+            return "locate"
     if LOCATE.search(q) and READ.search(q):
         from .grounding import target
         if target(q) is not None:
@@ -157,6 +162,11 @@ def evidence_text(rows,q,tool):
 
 def referent(q,subject):
     # Only resolve an explicit singular pronoun against a single prior box.
+    if subject:
+        from .grounding import ORDINAL, ZONE
+        tail = re.sub(r"^(?:那么|那)", "", q).rstrip("呢？?")
+        if ORDINAL.fullmatch(tail) or ZONE.fullmatch(tail):
+            return tail+subject+"在哪里？"
     if subject and re.match(r"^(?:那么|那|请问|所以)?它(?!们)",q):
         return re.sub(r"^(?:那么|那|请问|所以)?它",lambda _:subject,q,count=1)
     return q

@@ -3,7 +3,15 @@ let talking=location.hash==='#chat'||(chatReady&&location.hash!=='#lab');
 let turns=[],chatAbort=null,inspection=null,viewFrame=0,viewToken=0;
 let roi=null,replyTo=null,boxing=false,dragBox=null,showMarks=true,support=null;
 const strips=new Map(),videoPhotos=new Map();
-const modesVideo={adaptive:'按内容自适应',fixed8:'固定 8 帧',matched:'等量均匀'};
+const modesVideo={search:'按问题找画面',question:'按问题选帧作答',adaptive:'按内容自适应',fixed8:'固定 8 帧',matched:'等量均匀'};
+const matchReady=/*MATCH_READY*/false;
+const sampleKey=a=>a.mode==='question'?a.mode+':'+a.indices.join(','):a.mode;
+if(!matchReady){
+ for(const mode of ['question','search']){
+  const opt=$('sampleMode').querySelector('[value="'+mode+'"]');
+  opt.disabled=true;opt.textContent=modesVideo[mode]+' · 需安装 SigLIP 2'
+ }
+}
 let cropPhotos=new Map();
 const headerTitle=document.querySelector('.intro h1'),introText=document.querySelector('.intro p');
 function refreshWorkspace(){
@@ -106,10 +114,11 @@ function scrollEnd(){
 }
 function briefTime(x){return (x/1000).toFixed(2)+' 秒'}
 function presentResult(q,r,fields){
- const {photos,thumbs:small,...payload}=r;
- if(small)strips.set(r.sampling.mode,small);
+ const {photos,thumbs:small,match_thumbs,...payload}=r;
+ if(match_thumbs)strips.set(sampleKey(r.sampling.matches),match_thumbs);
+ if(small)strips.set(sampleKey(r.sampling),small);
  if(photos){
-  if(r.sampling)videoPhotos.set(r.sampling.mode,photos);
+  if(r.sampling)videoPhotos.set(sampleKey(r.sampling),photos);
   else if(r.roi)cropPhotos.set(JSON.stringify(r.roi),photos);
   else chatPhotos=photos
  }
@@ -121,7 +130,7 @@ function presentResult(q,r,fields){
   const o=r[key];
   fields[key].textContent=o.text;
   if(o.source==='coordinates'){
-   fields[key].parentNode.querySelector('.turnCap').textContent='Grounding DINO · 按原图坐标计算';
+   fields[key].parentNode.querySelector('.turnCap').textContent=r.model+(r.boxes.length?' · 按原图坐标计算':'');
    fields[key].parentNode.append(node('small','turnNote','定位 '+briefTime(r.assist_ms)));
    continue
   }
@@ -158,8 +167,11 @@ async function sendChat(){
  const context=activeTurns.slice(adaptive?-10:-6).map(pair);
  const prior=replyTo===null?activeTurns.at(-1):turns[replyTo];
  const ref=prior?.result.boxes;
- const subject=ref?.length===1&&ref[0].source==='model'&&!prior.result.roi?ref[0].text:null;
- const parent=subject?ref[0].box:null;
+ const ordinal=/^(那|那么)?(从?[左右上下].{0,10}第[一二三四五六七八九十0-9]+.{0,4}|(左上|右上|左下|右下|中上|中下|左侧中间|右侧中间|正中间|正中央|左中|右中)(角|方|边|部)?(的|那[个只辆位])?)呢[？?]?$/.test(q);
+ const same=ref?.length&&ref.every(b=>b.detector&&b.text===ref[0].text);
+ const subject=ref?.length&&!prior.result.roi&&ref[0].source==='model'&&(ref.length===1||ordinal&&same)?
+  (ordinal?ref[0].noun||ref[0].text:ref[0].text):null;
+ const parent=subject&&ref.length===1&&!ordinal?ref[0].box:null;
  const parent_box=parent&&parent[2]-parent[0]>=.005&&parent[3]-parent[1]>=.005?parent:null;
  const extra=adaptive?{sampling,mode:kind==='video'?'auto':$('visionMode').value,roi,reply:replyTo===null?null:pair(prior),subject,parent_box}:{};
  const meta=new TextEncoder().encode(JSON.stringify({question:q,history:context,compare,limit:Number($('limitChat').value),...extra}));
@@ -183,7 +195,7 @@ async function sendChat(){
  $('movie').pause();stop();note('');lock(true);$('ask').value='';chatButtons();
  const fields=startTurn(q,compare),start=performance.now();
  let stage='decode',out=null;
- const states={decode:'读取本机素材',load:'正在加载千问，首次使用需要一些时间',encode:'读取画面和上文',read:'正在识别原图文字',locate:'正在定位物体',scene:'正在核对场景中的物体',full:'千问正在回答',compact:'正在生成压缩后的回答'};
+ const states={decode:'读取本机素材',match:'正在匹配问题与候选画面',load:'正在加载千问，首次使用需要一些时间',encode:'读取画面和上文',read:'正在识别原图文字',locate:'正在定位物体',scene:'正在核对场景中的物体',full:'千问正在回答',compact:'正在生成压缩后的回答'};
  function update(){notifyChat((stopping?'正在停止，请稍候':states[stage]||'正在处理')+'　'+((performance.now()-start)/1000).toFixed(1)+' 秒')}
  update();const timer=setInterval(update,250);
  function consume(line){
@@ -291,7 +303,7 @@ function paintTokens(){
    }
   }
  };
- const source=r.sampling?videoPhotos.get(r.sampling.mode):r.roi?cropPhotos.get(JSON.stringify(r.roi)):chatPhotos;
+ const source=r.sampling?videoPhotos.get(sampleKey(r.sampling)):r.roi?cropPhotos.get(JSON.stringify(r.roi)):chatPhotos;
  photo.src=source[f]
 }
 $('overlay').onchange=$('paths').onchange=paintTokens;
@@ -324,7 +336,7 @@ function refreshTools(){
  txt('shape',!talking?(kind==='image'?'24 × 24 格':'8 帧 × 64 格'):
      kind==='image'?(roi?'局部放大':'动态分辨率'):!adaptive?'抽取 8 帧':
     support?.sampling?support.times.length+' 张关键帧':modesVideo[$('sampleMode').value]);
- if(kind==='video')txt('limit','MP4、MOV、WebM，最长 60 秒，最大 32 MB，'+(enabled&&$('sampleMode').value!=='fixed8'?'4':'8')+' 至 2000 帧。仅分析画面。');
+ if(kind==='video')txt('limit','MP4、MOV、WebM，最长 60 秒，最大 32 MB，'+(enabled&&['matched','adaptive'].includes($('sampleMode').value)?'4':'8')+' 至 2000 帧。仅分析画面。');
  alignLayer();paintCrop(roi);$('zoomPanel').hidden=!roi||!isImage||boxing
 }
 function alignLayer(){
@@ -400,27 +412,37 @@ function showSupport(i,scroll){
  list.replaceChildren();marks.replaceChildren();
  list.className=r.sampling?'filmstrip':'wordlist';
  if(r.sampling){
-  const a=r.sampling,thumbs=strips.get(a.mode);
-  txt('evidenceTitle',modesVideo[a.mode]+'　'+r.times.length+' / '+a.total+' 帧');
-  txt('evidenceInfo','片段长约 '+a.duration.toFixed(2)+' 秒，'+(r.sample_hit?'本轮复用已选帧。':a.mode==='adaptive'?'按画面变化与时间覆盖选取。':'按时间均匀选取。')+'点击缩略图可跳到原视频相应时刻。');
-  r.times.forEach((t,j)=>{
+  function filmstrip(matched){
+  list.replaceChildren();
+  const a=matched?r.sampling.matches:r.sampling,thumbs=strips.get(sampleKey(a));
+  txt('evidenceTitle',(matched?'问题相关画面':a.mode==='search'?'模型作答画面':modesVideo[a.mode])+'　'+r.times.length+' / '+a.total+' 帧');
+  const reason=a.mode==='question'?(a.bank_hit?'复用':'扫描')+a.candidates+' 张预览，按“'+a.query+'”匹配。':r.sample_hit?'本轮复用已选帧。':a.mode==='adaptive'?'按画面变化与时间覆盖选取。':'按时间均匀选取。';
+  const note=matched?'相关画面用于跳转，模型按等距八帧作答。':a.mode==='question'?'这八帧用于作答，判断先后顺序时建议核对等距结果。':'';
+  txt('evidenceInfo','片段长约 '+a.duration.toFixed(2)+' 秒。'+reason+note+'点击缩略图可跳到相应时刻。');
+  if(r.sampling.matches){
+   const toggle=button(matched?'查看作答帧':'查看问题相关帧',()=>filmstrip(!matched));
+   toggle.className='quiet';$('evidenceInfo').append(toggle)
+  }
+  (matched?a.times:r.times).forEach((t,j)=>{
    const b=button('',()=>{
     if(busy)return;
     const movie=$('movie');movie.pause();
     if(movie.readyState>=1)movie.currentTime=t;
     [...list.children].forEach((el,k)=>el.setAttribute('aria-pressed',j===k));
-    if(inspection?.sampling?.mode===a.mode){viewFrame=j;paintTokens()}
+    if(!matched&&inspection?.sampling&&sampleKey(inspection.sampling)===sampleKey(a)){viewFrame=j;paintTokens()}
     movie.scrollIntoView({block:'center',behavior:'smooth'})
    });
    const thumb=node('img','');thumb.src=thumbs[j];thumb.alt='第 '+(a.indices[j]+1)+' 帧';
    b.append(thumb,node('b','',t.toFixed(2)+' s'),node('small','',a.reasons[j]));
    b.title='原视频第 '+(a.indices[j]+1)+' 帧';list.append(b)
   })
+  }
+  filmstrip(!!r.sampling.matches)
  }else if(r.boxes?.length){
   const read=r.tool==='read';
   txt('evidenceTitle','第 '+(i+1)+' 轮 · '+(read?'文字识别':'物体定位')+'　'+r.boxes.length+(read?' 行':' 处'));
-  const detector=r.boxes[0].detector==='grounding-dino-tiny';
-  const origin=read?'数字为识别引擎的评分。':detector?'Grounding DINO 定位。'+(r.boxes.length>1?'1 号为首选，其余为同类候选。':''):'标记为千问估计的位置。';
+  const detector=r.boxes[0].detector?.startsWith('grounding-dino');
+  const origin=read?'数字为识别引擎的评分。':detector?'Grounding DINO 定位。'+(r.boxes.length>1?'编号按匹配度排列。可追问“从左数第二个呢？”或“右上角那个呢？”':''):'标记为千问估计的位置。';
   txt('evidenceInfo',origin+(r.relation||'')+'点击条目可选中该区域继续提问。'+(r.compact?'这轮仅展示辅助结果，两组回答都未读取这些结果。':''));
   r.boxes.forEach((row,j)=>{
    const [x,y,u,v]=row.box,[w,h]=r.original_size;

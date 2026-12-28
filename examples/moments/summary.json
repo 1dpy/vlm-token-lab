@@ -1,0 +1,183 @@
+{
+  "dev": {
+    "uniform": {
+      "hits": 80,
+      "total": 240,
+      "no_hit": 0,
+      "both": 30,
+      "delta": {
+        "pp": 19.5833,
+        "ci": [
+          10.8333,
+          28.3333
+        ]
+      }
+    },
+    "motion": {
+      "hits": 107,
+      "total": 240,
+      "no_hit": 2,
+      "both": 25,
+      "delta": {
+        "pp": 8.3333,
+        "ci": [
+          -2.9167,
+          19.1667
+        ]
+      }
+    },
+    "wrong": {
+      "hits": 75,
+      "total": 240,
+      "no_hit": 8,
+      "both": 30,
+      "delta": {
+        "pp": 21.6667,
+        "ci": [
+          10.8333,
+          32.0833
+        ]
+      }
+    },
+    "semantic": {
+      "hits": 126,
+      "total": 240,
+      "no_hit": 2,
+      "both": 23,
+      "delta": {
+        "pp": 0.4167,
+        "ci": [
+          -5.4167,
+          6.25
+        ]
+      }
+    },
+    "quarter": {
+      "hits": 96,
+      "total": 240,
+      "no_hit": 0,
+      "both": 30,
+      "delta": {
+        "pp": 12.9167,
+        "ci": [
+          6.6667,
+          19.1667
+        ]
+      }
+    },
+    "question": {
+      "hits": 127,
+      "total": 240,
+      "no_hit": 0,
+      "both": 30,
+      "delta": {
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "test": {
+    "uniform": {
+      "hits": 320,
+      "total": 960,
+      "no_hit": 0,
+      "both": 120,
+      "delta": {
+        "pp": 20.5208,
+        "ci": [
+          15.5208,
+          25.1042
+        ]
+      }
+    },
+    "motion": {
+      "hits": 409,
+      "total": 960,
+      "no_hit": 21,
+      "both": 88,
+      "delta": {
+        "pp": 11.25,
+        "ci": [
+          4.6875,
+          17.5
+        ]
+      }
+    },
+    "wrong": {
+      "hits": 442,
+      "total": 960,
+      "no_hit": 17,
+      "both": 120,
+      "delta": {
+        "pp": 7.8125,
+        "ci": [
+          2.1875,
+          13.4375
+        ]
+      }
+    },
+    "semantic": {
+      "hits": 507,
+      "total": 960,
+      "no_hit": 5,
+      "both": 85,
+      "delta": {
+        "pp": 1.0417,
+        "ci": [
+          -2.2917,
+          4.375
+        ]
+      }
+    },
+    "quarter": {
+      "hits": 420,
+      "total": 960,
+      "no_hit": 1,
+      "both": 120,
+      "delta": {
+        "pp": 10.1042,
+        "ci": [
+          6.25,
+          13.75
+        ]
+      }
+    },
+    "question": {
+      "hits": 517,
+      "total": 960,
+      "no_hit": 6,
+      "both": 120,
+      "delta": {
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "qa": {
+    "uniform": {
+      "correct": 67,
+      "invalid": 0
+    },
+    "question": {
+      "correct": 54,
+      "invalid": 0
+    },
+    "n": 160,
+    "gain": 7,
+    "loss": 20,
+    "delta": {
+      "pp": -8.125,
+      "ci": [
+        -14.375,
+        -1.875
+      ]
+    },
+    "visual_tokens": 132088
+  }
+}

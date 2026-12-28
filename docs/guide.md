@@ -4,6 +4,7 @@
 
 | 问题 | 结果与数据 | 关键实现 | 复现 |
 | --- | --- | --- | --- |
+| 怎样按问题找动作，区分多个同类物体？ | [逐组对照](18-results.md) · [视频](../examples/moments/summary.json) · [定位](../examples/instances/hold-summary.json) | [问题选帧](../vlm_lab/question_frames.py)、[候选排序](../vlm_lab/instances.py) | [评测规则](18-protocol.md) |
 | 自适应取帧有多大收益？物体框能否更准？ | [扩大复测](17-results.md) · [数值汇总](../examples/chat/study-summary.json) | [选帧](../vlm_lab/keyframes.py)、[定位](../vlm_lab/grounding.py) | [评测规则](17-protocol.md) |
 | 能用中文自由提问和追问吗？ | [自由对话](15-chat.md) | [上下文](../vlm_lab/chat_io.py)、[千问与可选压缩](../vlm_lab/qwen_chat.py) | [原生生成核对](../tests/check_qwen.py) |
 | 延后压缩能否补回错题？单次探测能比全量快吗？ | [14](14-replicate.md) · [汇总](../examples/refine/summary.json) | [延后融合](../vlm_lab/delayed.py)、[时空邻接表](../vlm_lab/local_probe.py) | [复现步骤](14-replicate.md) |

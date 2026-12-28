@@ -84,9 +84,9 @@ def positions(stamps,count=8):
 def decode_video(data, *, adaptive=False, progress=None, uniform_count=8, sampling=None):
     import av
     if sampling is not None:
-        if sampling not in ("adaptive", "fixed8", "matched"):
+        if sampling not in ("adaptive", "fixed8", "matched", "pool"):
             raise InvalidMedia("无法识别抽帧方式。")
-        adaptive = sampling != "fixed8"
+        adaptive = sampling in ("adaptive", "matched")
         uniform_count = 8
     report = adaptive or sampling is not None
     if adaptive:
@@ -127,7 +127,13 @@ def decode_video(data, *, adaptive=False, progress=None, uniform_count=8, sampli
                     features.append(fingerprint(frame))
                     if progress and i%100==0:
                         progress(i+1)
-        if adaptive:
+        if sampling=="pool":
+            from .question_frames import POOL, BUDGET
+            if len(stamps)<BUDGET:
+                raise InvalidMedia("按问题选帧至少需要 8 帧。更短的视频请选按内容自适应。")
+            pick,times=positions(stamps,min(POOL,len(stamps)))
+            analysis=dict(indices=pick,total=len(stamps),duration=round(stamps[-1]-stamps[0],4))
+        elif adaptive:
             pick,times,analysis=select(stamps,features)
             if sampling == "matched":
                 pick, times = positions(stamps, len(pick))

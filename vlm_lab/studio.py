@@ -19,8 +19,9 @@ from .studio_io import LIMITS, MODES, SAMPLES, InvalidMedia, decode, decode_vide
 from .chat_io import MAX_METADATA, unpack
 from .visual_help import crop_image
 from .get_qwen import available as chat_ready
+from .get_siglip import available as match_ready
 
-VERSION = "vlm-token-lab-chat-5"
+VERSION = "vlm-token-lab-chat-6"
 
 
 def preview(image,kind):
@@ -41,6 +42,8 @@ class Studio:
         self.engine = engine
         self.decoded = None
         self.adaptive = None
+        self.matcher = None
+        self.bank = None
         self.token = secrets.token_urlsafe(24)
         self.lock = threading.Lock()
         self.stage = "idle"
@@ -49,6 +52,7 @@ class Studio:
     def clear(self):
         self.decoded = None
         self.adaptive = None
+        self.matcher = self.bank = None
         if self.engine is not None:
             self.engine.clear(unload=True)
 
@@ -59,7 +63,35 @@ class Studio:
         page = page.replace("/*CHAT_JS*/",Path(__file__).with_name("chat.js").read_text(encoding="utf8"))
         page = page.replace("__LAB_TOKEN__",self.token).replace("/*SAMPLES*/null",json.dumps(available))
         page=page.replace("/*ADAPTIVE*/false","true")
+        page=page.replace("/*MATCH_READY*/false",json.dumps(match_ready()))
         return page.replace("/*CHAT_READY*/false",json.dumps(chat_ready())).encode()
+
+    def question_video(self, data, digest, turn, emit):
+        from .question_frames import Bank, Matcher, phrase, movement
+        if not match_ready():
+            raise InvalidMedia("请运行 python -m vlm_lab.get_siglip，或选择其他抽帧方式。")
+        emit(dict(event="stage",stage="match"))
+        reused = self.bank is not None and self.bank[0] == digest
+        if not reused:
+            self.bank = None
+            images, timeline, meta = decode_video(data, sampling="pool")
+            if self.matcher is None:
+                import torch
+                torch.set_num_threads(min(torch.get_num_threads(), 6))
+                self.matcher = Matcher("cuda" if torch.cuda.mem_get_info()[0]>1100*2**20 else "cpu")
+            bank = Bank(meta["indices"], self.matcher.images(images), movement(images))
+            self.bank = digest, images, timeline, meta, bank, {}
+        _, images, timeline, meta, bank, _ = self.bank
+        query = turn["question"]
+        prior = turn.get("reply") or (turn.get("history") or [None])[-1]
+        if prior and query.startswith(("它","他","她","这个","那","然后","刚才","接着")):
+            query = prior[0][:100]+" "+query
+        picks, reasons = self.matcher.choose(bank, query)
+        indices = [bank.indices[i] for i in picks]
+        analysis = dict(meta, mode="question", indices=indices, reasons=reasons,
+                        candidates=len(images), query=phrase(query), bank_hit=reused)
+        media_key = ("question", digest, tuple(indices))
+        return [images[i] for i in picks], [timeline[i] for i in picks], analysis, media_key
 
     def chat(self, data, kind, turn, emit):
         self.stage = "decode"
@@ -68,7 +100,28 @@ class Studio:
         start=time.perf_counter()
         analysis=None
         turn=turn.copy()
-        if kind=="video":
+        match_images=None
+        if kind=="video" and turn.get("sampling") in ("question","search"):
+            sampling=turn.pop("sampling")
+            self.decoded=None
+            frames,times,analysis,selection_key=self.question_video(data,digest,turn,emit)
+            if sampling=="search":
+                # Retain the exact same QA input as fixed8, including for VFR clips.
+                # Matched previews are only for the user's seek bar.
+                match_images=frames
+                matches=dict(analysis,times=times)
+                memo=self.bank[-1]
+                if "uniform" not in memo:
+                    memo["uniform"]=decode_video(data,sampling="fixed8")
+                frames,times,uniform=memo["uniform"]
+                analysis=dict(uniform,mode="search",matches=matches)
+                digest=("search",digest)
+            else:
+                digest=selection_key
+            hit=bool(self.adaptive and self.adaptive[0]==digest)
+            self.adaptive=digest,frames,times,analysis
+        elif kind=="video":
+            self.bank=None
             self.decoded = None
             selection = turn.pop("sampling", "adaptive")
             digest = (selection, digest)
@@ -81,6 +134,7 @@ class Studio:
                 self.adaptive=digest,frames,times,analysis
             _,frames,times,analysis=self.adaptive
         else:
+            self.bank=self.matcher=None
             self.adaptive=self.decoded=None
             frames,times = decode(kind,data)
             original=frames[0].size
@@ -102,6 +156,8 @@ class Studio:
             result["sampling"]=analysis
             result["sample_hit"]=hit
             result["thumbs"]=[chat_preview(f,168) for f in frames]
+            if match_images:
+                result["match_thumbs"]=[chat_preview(f,168) for f in match_images]
         else:
             result["original_size"]=original
         if turn["compare"]:
@@ -109,6 +165,7 @@ class Studio:
         emit(dict(event="done",result=result))
 
     def predict(self, data, kind, mode, question, reuse, replay=False):
+        self.bank=self.matcher=None
         self.adaptive=None
         text,choices = validate(kind,mode,question)
         self.stage = "decode"

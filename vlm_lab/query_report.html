@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>问题选帧与同类定位 · VLM Token Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f6;color:#182d40;font:15px/1.65 "Segoe UI","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1120px;margin:auto;padding:35px 32px 64px}header,.bar,.line,.metric,.foot{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header,.line,.foot{justify-content:space-between}header{border-bottom:1px solid #d1dce0;padding-bottom:20px}.logo{letter-spacing:1.4px;font-size:13px;font-weight:700}.logo i{display:inline-block;width:12px;height:12px;margin-right:8px;background:#02786d;box-shadow:5px -5px #a4d5ca}
+nav{background:#dfe7ec;border-radius:10px;padding:4px}button,select{font:inherit;color:inherit;border-radius:7px;background:white;border:1px solid #c7d3d9;padding:7px 14px;cursor:pointer;max-width:100%}button:hover,select:hover{border-color:#037466}nav button{border:0;background:none}button[aria-pressed=true]{color:white;background:#133248}h1{letter-spacing:-1px;font-size:clamp(26px,3.2vw,38px);line-height:1.35;margin:32px 0 8px}p{margin:6px 0 12px}#intro,.muted,.foot{color:#4f6575}#metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}.metric{flex-direction:column;align-items:flex-start;gap:1px;background:white;border:1px solid #dae2e5;border-radius:12px;padding:16px 20px}.metric strong{font-size:29px;letter-spacing:-.6px}.metric:first-child strong{color:#01766a}small,.foot{font-size:13px}.sheet{background:white;border:1px solid #dae2e5;border-radius:15px;padding:23px 26px}.bar{margin-bottom:18px}.bar label{font-size:14px}.bar strong{margin-left:auto}h2{font-size:20px;line-height:1.4;margin:5px 0 9px;overflow-wrap:anywhere}.tag{font-size:12px;color:#486478;letter-spacing:.75px;font-weight:600}.plot{display:grid;grid-template-columns:105px 1fr 48px;gap:9px 16px;align-items:center;margin:16px 0}.band{display:grid;grid-template-columns:repeat(36,1fr);gap:2px}.band i{height:27px;border-radius:3px;background:#edf1f3;display:grid;place-items:center}.band i.inside{background:#c3e9df}.band i.on:after{content:"";width:63%;height:56%;border-radius:3px;background:#445b78}.band i.inside.on:after{background:#007763}.band i:hover{outline:2px solid #d49a38}.plot b{font-size:14px;text-align:right}
+.flash{background:#eff7f6;padding:13px 16px;border-radius:8px;margin:16px 0 0;color:#155a53}.compare{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}.photo{position:relative;display:inline-block;vertical-align:middle;max-width:100%;line-height:0}.photo img{max-width:100%;max-height:430px}.scene{text-align:center;background:#ecf0f3;border-radius:8px;overflow:hidden}.box{position:absolute;border:3px solid #ffd059;box-shadow:0 0 0 1px #20252f}.ref{border:2px dashed white;outline:1px solid #222}.correct{color:#02786d}.error{color:#a4492e}.foot{margin-top:18px}.foot a{color:#185275}.legend{font-size:13px;color:#4f6575}.legend i{display:inline-block;width:11px;height:11px;margin:0 5px 0 10px;background:#c3e9df;border-radius:2px}.legend i:last-of-type{background:#445b78}.bar select{font-size:14px}.case{border-top:1px solid #e0e6e8;padding-top:18px}[hidden]{display:none!important}
+@media(max-width:680px){main{padding:20px 12px}.sheet{padding:16px 12px}#metrics{grid-template-columns:1fr;gap:6px}.metric{padding:10px 12px;display:grid;grid-template-columns:1fr auto}.metric strong{font-size:22px}.metric small{grid-column:1/-1}.plot{grid-template-columns:80px 1fr 33px;gap:9px 6px;font-size:12px}.plot b{font-size:12px}.band{gap:1px}.band i{height:22px}.band i.on:after{width:100%}.compare{grid-template-columns:1fr}button,select{padding:7px 9px}.bar{gap:6px}.bar strong{margin-left:0}.foot{font-size:12px}}
+</style></head><body><main>
+<header><div class="logo"><i></i> VLM TOKEN LAB　 /　18</div><nav><button id="video" aria-pressed="true">动作检索</button><button id="image" aria-pressed="false">同类定位</button></nav></header>
+<h1 id="title"></h1><p id="intro"></p><div id="metrics"></div>
+<section class="sheet"><div class="bar">
+<select id="scope" aria-label="定位方式" hidden><option value="order">从左往右数</option><option value="zone">按九宫格区域找</option></select>
+<select id="filter" aria-label="筛选"><option value="all">全部样本</option><option value="gain">改对</option><option value="loss">改错</option><option value="both">两种都对</option><option value="neither">两种都错</option><option id="miss" value="miss">漏掉动作</option></select>
+<select id="pick" aria-label="选择样本"></select><strong id="number"></strong><button id="prev">上一条</button><button id="next">下一条</button></div>
+<div class="case"><div class="tag" id="source"></div><h2 id="question"></h2><div id="view"></div></div></section>
+<div class="foot"><span id="note"></span><a href="00 实验总览.html">返回实验总览 ↗</a></div>
+</main>
+<script>
+const data=/*DATA*/null,$=id=>document.getElementById(id),txt=(i,t)=>$(i).textContent=t
+let video=true,rows=[],pos=0
+const percent=(n,d)=>(100*n/d).toFixed(2)+'%'
+function node(tag,text,cls){const el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;return el}
+function metric(label,value,desc){
+ const m=node('div',null,'metric');m.append(node('span',label),node('strong',value),node('small',desc,'muted'));$('metrics').append(m)
+}
+function scores(r){return video?[r.predictions.uniform===r.correct,r.predictions.question===r.correct]:[r.old>=.5,r.new>=.5]}
+function count(r,k){return r.indices[k].filter(x=>r.targets.includes(x)).length}
+function refresh(){
+ const key=$('scope').value,stat=data.stats[key]
+ $('metrics').replaceChildren()
+ txt('title',video?'多找到动作画面，能答得更准吗？':'同一张图，怎样找对用户指的那一个？')
+ txt('intro',video?'每段视频取 36 张预览，各种方法从中挑 8 张。先看选中的画面是否落在动作时段，再看模型能否说对时间。':'独立测试包含 96 张图、235 个同类目标。左右两侧收到相同的序号或区域提示。只比较第一个框，交并比达到 0.50 才算命中。')
+ if(video){
+  metric('问题选帧命中占比','53.85%','517 / 960 帧，等距抽样为 33.33%')
+  metric('整段漏掉动作','6 / 120','等距抽样在这组中没有漏掉动作')
+  metric('直接用相关帧作答','54 / 160','等距作答 67 题正确，改对 7 题、改错 20 题')
+ }else{
+  metric('新版首框命中',percent(stat.pair.hit,stat.n),stat.pair.hit+' / '+stat.n+' 个目标')
+  metric('旧候选加相同提示',percent(stat.old.hit,stat.n),stat.old.hit+' / '+stat.n+' 个目标')
+  metric('配对变化','+'+stat.pair.delta.pp.toFixed(2)+' 个百分点','改对 '+stat.pair.gain+' 个，改错 '+stat.pair.loss+' 个')
+ }
+ txt('note',video?'MVBench · 120 段局部动作评选帧，另加 40 段全程动作评问答。':'GQA · 序号与区域由标注生成。场景图可能遗漏画面中的同类物体。')
+ const all=video?data.videos:data.boxes.filter(r=>r.group===key)
+ rows=all.filter(r=>{
+  const [a,b]=scores(r)
+  return ({all:true,gain:!a&&b,loss:a&&!b,both:a&&b,neither:!a&&!b,miss:video&&count(r,'question')===0})[$('filter').value]
+ })
+ $('pick').replaceChildren(...rows.map((r,i)=>new Option(video?r.source:r.id+' · '+r.q,String(i))))
+ pos=video&&$('filter').value==='all'?Math.max(0,rows.findIndex(r=>r.source==='DOYQE')):0
+ render()
+}
+function render(){
+ const r=rows[pos],v=$('view');v.replaceChildren()
+ txt('number',rows.length?(pos+1)+' / '+rows.length:'0 / 0');$('pick').selectedIndex=pos
+ if(!r){txt('source','');txt('question','这组没有匹配记录');return}
+ txt('source',(video?'MVBench　 /　'+r.source:'GQA　 /　'+r.id))
+ txt('question',video?'动作　'+r.action:r.q+'在哪里？')
+ if(video){
+  const legend=node('div',null,'legend');legend.append('从左到右为时间顺序',node('i'),'标注时段',node('i'),'选中帧 · 悬停查看时间')
+  const plot=node('div',null,'plot')
+  for(const [key,label] of [['uniform','等距抽样'],['motion','帧差前八'],['wrong','换用其他问题'],['semantic','相似度前八'],['quarter','四段保留'],['question','双时段选帧']]){
+   const band=node('div',null,'band')
+   r.times.forEach((t,i)=>{let dot=node('i');dot.classList.toggle('inside',r.targets.includes(i));dot.classList.toggle('on',r.indices[key].includes(i));dot.title=t.toFixed(2)+' 秒';band.append(dot)})
+   plot.append(node('span',label),band,node('b',count(r,key)+' / 8'))
+  }
+  const name=a=>a+' · '+({'At the beginning of the video.':'开头','At the end of the video.':'结尾','In the middle of the video.':'中段','Throughout the entire video.':'全程'}[r.candidates['ABCD'.indexOf(a)]]||'无效')
+  v.append(legend,plot,node('small','换问对照使用的动作为 '+r.negative,'muted'),node('div','标准答案　'+name(r.correct)+'　　 等距作答　'+name(r.predictions.uniform)+'　　 相关帧作答　'+name(r.predictions.question),'flash'))
+ }else{
+  const panels=node('div',null,'compare')
+  for(const [box,score,label] of [[r.a,r.old,'旧候选'],[r.b,r.new,'新版']]){
+   const card=node('div'),scene=node('div',null,'scene'),photo=node('div',null,'photo'),im=node('img')
+   im.src=data.photos[r.id];im.alt=r.q;photo.append(im)
+   for(const [rect,cls] of [[box,'box'],[r.ref,'box ref']]){
+    if(!rect)continue
+    const [x,y,u,w]=rect,outline=node('div',null,cls)
+    Object.assign(outline.style,{left:x*100+'%',top:y*100+'%',width:(u-x)*100+'%',height:(w-y)*100+'%'})
+    photo.append(outline)
+   }
+   const line=node('p',null,'line');line.append(node('b',label),node('b',box?'IoU '+score.toFixed(3)+(score>=.5?' · 命中':' · 未命中'):'未返回框',score>=.5?'correct':'error'))
+   scene.append(photo);card.append(scene,line);panels.append(card)
+  }
+  v.append(panels,node('p','黄色实线为预测框，白色虚线为人工标注。'+(r.group==='zone'?'区域由目标中心所属的九宫格生成，未提供框的大小与精确坐标。':'序号按标注框中心的水平坐标生成，检测器没有收到物体总数。'),'flash'))
+ }
+}
+for(const k of ['video','image'])$(k).onclick=()=>{
+ video=k==='video';$('scope').hidden=video;$('miss').hidden=!video
+ $('filter').value='all';for(const t of ['video','image'])$(t).setAttribute('aria-pressed',String(k===t));refresh()
+}
+$('scope').onchange=$('filter').onchange=refresh
+$('pick').onchange=()=>{pos=$('pick').selectedIndex;render()}
+for(const [id,n] of [['next',1],['prev',-1]])$(id).onclick=()=>{if(rows.length){pos=(pos+n+rows.length)%rows.length;render()}}
+refresh()
+</script></body></html>

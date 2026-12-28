@@ -21,6 +21,15 @@ class Target:
     phrase: str
     side: str = ""
     color: bool = False
+    ordinal: int = 0
+    zone: tuple = ()
+
+
+NUMBERS = "一二三四五六七八九十"
+ZONES = ("左上方","中上方","右上方","左侧中间","正中间","右侧中间","左下方","中下方","右下方")
+ZONE = re.compile(r"(左上|右上|左下|右下|中上|中下|左侧中间|右侧中间|正中间|正中央|左中|右中)(?:角|方|边|部)?(?:的|那[个只辆位])?")
+ORDINAL = re.compile(r"(?:从)?([左右上下])(?:边|侧|面|方)?(?:往[左右上下]|向[左右上下]|到[左右上下])?"
+                     r"(?:数起?|算起?)?第([一二三四五六七八九十]|10|[1-9])(?:个|只|辆|台|扇|件|朵|把|位|名|张|棵|匹|瓶|条|架|支|座|双|块|顶|根|头)?(?:的)?")
 
 
 def target(question):
@@ -42,9 +51,25 @@ def target(question):
     label = match[1] if match else q
     name = label
     side = ""
-    direction = re.match(r"(?:最)?([左右上下])(?:边|侧|方|面|端)(?:的)?", name)
-    if direction:
+    ordinal = 0
+    zone = ()
+    cell = ZONE.match(name)
+    ordered = ORDINAL.match(name)
+    direction = (re.match(r"最([左右上下])的", name) or
+                 re.match(r"(?:最)?([左右上下])(?:边|侧|方|面|端)(?:的|那[个只辆位])?", name))
+    if cell:
+        part = cell[1]
+        zone = (0 if "左" in part else 2 if "右" in part else 1,
+                0 if "上" in part else 2 if "下" in part else 1)
+        name = name[cell.end():]
+    elif ordered:
+        side, n = ordered.groups()
+        ordinal = int(n) if n.isdecimal() else NUMBERS.index(n)+1
+        name = name[ordered.end():]
+    elif direction:
         side, name = direction[1], name[direction.end():]
+        if direction[0].startswith("最"):
+            ordinal = 1
     color = ""
     if name not in NAMES:
         m = re.match(r"([红黄蓝绿紫黑白粉橙灰棕])色?的?", name)
@@ -55,7 +80,7 @@ def target(question):
         noun = name.lower()
     if not noun:
         return None
-    return Target(label, color + noun, side, bool(color))
+    return Target(label, color + noun, side, bool(color), ordinal, zone)
 
 
 def iou(a, b):
@@ -111,15 +136,18 @@ def rank(items, request, roi=None):
 
 
 class Grounder:
-    def __init__(self, device="cuda"):
+    def __init__(self, device="cuda", model=MODEL):
         from transformers import AutoProcessor, AutoModelForZeroShotObjectDetection
-        self.proc = AutoProcessor.from_pretrained(MODEL, local_files_only=True, use_fast=False)
+        self.proc = AutoProcessor.from_pretrained(model, local_files_only=True, use_fast=False)
         self.net = AutoModelForZeroShotObjectDetection.from_pretrained(
-            MODEL, local_files_only=True, use_safetensors=True, disable_custom_kernels=True
+            model, local_files_only=True, use_safetensors=True, disable_custom_kernels=True
         ).eval().to(device)
         self.device = device
 
     def locate(self, image, request, roi=None):
+        return rank(self.detect(image, request), request, roi)
+
+    def detect(self, image, request):
         import torch
         with torch.inference_mode():
             batch = self.proc(images=image, text=request.phrase + ".", return_tensors="pt").to(self.device)
@@ -131,4 +159,4 @@ class Grounder:
                 scores = (prob[:, 1] * prob[:, 2:batch.input_ids.shape[1]-2].amax(1)).sqrt()
             xy, wh = out.pred_boxes[0].chunk(2, dim=1)
             boxes = torch.cat((xy - wh*.5, xy + wh*.5), dim=1)
-            return rank(zip(scores.tolist(), boxes.tolist()), request, roi)
+            return [(s, b) for s, b in zip(scores.tolist(), boxes.tolist()) if s >= .10]

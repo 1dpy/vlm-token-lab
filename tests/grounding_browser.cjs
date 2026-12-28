@@ -28,14 +28,19 @@ const url=process.argv[2],dir=path.resolve('runs/studio-browser')
    const r=saved.result
    assert.equal(r.tool,'locate')
    assert.equal(r.full.source,'coordinates')
-   assert.equal(r.boxes[0].detector,'grounding-dino-tiny')
+   assert.match(r.boxes[0].detector,/^grounding-dino-(tiny|pair)$/)
    assert.equal(await p.locator('#detected .rect').count(),r.boxes.length)
    console.log(q,r.boxes.map(b=>b.box),r.full.text,r.assist_ms,r.peak_mib)
    return r
   }
   const first=await ask('网球拍在哪里？')
   assert(first.boxes.length>=2)
-  assert.match(first.full.text,/1 号在左上方.*2 号在右上方/)
+  assert(first.boxes.some(b=>b.box[2]<.5)&&first.boxes.some(b=>b.box[0]>.5))
+  assert.match(first.full.text,/1 号在.*2 号在/)
+  const second=await ask('从左数第二个呢？')
+  assert.equal(second.boxes.length,1)
+  assert(second.boxes[0].box[0]>.5 && second.cache_hit)
+  await p.locator('button.showEvidence').first().click()
   await p.screenshot({path:path.join(dir,'detector.png'),fullPage:true})
   await p.locator('#evidenceItems button').nth(1).click()
   assert(await p.isVisible('#zoomPanel'))
@@ -50,11 +55,12 @@ const url=process.argv[2],dir=path.resolve('runs/studio-browser')
   await p.waitForFunction(()=>document.querySelector('#filetag').textContent==='本机示例')
   assert(await p.isVisible('#sampleMode'))
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),390)
-  const counts={}
-  for(const m of ['adaptive','fixed8','matched']){
+  const counts={},samples={}
+  for(const m of ['adaptive','fixed8','matched','search','question','question']){
    await p.selectOption('#sampleMode',m)
    await p.setChecked('#pairChat',false)
-   await p.fill('#ask','画面中在转动的是什么？只回答物体名称。')
+   const follow=m==='question'&&!!counts.question
+   await p.fill('#ask',follow?'天空是什么颜色？只用一个词回答。':'画面中在转动的是什么？只回答物体名称。')
    const sent=p.waitForResponse(r=>r.url()===url+'chat')
    await p.press('#ask','Enter')
    assert((await sent).ok())
@@ -63,8 +69,27 @@ const url=process.argv[2],dir=path.resolve('runs/studio-browser')
    const file=p.waitForEvent('download')
    await p.click('#chatExport')
    const r=JSON.parse(fs.readFileSync(await (await file).path(),'utf8')).turns.at(-1).result
-   assert.equal(r.context,0)
+   if(m==='question'){
+    assert.equal(r.sampling.bank_hit,true)
+    assert.equal(r.times.length,8)
+    assert.equal(r.sampling.candidates,36)
+    if(follow) assert.match(r.sampling.query,/天空/)
+   }
+   assert.equal(r.context,follow?1:0)
    assert.equal(r.sampling.mode,m)
+   if(m==='search'){
+    assert.deepEqual(r.sampling.indices,samples.fixed8.sampling.indices)
+    assert.deepEqual(r.times,samples.fixed8.times)
+    assert.equal(r.full.text,samples.fixed8.full.text)
+    assert.equal(r.sampling.matches.times.length,8)
+    assert(!r.match_thumbs)
+    await p.click('#evidenceInfo button')
+    assert.match(await p.textContent('#evidenceTitle'),/模型作答画面/)
+    await p.click('#evidenceInfo button')
+    assert.match(await p.textContent('#evidenceTitle'),/问题相关画面/)
+   }
+   if(m==='question'&&!follow)assert.deepEqual(r.times,samples.search.sampling.matches.times)
+   samples[m]=r
    assert.equal(await p.locator('#evidenceItems button').count(),r.times.length)
    counts[m]=r.times.length
    console.log(m,r.times.length,r.count,r.full.text)
