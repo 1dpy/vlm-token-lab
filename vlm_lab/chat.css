@@ -62,7 +62,8 @@
 #timeTable div:first-child{color:var(--muted);font-size:13px}
 #timeTable span:not(:first-child){text-align:right}
 
-#imageTools{margin:12px 0 0;gap:6px;flex-wrap:wrap}
+#imageTools,#videoTools{margin:12px 0 0;gap:6px;flex-wrap:wrap}
+#sampleMode{padding:6px 10px;font-size:13px;border-radius:9px;color:#4b4890;background:#f6f6fd;border:1px solid #e2e1fa}
 #imageTools .cluster{gap:6px;flex-wrap:wrap}
 #imageTools button,#visionMode{padding:6px 10px;font-size:13px;border-radius:9px;color:#4b4890;background:#f6f6fd;border:1px solid #e2e1fa}
 #imageTools button:hover,#visionMode:hover{background:#ecebff}

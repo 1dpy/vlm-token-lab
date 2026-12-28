@@ -4,6 +4,7 @@
 
 | 问题 | 结果与数据 | 关键实现 | 复现 |
 | --- | --- | --- | --- |
+| 自适应取帧有多大收益？物体框能否更准？ | [扩大复测](17-results.md) · [数值汇总](../examples/chat/study-summary.json) | [选帧](../vlm_lab/keyframes.py)、[定位](../vlm_lab/grounding.py) | [评测规则](17-protocol.md) |
 | 能用中文自由提问和追问吗？ | [自由对话](15-chat.md) | [上下文](../vlm_lab/chat_io.py)、[千问与可选压缩](../vlm_lab/qwen_chat.py) | [原生生成核对](../tests/check_qwen.py) |
 | 延后压缩能否补回错题？单次探测能比全量快吗？ | [14](14-replicate.md) · [汇总](../examples/refine/summary.json) | [延后融合](../vlm_lab/delayed.py)、[时空邻接表](../vlm_lab/local_probe.py) | [复现步骤](14-replicate.md) |
 | 同一张图换一个问题，选区和回答会变吗？ | [05](05-results.md) · [逐题记录](../examples/gqa/scores.csv) | [策略](../vlm_lab/policy.py)、[缓存](../vlm_lab/llava.py) | [图像基础](replicate.md) |

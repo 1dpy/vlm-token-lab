@@ -1,7 +1,9 @@
 // History lives in this tab. It is never recovered from another tab or from disk.
 let talking=location.hash==='#chat'||(chatReady&&location.hash!=='#lab');
 let turns=[],chatAbort=null,inspection=null,viewFrame=0,viewToken=0;
-let roi=null,replyTo=null,boxing=false,dragBox=null,showMarks=true,support=null,thumbs=[];
+let roi=null,replyTo=null,boxing=false,dragBox=null,showMarks=true,support=null;
+const strips=new Map(),videoPhotos=new Map();
+const modesVideo={adaptive:'按内容自适应',fixed8:'固定 8 帧',matched:'等量均匀'};
 let cropPhotos=new Map();
 const headerTitle=document.querySelector('.intro h1'),introText=document.querySelector('.intro p');
 function refreshWorkspace(){
@@ -70,7 +72,7 @@ function notifyChat(message,error=false){
 }
 function resetChat(){
  turns=[];chatPhotos=[];inspection=null;viewToken++;viewFrame=0;
- roi=replyTo=dragBox=support=null;boxing=false;showMarks=true;thumbs=[];cropPhotos.clear();
+ roi=replyTo=dragBox=support=null;boxing=false;showMarks=true;strips.clear();videoPhotos.clear();cropPhotos.clear();
  $('visionMode').value='auto';$('evidenceItems').replaceChildren();$('detected').replaceChildren();
  $('replyBar').hidden=$('evidencePanel').hidden=$('cropRect').hidden=true;txt('replyText','');
  $('zoomPanel').hidden=true;$('zoomImage').width=1;txt('zoomSize','');
@@ -105,9 +107,10 @@ function scrollEnd(){
 function briefTime(x){return (x/1000).toFixed(2)+' 秒'}
 function presentResult(q,r,fields){
  const {photos,thumbs:small,...payload}=r;
- if(small)thumbs=small;
+ if(small)strips.set(r.sampling.mode,small);
  if(photos){
-  if(r.roi)cropPhotos.set(JSON.stringify(r.roi),photos);
+  if(r.sampling)videoPhotos.set(r.sampling.mode,photos);
+  else if(r.roi)cropPhotos.set(JSON.stringify(r.roi),photos);
   else chatPhotos=photos
  }
  turns.push({question:q,result:payload,reply_to:replyTo===null?null:replyTo+1});
@@ -117,6 +120,11 @@ function presentResult(q,r,fields){
   if(!r[key])continue;
   const o=r[key];
   fields[key].textContent=o.text;
+  if(o.source==='coordinates'){
+   fields[key].parentNode.querySelector('.turnCap').textContent='Grounding DINO · 按原图坐标计算';
+   fields[key].parentNode.append(node('small','turnNote','定位 '+briefTime(r.assist_ms)));
+   continue
+  }
   const timing='生成 '+briefTime(o.total_ms)+' · '+o.tokens+' 个标记'+(key==='full'&&r.assist_ms>20?' · 辅助分析 '+briefTime(r.assist_ms):'');
   fields[key].parentNode.append(node('small','turnNote',timing+(o.limited?' · 已到长度上限，可追问“请继续”':'')));
  }
@@ -130,7 +138,7 @@ function presentResult(q,r,fields){
   const actions=node('div','replyActions'),quote=button('引用这条',()=>quoteTurn(ix));
   quote.className='quiet quoteButton';actions.append(quote);
   if(r.sampling||r.boxes?.length){
-   const label=r.sampling?r.times.length+' 张关键帧':r.boxes.length+(r.tool==='read'?' 行文字':' 个定位框');
+   const label=r.sampling?modesVideo[r.sampling.mode]+' · '+r.times.length+' 帧':r.boxes.length+(r.tool==='read'?' 行文字':' 个定位框');
    const view=button(label+' ↓',()=>showSupport(ix,true));view.className='quiet showEvidence';actions.append(view)
   }
   if(r.warning)fields.item.append(node('small','toolWarning',r.warning));
@@ -145,13 +153,15 @@ async function sendChat(){
  const q=$('ask').value.trim();if(!q)return;
  const compare=$('pairChat').checked;
  const pair=t=>[t.question,t.result.full.text.replaceAll('<|','< |')];
- const context=turns.slice(adaptive?-10:-6).map(pair);
- const prior=replyTo===null?turns.at(-1):turns[replyTo];
+ const sampling=kind==='video'&&adaptive?$('sampleMode').value:undefined;
+ const activeTurns=sampling?turns.filter(t=>t.result.sampling?.mode===sampling):turns;
+ const context=activeTurns.slice(adaptive?-10:-6).map(pair);
+ const prior=replyTo===null?activeTurns.at(-1):turns[replyTo];
  const ref=prior?.result.boxes;
  const subject=ref?.length===1&&ref[0].source==='model'&&!prior.result.roi?ref[0].text:null;
  const parent=subject?ref[0].box:null;
  const parent_box=parent&&parent[2]-parent[0]>=.005&&parent[3]-parent[1]>=.005?parent:null;
- const extra=adaptive?{mode:kind==='video'?'auto':$('visionMode').value,roi,reply:replyTo===null?null:pair(prior),subject,parent_box}:{};
+ const extra=adaptive?{sampling,mode:kind==='video'?'auto':$('visionMode').value,roi,reply:replyTo===null?null:pair(prior),subject,parent_box}:{};
  const meta=new TextEncoder().encode(JSON.stringify({question:q,history:context,compare,limit:Number($('limitChat').value),...extra}));
  boxing=false;dragBox=null;refreshTools();
  const controller=new AbortController();
@@ -281,7 +291,7 @@ function paintTokens(){
    }
   }
  };
- const source=r.roi?cropPhotos.get(JSON.stringify(r.roi)):chatPhotos;
+ const source=r.sampling?videoPhotos.get(r.sampling.mode):r.roi?cropPhotos.get(JSON.stringify(r.roi)):chatPhotos;
  photo.src=source[f]
 }
 $('overlay').onchange=$('paths').onchange=paintTokens;
@@ -293,10 +303,12 @@ function quoteTurn(i){
  if(i!==null)$('ask').focus()
 }
 $('unquote').onclick=()=>quoteTurn(null);
+$('sampleMode').onchange=()=>{quoteTurn(null);support=null;refreshTools()};
 $('backToAsk').onclick=()=>{$('ask').focus();$('composer').scrollIntoView({block:'center',behavior:'smooth'})};
 function refreshTools(){
  const enabled=talking&&adaptive,isImage=enabled&&kind==='image';
  $('imageTools').hidden=!isImage||!chatReady;
+ $('videoTools').hidden=!enabled||kind!=='video'||!chatReady;
  $('drawBox').disabled=busy||!blob;
  $('drawBox').setAttribute('aria-pressed',boxing);
  txt('drawBox',boxing?'取消框选':'框选细节');
@@ -311,8 +323,8 @@ function refreshTools(){
  $('evidencePanel').hidden=!enabled||!(support?.sampling||support?.boxes?.length);
  txt('shape',!talking?(kind==='image'?'24 × 24 格':'8 帧 × 64 格'):
      kind==='image'?(roi?'局部放大':'动态分辨率'):!adaptive?'抽取 8 帧':
-     support?.sampling?support.times.length+' 张关键帧':'自适应抽帧');
- if(kind==='video')txt('limit','MP4、MOV、WebM，最长 60 秒，最大 32 MB，'+(enabled?'4':'8')+' 至 2000 帧。仅分析画面。');
+    support?.sampling?support.times.length+' 张关键帧':modesVideo[$('sampleMode').value]);
+ if(kind==='video')txt('limit','MP4、MOV、WebM，最长 60 秒，最大 32 MB，'+(enabled&&$('sampleMode').value!=='fixed8'?'4':'8')+' 至 2000 帧。仅分析画面。');
  alignLayer();paintCrop(roi);$('zoomPanel').hidden=!roi||!isImage||boxing
 }
 function alignLayer(){
@@ -388,16 +400,16 @@ function showSupport(i,scroll){
  list.replaceChildren();marks.replaceChildren();
  list.className=r.sampling?'filmstrip':'wordlist';
  if(r.sampling){
-  const a=r.sampling;
-  txt('evidenceTitle','关键帧　'+r.times.length+' / '+a.total+' 帧');
-  txt('evidenceInfo','片段长约 '+a.duration.toFixed(2)+' 秒，'+(r.sample_hit?'本轮复用已选帧。':'按画面变化与时间覆盖选取。')+'点击缩略图可跳到原视频相应时刻。');
+  const a=r.sampling,thumbs=strips.get(a.mode);
+  txt('evidenceTitle',modesVideo[a.mode]+'　'+r.times.length+' / '+a.total+' 帧');
+  txt('evidenceInfo','片段长约 '+a.duration.toFixed(2)+' 秒，'+(r.sample_hit?'本轮复用已选帧。':a.mode==='adaptive'?'按画面变化与时间覆盖选取。':'按时间均匀选取。')+'点击缩略图可跳到原视频相应时刻。');
   r.times.forEach((t,j)=>{
    const b=button('',()=>{
     if(busy)return;
     const movie=$('movie');movie.pause();
     if(movie.readyState>=1)movie.currentTime=t;
     [...list.children].forEach((el,k)=>el.setAttribute('aria-pressed',j===k));
-    if(inspection?.kind==='video'){viewFrame=j;paintTokens()}
+    if(inspection?.sampling?.mode===a.mode){viewFrame=j;paintTokens()}
     movie.scrollIntoView({block:'center',behavior:'smooth'})
    });
    const thumb=node('img','');thumb.src=thumbs[j];thumb.alt='第 '+(a.indices[j]+1)+' 帧';
@@ -407,7 +419,9 @@ function showSupport(i,scroll){
  }else if(r.boxes?.length){
   const read=r.tool==='read';
   txt('evidenceTitle','第 '+(i+1)+' 轮 · '+(read?'文字识别':'物体定位')+'　'+r.boxes.length+(read?' 行':' 处'));
-  txt('evidenceInfo',(read?'数字为识别引擎的评分。':'标记为千问估计的位置。')+(r.relation||'')+'点击条目可选中该区域继续提问。'+(r.compact?'这轮仅展示辅助结果，两组回答都未读取这些结果。':''));
+  const detector=r.boxes[0].detector==='grounding-dino-tiny';
+  const origin=read?'数字为识别引擎的评分。':detector?'Grounding DINO 定位。'+(r.boxes.length>1?'1 号为首选，其余为同类候选。':''):'标记为千问估计的位置。';
+  txt('evidenceInfo',origin+(r.relation||'')+'点击条目可选中该区域继续提问。'+(r.compact?'这轮仅展示辅助结果，两组回答都未读取这些结果。':''));
   r.boxes.forEach((row,j)=>{
    const [x,y,u,v]=row.box,[w,h]=r.original_size;
    const pos=[Math.round(x*w),Math.round(y*h),Math.round(u*w),Math.round(v*h)];

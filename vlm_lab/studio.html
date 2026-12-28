@@ -140,6 +140,10 @@ details{padding:17px 22px}footer{font-size:12px;text-align:center}.guide b{color
 <div id="preview" class="preview"><img id="photo" hidden alt="已选图片"><video controls muted playsinline preload="metadata" hidden id="movie"></video>
 <button id="blank"><svg><use href="#up"/></svg>选择或拖入文件</button><span id="filetag" hidden></span>
 <div id="regionLayer" hidden><div id="detected"></div><div id="cropRect" hidden></div></div></div>
+<div id="videoTools" class="row" hidden>
+<select id="sampleMode" aria-label="视频抽帧方式"><option value="adaptive">按内容自适应</option><option value="fixed8">固定 8 帧 · 均匀</option><option value="matched">与自适应等量 · 均匀</option></select>
+<small>各方式单独记忆上文</small>
+</div>
 <div id="imageTools" class="row" hidden>
 <select id="visionMode" aria-label="图片分析方式"><option value="auto">自动分析</option><option value="read">读小字</option><option value="locate">定位物体</option><option value="scene">梳理场景</option><option value="plain">直接问答</option></select>
 <div class="cluster"><button id="drawBox" aria-pressed="false">框选细节</button><button id="allImage" hidden>看全图</button><button id="toggleBoxes" hidden>隐藏标记</button></div>
@@ -242,7 +246,7 @@ details{padding:17px 22px}footer{font-size:12px;text-align:center}.guide b{color
 <p><b>上下文</b>　千问会参考最近最多十轮问答。文本过长时自动移除最早的一整轮。点“引用这条”可以指定想追问的回答。两条路径都沿用上文的全量回答。换素材、刷新页面或新建对话后重新开始。导出文件不含图片和视频。</p>
 <p><b>图片</b>　默认随问题选择分析方式。可手动切换“读小字”“定位物体”“梳理场景”。下面的识别结果可逐项点选放大，也能用“框选细节”画出下一轮要看的部分。点“看全图”恢复整体。自动框是模型估计，识别小字时请核对原图。</p>
 <p><b>回答长度</b>　简短、标准、详细分别最多生成 96、256、512 个标记。想要更长的回答，可以直接说明要分几条、重点看什么。按 Enter 发送，Shift + Enter 换行。</p>
-<p><b>视频</b>　按全局和局部画面变化抽取 4 到 16 帧。点击关键帧可以跳到对应时刻。千问将选出的画面按时间每两帧编码为一组，共用一套选区。模型听不到声音，仍可能漏掉短暂动作。</p>
+<p><b>视频</b>　默认按画面变化取 4 到 16 帧，也能改用固定 8 帧或与自适应等量的均匀抽帧。每种方式单独记录上文，主动引用的回答会带入当前提问。点击缩略图可跳至相应时刻。千问每两帧共用一套选区。模型听不到声音，仍可能漏掉短暂动作。</p>
 <p><b>千问对照</b>　两组共用视觉特征和相同的上下文。勾选对比时，当轮文字识别和物体框仅供查看，两组都不读取这些辅助结果。压缩组在第 4 层评分，第 16 层后保留约一半位置并融合近邻信息。论文的两套基准模型和固定八帧评测在“压缩实验”页。</p>
 </div></details>
 <details id="labHelp"><summary>演示说明与计时口径</summary>

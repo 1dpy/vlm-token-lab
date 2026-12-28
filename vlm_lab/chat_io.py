@@ -27,8 +27,11 @@ def unpack(data, size, kind):
         turn = json.loads(data[:size].decode("utf8"))
     except (UnicodeError, ValueError, RecursionError) as e:
         raise InvalidMedia("对话内容无法读取，请刷新页面。") from e
-    if not isinstance(turn,dict) or set(turn)-{"mode","roi","reply","subject","parent_box"}!={"question","history","limit","compare"}:
+    if not isinstance(turn,dict) or set(turn)-{"mode","roi","reply","subject","parent_box","sampling"}!={"question","history","limit","compare"}:
         raise InvalidMedia("对话请求格式错误。")
+    sampling = turn.get("sampling", "adaptive")
+    if sampling not in ("adaptive", "fixed8", "matched") or ("sampling" in turn and kind != "video"):
+        raise InvalidMedia("请选择有效的视频抽帧方式。")
     if type(turn["compare"]) is not bool or type(turn["limit"]) is not int or turn["limit"] not in LENGTHS:
         raise InvalidMedia("请选择有效的回答长度和对比模式。")
     past = turn["history"]
@@ -54,7 +57,7 @@ def unpack(data, size, kind):
     parent_box=region_box(turn.get("parent_box"))
     return data[size:], dict(question=check_text(turn["question"],800), history=history,subject=subject,
                              parent_box=parent_box,limit=turn["limit"], compare=turn["compare"],
-                             mode=mode,roi=roi,reply=reply)
+                             mode=mode,roi=roi,reply=reply,**({"sampling":sampling} if kind=="video" else {}))
 
 
 def messages(kind, question, history, times, notes=""):

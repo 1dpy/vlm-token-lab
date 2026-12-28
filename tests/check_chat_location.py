@@ -22,6 +22,7 @@ def iou(box,reference):
 
 def main():
     run=QwenChat()
+    run.use_detector=False  # Reproduce the original Qwen-only baseline.
     base=Path("data/gqa")
     records=json.loads((base/"pairs.json").read_bytes())
     results=[]

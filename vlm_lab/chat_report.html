@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>自适应选帧与物体定位 · VLM Token Lab</title>
+<style>
+:root{font-family:Inter,"Segoe UI","Microsoft YaHei",sans-serif;color:#172d30;background:#f3f5f2;--dark:#123f42;--teal:#006c62;--line:#d9e2dd;--rust:#ad4818;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body{margin:0}main,header>div{width:min(1120px,92%);margin:auto}
+header{background:var(--dark);color:white}header>div,.line,nav,.controls,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header>div{padding:19px 0}header b{letter-spacing:.12em;font-size:13px}header span{color:#c4e3dc;font-size:13px}
+h1,h2,p{margin:0}h1{letter-spacing:-.03em;font-size:clamp(25px,3vw,34px)}h2{font-size:21px}p,small,footer,.legend{color:#506664;line-height:1.8;font-size:14px}
+main{padding:30px 0 48px}nav{padding:4px;background:#e0e8e3;border-radius:12px;gap:0}
+button,select{font:inherit;font-size:14px;color:var(--dark);background:white;border:1px solid #cbd9d2;padding:9px 13px;border-radius:8px;cursor:pointer;min-height:40px;max-width:100%}
+button:hover{border-color:var(--teal);background:#eef7f0}button:disabled{opacity:.38;cursor:auto}nav button{border:none;background:transparent;font-weight:600;padding-inline:21px}
+nav [aria-pressed=true]{background:white;box-shadow:0 2px 4px #17352f13}section{margin-top:22px}article,.sheet{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.sheet{padding:20px 24px;margin-bottom:18px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}.metrics>div+div{border-left:1px solid var(--line);padding-left:24px}
+.metrics strong{display:block;font-size:clamp(20px,2.5vw,30px);line-height:1.45;letter-spacing:-.025em}.metrics strong em{font-size:15px;color:#667976;font-weight:400;font-style:normal;margin-left:10px}
+.good{color:var(--teal)}.bad{color:var(--rust)}.controls{justify-content:flex-start;margin-bottom:14px;gap:8px}.push{margin-left:auto}
+.card{display:grid;grid-template-columns:1.3fr 1fr}.photo{background:#162928;display:grid;place-items:center;padding:12px;min-height:330px}.frame{position:relative;max-width:100%;line-height:0}
+img{display:block;max-height:485px;max-width:100%;width:auto;height:auto}.box{position:absolute;border:3px solid var(--c);box-shadow:0 0 0 1px #172d30a6,0 0 0 1px #172d30a6 inset;pointer-events:none}.ref{border-style:dashed;z-index:2;border-width:2px}
+.side{padding:24px;min-width:0}.side h2{margin:7px 0 18px}.legend{display:flex;gap:8px;align-items:center;min-height:46px;border-top:1px solid var(--line);cursor:pointer}.legend b{margin-left:auto;color:var(--dark)}
+input{accent-color:var(--teal);width:16px;height:16px}.swatch{width:12px;height:12px;border-radius:3px;background:var(--c);box-shadow:0 0 0 1px #17352f20}
+.note{background:#f1f6f3;padding:11px 14px;border-radius:8px;margin-top:14px}.question{white-space:pre-line;line-height:1.8;margin-top:14px;font-size:17px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:right;padding:11px 5px;border-bottom:1px solid var(--line)}th{color:#516762;font-weight:500}th:first-child,td:first-child{text-align:left}
+.strip{height:26px;margin:16px 2px 8px;position:relative;background:linear-gradient(#d0ded7,#d0ded7) center/100% 2px no-repeat}.strip i{position:absolute;width:3px;background:#008572;top:0;bottom:0;border-radius:2px}
+details{margin-top:14px}summary{color:var(--teal);cursor:pointer;font-size:14px;font-weight:600}footer{margin-top:20px}footer p{font-size:13px}.id{font-size:12px;letter-spacing:.04em;color:#617875}
+@media(max-width:740px){main{padding-top:20px}.card{grid-template-columns:1fr}.side,.sheet{padding:16px}.metrics{gap:6px}.metrics>div+div{padding-left:8px}.metrics small{font-size:12px}.metrics strong em{display:block;margin:0;font-size:13px}.photo{min-height:200px}.frame img{max-height:360px}.controls .push{margin-left:0}.controls select:first-child{flex:1}.controls select{font-size:13px;padding:8px}.controls button{padding-inline:10px}nav{width:100%}nav button{flex:1;padding-inline:4px}td,th{font-size:12px;padding:10px 2px}header span{font-size:11px}.question{font-size:15px}}
+</style>
+<header><div><b>VLM TOKEN LAB　/　17</b><span>千问 2.5-VL 3B · 本机复测</span></div></header>
+<main>
+<div class="line"><h1>自适应选帧与物体定位</h1><nav><button id="tabP" aria-pressed="true">物体定位</button><button id="tabV" aria-pressed="false">视频选帧</button></nav></div>
+<section id="pic">
+<div class="sheet"><div class="metrics" id="pm"></div><p id="pnote"></p></div>
+<div class="controls"><select id="pset" aria-label="选择图像组"><option value="test">新测 128 张</option><option value="dev">原 10 个目标</option></select>
+<select id="pf" aria-label="筛选定位结果"><option value="all">所有目标</option><option value="gain">定位改对</option><option value="loss">定位改错</option><option value="miss">两次都错</option><option value="hit">两次都对</option></select>
+<select id="which" aria-label="选择目标"></select><small id="pc" class="push"></small><button id="pp">上一张</button><button id="pn">下一张</button></div>
+<article class="card"><div class="photo"><div class="frame"><img id="img" alt="GQA 样例"><div class="box ref" id="r" style="--c:#fff370"></div><div class="box" id="b" style="--c:#ff8065"></div><div class="box" id="a" style="--c:#30f4d5"></div></div></div>
+<div class="side"><small class="id" id="pid"></small><h2 id="query"></h2>
+<label class="legend"><input type="checkbox" checked id="cr"><span class="swatch" style="--c:#fff370"></span>人工标注 · 虚线<b>参照框</b></label>
+<label class="legend"><input type="checkbox" id="cb"><span class="swatch" style="--c:#ff8065"></span>千问直接定位<b id="old"></b></label>
+<label class="legend"><input type="checkbox" checked id="ca"><span class="swatch" style="--c:#30f4d5"></span>更新后首框<b id="new"></b></label>
+<p class="note" id="state"></p><p style="margin-top:14px">每次只看排名第一的框。交并比（IoU）是两个框相交面积与并集面积之比，达到 0.50 算命中。勾选色块旁的选项可叠加对照。</p></div></article>
+<footer><p>图像来自 GQA 验证集。新测组沿用项目的图像测试划分，按已知类别中文名称定位。原 10 个目标中有两个在同一张图上。两组分开统计。</p></footer>
+</section>
+<section id="video" hidden>
+<div class="sheet"><div class="metrics" id="vm"></div><p id="vnote"></p><details><summary>展开五类题目与抽帧开销</summary><table><thead><tr><th>题型</th><th>题数</th><th>固定 8 帧</th><th>等量均匀</th><th>自适应</th></tr></thead><tbody id="types"></tbody></table><p id="cost" style="margin-top:12px"></p></details></div>
+<div class="controls"><select id="base" aria-label="视频对照"><option value="matched">对照 · 等量均匀</option><option value="fixed8">对照 · 固定 8 帧</option></select><select id="vf" aria-label="筛选视频题目"><option value="all">所有题目</option><option value="gain">自适应改对</option><option value="loss">自适应改错</option><option value="miss">两次都错</option><option value="hit">两次都对</option></select><select id="dim" aria-label="题型"><option value="all">所有题型</option></select><small id="vc" class="push"></small><button id="vp">上一题</button><button id="vn">下一题</button></div>
+<article class="card" id="vcard"><div class="side"><small class="id" id="vid"></small><div class="question" id="q"></div><p id="correct" class="note"></p></div>
+<div class="side"><table><thead><tr><th>抽样方式</th><th>帧数</th><th>视觉标记</th><th>回答</th></tr></thead><tbody id="out"></tbody></table><div class="strip" id="strip"></div><p id="index"></p></div></article>
+<footer><p>TempCompass 的 182 条原片共 818 题，已排除试跑涉及的原片。竖线显示自适应入选的原始帧号，第一帧为 0。按视频整组重抽 10,000 次计算配对差的 95% 区间。</p></footer>
+</section>
+</main>
+<script>
+const data=/*STUDY*/null,$=id=>document.getElementById(id),set=(id,t)=>$(id).textContent=t
+const pct=(k,n)=>(100*k/n).toFixed(2)+'%',num=x=>(x>0?'+':'')+x.toFixed(2)
+const mark=(a,b)=>a?(b?'hit':'gain'):(b?'loss':'miss')
+const dims={action:'动作',direction:'方向',order:'顺序',speed:'速度',attribute_change:'属性变化'},methods={fixed8:'固定 8 帧',matched:'等量均匀',adaptive:'自适应'}
+const steps=(kind,i,n)=>{
+ set(kind+'c',n?(i+1)+' / '+n:'没有符合条件的记录')
+ $(kind+'p').disabled=i<1;$(kind+'n').disabled=i>=n-1
+}
+function metric(parent,name,k,n){
+ const d=document.createElement('div'),s=document.createElement('small'),t=document.createElement('strong'),e=document.createElement('em')
+ s.textContent=name;t.textContent=pct(k,n);e.textContent=k+' / '+n;t.append(e);d.append(s,t);$(parent).append(d)
+}
+const ci=p=>'改对 '+p.gain+' 个，改错 '+p.loss+' 个。命中率差 '+num(p.pp)+' 个百分点，95% 区间为 ['+p.ci.map(num).join(', ')+']。'
+function table(id,arr){
+ const row=$(id).insertRow()
+ arr.forEach(v=>row.insertCell().textContent=v)
+ return row
+}
+function toggle(video){
+ $('pic').hidden=video;$('video').hidden=!video
+ $('tabP').setAttribute('aria-pressed',!video);$('tabV').setAttribute('aria-pressed',video)
+}
+$('tabP').onclick=()=>toggle(false);$('tabV').onclick=()=>toggle(true)
+let pi=0,photos=[],vi=0,questions=[]
+function renderP(){
+ steps('p',pi,photos.length)
+ const x=photos[pi]
+ $('which').disabled=!x
+ if(!x){$('img').removeAttribute('src');for(const id of ['a','b','r'])$(id).hidden=true
+  for(const id of ['pid','old','new','state'])set(id,'');set('query','请调整筛选条件');return}
+ $('which').value=pi
+ $('img').src=data.pictures[x.image];$('img').alt=x.query
+ const hit=x.candidates.length>0
+ for(const [id,box] of Object.entries({r:x.reference,b:x.qwen,a:hit?x.candidates[0].box:x.qwen})){
+  $(id).hidden=!box||!$('c'+id).checked
+  if(box){const [l,t,u,v]=box;Object.assign($(id).style,{left:l*100+'%',top:t*100+'%',width:(u-l)*100+'%',height:(v-t)*100+'%'})}
+ }
+ set('pid','GQA　'+x.image+'　/　问题 '+x.qid);set('query',x.query)
+ const [old,now]=x.ious
+ set('old',x.qwen?'IoU '+old.toFixed(3):'无框');set('new',hit||x.qwen?'IoU '+now.toFixed(3):'无框')
+ const state={gain:'改对',loss:'改错',hit:'均命中',miss:'均未命中'}[mark(now>=.5,old>=.5)]
+ set('state',state+'。'+(hit?'Grounding DINO 给出 '+x.candidates.length+' 个候选。':'检测器未返回可靠候选，本次沿用千问的结果。'))
+}
+function filterP(){
+ const split=$('pset').value,s=data.summary.location[split],f=$('pf').value
+ $('pm').replaceChildren();metric('pm','千问直接定位',s.qwen.hit50,s.n);metric('pm','更新后首框',s.updated.hit50,s.n);metric('pm','更严格 · IoU ≥ 0.75',s.updated.hit75,s.n)
+ set('pnote','平均交并比从 '+s.qwen.mean.toFixed(3)+' 变为 '+s.updated.mean.toFixed(3)+'。'+(s.paired?ci(s.paired):'这一组用于查错，沿用最初的中文问题。'))
+ photos=data.photos.filter(r=>r.split===split&&(f==='all'||f===mark(r.ious[1]>=.5,r.ious[0]>=.5)))
+ $('which').replaceChildren(...photos.map((r,i)=>new Option((i+1)+' · '+r.query.replace('在哪里？',''),i)))
+ pi=0;renderP()
+}
+for(const id of ['ca','cb','cr'])$(id).onchange=renderP
+for(const id of ['pset','pf'])$(id).onchange=filterP
+$('which').onchange=()=>{pi=+$('which').value;renderP()}
+$('pp').onclick=()=>{pi--;renderP()};$('pn').onclick=()=>{pi++;renderP()}
+const v=data.summary.video
+for(const [k,label] of Object.entries(methods))metric('vm',label,v.overall[k],v.overall.n)
+for(const [k,t] of Object.entries(dims)){
+ const r=v.by_type[k];table('types',[t,r.n,r.fixed8,r.matched,r.adaptive]);$('dim').add(new Option(t,k))
+}
+set('cost','每片平均取 '+(v.frames/v.clips).toFixed(2)+' 帧。固定 8 帧平均 '+(v.tokens.fixed8/v.clips).toFixed(1)+' 个视觉标记，等量均匀和自适应各 '+(v.tokens.adaptive/v.clips).toFixed(1)+' 个。表中为答对题数。')
+function renderV(){
+ steps('v',vi,questions.length)
+ $('vcard').style.display=questions.length?'':'none'
+ if(!questions.length)return
+ const {clip:c,row:r}=questions[vi]
+ set('q',r.question);set('vid','原片 '+c.video+'　/　'+dims[r.dim]+'　/　题目行号 '+r.row);set('correct','标准答案　'+r.correct)
+ $('out').replaceChildren()
+ for(const [k,label] of Object.entries(methods)){
+  const tr=table('out',[label,k==='fixed8'?8:c.indices.length,c.tokens[k],r[k]||'无效'])
+  tr.lastChild.className=r[k]===r.correct?'good':'bad'
+ }
+ $('strip').replaceChildren(...c.indices.map(n=>{const tick=document.createElement('i');tick.title=n;tick.style.left=100*n/(c.total-1)+'%';return tick}))
+ set('index','自适应选取 '+c.indices.length+' / '+c.total+' 帧。帧号为 '+c.indices.join('、')+'。')
+}
+function filterV(){
+ const k=$('base').value,f=$('vf').value,d=$('dim').value
+ set('vnote','自适应与'+methods[k]+'相比，'+ci(v.paired[k]))
+ questions=data.videos.flatMap(c=>c.rows.filter(r=>(d==='all'||d===r.dim)&&(f==='all'||f===mark(r.adaptive===r.correct,r[k]===r.correct))).map(r=>({clip:c,row:r})))
+ vi=0;renderV()
+}
+for(const id of ['base','vf','dim'])$(id).onchange=filterV
+$('vp').onclick=()=>{vi--;renderV()};$('vn').onclick=()=>{vi++;renderV()}
+filterP();filterV()
+</script></html>

@@ -8,7 +8,7 @@ from .studio_io import InvalidMedia
 
 TOOLS=("auto","read","locate","scene","plain")
 READ=re.compile(r"小字|读[一下取出]|写[着了的]|文字|文案|标签|屏幕|牌[子照]|标语|几[时点]|单号|编号|批次|代码|地址|发票|号码|日期|数字|价格|多少钱|菜单|表格|订单|序列号|字母|时间|翻译|字幕|[识辨]别.{0,3}字|ocr|read\b|text|written|number|sign\b|code\b",re.I)
-LOCATE=re.compile(r"在哪|哪里|哪[儿边侧]|什么位置|位[于置]|定位|框[出一]|标[注出来]|圈[一出]|找[到找出]|where|locate|bounding box",re.I)
+LOCATE=re.compile(r"在哪|哪里|哪[儿边侧]|什么位置|位[于置]|定位|框[出一]|标[注出来]|圈[一出]|找[到找出一]|指出|where|locate|bounding box|^(?:find|point to|show me)\b",re.I)
 SCENE=re.compile(r"场景|关系|布局|左.{0,6}右|分别|各自|前景|背景|周围|从上到下|区别|对比|逐一|有哪些东西|复杂|between|layout|surroundings",re.I)
 FOLLOW=re.compile(r"^(它|这|那|第|还有|再|上面|下面|左边|右边|同样|另外|刚才|换成|继续|前面|后面)|呢[？?]?$")
 ACTION=re.compile(r"伸手|手.{0,10}伸|打开|拉开|关上|关掉|拧开|按哪|抓哪|点哪|开关在哪")
@@ -17,6 +17,10 @@ ACTION=re.compile(r"伸手|手.{0,10}伸|打开|拉开|关上|关掉|拧开|按�
 def choose_tool(mode,q,history):
     if mode!="auto":
         return mode
+    if LOCATE.search(q) and READ.search(q):
+        from .grounding import target
+        if target(q) is not None:
+            return "locate"
     if READ.search(q):
         return "read"
     if LOCATE.search(q):

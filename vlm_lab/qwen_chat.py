@@ -16,6 +16,8 @@ from transformers.models.qwen2_5_vl.modeling_qwen2_5_vl import (
 from .chat_io import messages
 from .evidence import apply_plan, make_plan
 from .get_qwen import MODEL, available
+from .get_grounding import available as detector_ready
+from .grounding import Grounder, describe, target as object_target
 from .llava import capture, shrink
 from .studio_io import InvalidMedia
 from .temporal import residuals
@@ -149,6 +151,8 @@ class QwenChat:
         self.model = self.net.model
         self.lm = self.model.language_model
         self.reader = None
+        self.grounder = None
+        self.use_detector = detector_ready()
         if (len(self.lm.layers)!=36 or self.lm.has_sliding_layers
                 or self.lm.config._attn_implementation!="sdpa"
                 or self.net.config.vision_config.spatial_merge_size!=2):
@@ -282,6 +286,25 @@ class QwenChat:
         def progress(_=None):
             emit(dict(event="stage",stage=tool))
         progress()
+        wanted = object_target(question) if tool == "locate" and self.use_detector else None
+        if wanted:
+            # The engine scopes this cache to the current file AND crop.
+            results = memo.setdefault("detections", {})
+            try:
+                if wanted not in results:
+                    if self.grounder is None:
+                        self.grounder = Grounder()
+                    if len(results) >= 16:
+                        results.pop(next(iter(results)))
+                    results[wanted] = self.grounder.locate(image, wanted, roi)
+                boxes = results[wanted]
+                if boxes:
+                    return boxes, ""
+            except (ImportError, OSError, ValueError, RuntimeError) as exc:
+                print("Detector unavailable, using Qwen:", type(exc).__name__, flush=True)
+                self.grounder = None
+                torch.cuda.empty_cache()
+            # Restore the original free-form locator on weak or failed detections.
         request=grounding_request(tool,question)
         if tool=="locate" and ACTION.search(question):
             name_prompt=("用户问“"+question+"”。结合画面，用户要用手操作哪个物体的哪个部件？"
@@ -300,6 +323,9 @@ class QwenChat:
     @torch.inference_mode()
     def chat(self,kind,frames,times,question,history,limit,compare,memo,emit,
              mode="auto",roi=None,reply=None,subject=None,parent_box=None):
+        if kind=="video" and self.grounder is not None:
+            self.grounder = None
+            torch.cuda.empty_cache()
         torch.cuda.reset_peak_memory_stats()
         cached = "visual" in memo
         t = stamp()
@@ -335,11 +361,20 @@ class QwenChat:
                              "。请指出要触碰的部件名和它所在的画面区域，不要猜测手的起始位置或移动方向。")
         if tool=="scene":
             notes.append("先分清用户问到的对象，再按它们的位置、动作或遮挡关系组织回答，避免混淆同类物体。")
-        args,used=self.prepare(visual,kind,times,question,history,"\n".join(notes))
-        out = dict(model=MODEL_NAME,grid=visual.grid,count=len(visual.values),context=used,
+        out = dict(model=MODEL_NAME,grid=visual.grid,count=len(visual.values),
                    times=times,kind=kind,vision_ms=round(vision_ms,2),cache_hit=cached,
                    tool=tool,boxes=boxes,warning=warning,roi=roi,assist_ms=round(assist_ms,2),
                    used_hints=bool(boxes and not compare),relation=relation)
+        if boxes and boxes[0].get("detector") and not compare:
+            text = describe(boxes)
+            emit(dict(event="text",target="full",text=text))
+            out.update(model="Grounding DINO Tiny", context=0,
+                       full=dict(text=text,source="coordinates",tokens=0,limited=False,
+                                 first_ms=None,total_ms=None),
+                       peak_mib=round(torch.cuda.max_memory_allocated()/2**20,1))
+            return out
+        args,used=self.prepare(visual,kind,times,question,history,"\n".join(notes))
+        out["context"]=used
         for short in ([False,True] if compare else [False]):
             key = "compact" if short else "full"
             emit(dict(event="stage",stage=key))

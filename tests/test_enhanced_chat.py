@@ -92,16 +92,48 @@ def test_chat_and_fixed_video_caches_are_separate():
             return dict(count=len(frames))
     data=video_bytes(60)
     app=Studio(Recorder())
-    def talk():
+    def talk(sampling="adaptive"):
         log=[]
-        app.chat(data,"video",{"compare":False},log.append)
+        app.chat(data,"video",{"compare":False,"sampling":sampling},log.append)
         return log[-1]["result"]
     a=talk()
     assert a["count"]==4 and not a["sample_hit"] and len(a["thumbs"])==4
     assert talk()["sample_hit"]
+    assert not talk("matched")["sample_hit"]
+    assert talk("matched")["sample_hit"]
+    assert talk("matched")["sampling"]["mode"]=="matched"
+    assert not talk("fixed8")["sample_hit"]
+    assert talk("fixed8")["count"]==8
+    assert not talk()["sample_hit"]
     fixed=app.predict(data,"video","dual","Why?",True)
     assert fixed["count"]==8 and not fixed["decode_hit"]
     assert not talk()["sample_hit"]
+
+
+def test_sampling_controls_match_experiment():
+    data=video_bytes(100,13)
+    f,t,a=decode_video(data,sampling="adaptive")
+    assert a["mode"]=="adaptive" and 13 in a["indices"]
+    for name,k in [("fixed8",8),("matched",len(t))]:
+        frames,times,info=decode_video(data,sampling=name)
+        base,expected=decode_video(data,uniform_count=k)
+        assert times==expected and info["mode"]==name
+        assert len(info["indices"])==len(info["reasons"])==k
+        assert [frame.tobytes() for frame in base]==[frame.tobytes() for frame in frames]
+    with pytest.raises(InvalidMedia):
+        decode_video(video_bytes(6),sampling="fixed8")
+
+
+@pytest.mark.parametrize("mode",["fixed8","matched","adaptive","bad",None])
+def test_sampling_protocol(mode):
+    payload=json.dumps(dict(question="?",history=[],limit=96,compare=False,sampling=mode)).encode()
+    if mode in ("fixed8","matched","adaptive"):
+        assert unpack(payload+b"abc",len(payload),"video")[1]["sampling"]==mode
+    else:
+        with pytest.raises(InvalidMedia):
+            unpack(payload+b"abc",len(payload),"video")
+    with pytest.raises(InvalidMedia):
+        unpack(payload+b"abc",len(payload),"image")
 
 
 def unpack_message(**options):

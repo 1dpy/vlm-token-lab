@@ -1,0 +1,150 @@
+{
+  "video": {
+    "clips": 182,
+    "overall": {
+      "n": 818,
+      "fixed8": 649,
+      "matched": 641,
+      "adaptive": 645
+    },
+    "paired": {
+      "fixed8": {
+        "gain": 25,
+        "loss": 29,
+        "pp": -0.489,
+        "ci": [
+          -2.73,
+          1.766
+        ]
+      },
+      "matched": {
+        "gain": 26,
+        "loss": 22,
+        "pp": 0.489,
+        "ci": [
+          -1.375,
+          2.463
+        ]
+      }
+    },
+    "invalid": {
+      "fixed8": 0,
+      "matched": 0,
+      "adaptive": 0
+    },
+    "by_type": {
+      "action": {
+        "n": 303,
+        "fixed8": 293,
+        "matched": 289,
+        "adaptive": 292
+      },
+      "direction": {
+        "n": 156,
+        "fixed8": 85,
+        "matched": 78,
+        "adaptive": 81
+      },
+      "order": {
+        "n": 113,
+        "fixed8": 79,
+        "matched": 84,
+        "adaptive": 83
+      },
+      "speed": {
+        "n": 117,
+        "fixed8": 77,
+        "matched": 80,
+        "adaptive": 77
+      },
+      "attribute_change": {
+        "n": 129,
+        "fixed8": 115,
+        "matched": 110,
+        "adaptive": 112
+      }
+    },
+    "tokens": {
+      "fixed8": 151432,
+      "matched": 158459,
+      "adaptive": 158459
+    },
+    "frames": 1928,
+    "histogram": {
+      "4": 2,
+      "6": 50,
+      "8": 27,
+      "10": 26,
+      "12": 16,
+      "14": 12,
+      "16": 49
+    }
+  },
+  "location": {
+    "dev": {
+      "n": 10,
+      "qwen": {
+        "hit50": 5,
+        "hit75": 3,
+        "mean": 0.45146
+      },
+      "updated": {
+        "hit50": 9,
+        "hit75": 8,
+        "mean": 0.77114
+      },
+      "fallback": 0
+    },
+    "test": {
+      "n": 128,
+      "qwen": {
+        "hit50": 72,
+        "hit75": 53,
+        "mean": 0.52203
+      },
+      "updated": {
+        "hit50": 78,
+        "hit75": 62,
+        "mean": 0.57081
+      },
+      "fallback": 0,
+      "paired": {
+        "gain": 18,
+        "loss": 12,
+        "pp": 4.688,
+        "ci": [
+          -3.906,
+          13.281
+        ]
+      }
+    },
+    "single": {
+      "n": 98,
+      "qwen": {
+        "hit50": 63,
+        "hit75": 47,
+        "mean": 0.60051
+      },
+      "updated": {
+        "hit50": 67,
+        "hit75": 55,
+        "mean": 0.64567
+      },
+      "fallback": 0
+    },
+    "repeated": {
+      "n": 30,
+      "qwen": {
+        "hit50": 9,
+        "hit75": 6,
+        "mean": 0.26565
+      },
+      "updated": {
+        "hit50": 11,
+        "hit75": 7,
+        "mean": 0.32628
+      },
+      "fallback": 0
+    }
+  }
+}

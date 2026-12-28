@@ -1,0 +1,6039 @@
+[
+  {
+    "qid": "04932395",
+    "image": "2341884",
+    "split": "dev",
+    "query": "叉子在哪里？",
+    "reference": [
+      0.0,
+      0.040106951871657755,
+      0.134,
+      0.12566844919786097
+    ],
+    "qwen": [
+      0.0,
+      0.039916,
+      0.135093,
+      0.12395
+    ],
+    "candidates": [
+      {
+        "text": "叉子",
+        "box": [
+          0.000352,
+          0.036361,
+          0.137934,
+          0.1252
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.41544
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "061024791",
+    "image": "1159303",
+    "split": "dev",
+    "query": "女孩在哪里？",
+    "reference": [
+      0.578125,
+      0.8013605442176871,
+      0.609375,
+      0.9319727891156463
+    ],
+    "qwen": [
+      0.566602,
+      0.800824,
+      0.608108,
+      0.891484
+    ],
+    "candidates": [
+      {
+        "text": "女孩",
+        "box": [
+          0.575898,
+          0.799403,
+          0.612426,
+          0.923532
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.45902
+      },
+      {
+        "text": "女孩",
+        "box": [
+          0.559497,
+          0.801162,
+          0.584305,
+          0.910153
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.35418
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "10960369",
+    "image": "2347450",
+    "split": "dev",
+    "query": "花盆在哪里？",
+    "reference": [
+      0.72,
+      0.7984084880636605,
+      0.784,
+      0.9018567639257294
+    ],
+    "qwen": [
+      0.714286,
+      0.803571,
+      0.781056,
+      0.910714
+    ],
+    "candidates": [
+      {
+        "text": "花盆",
+        "box": [
+          0.716366,
+          0.798359,
+          0.783038,
+          0.907205
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.44616
+      },
+      {
+        "text": "花盆",
+        "box": [
+          0.560839,
+          0.938922,
+          0.614181,
+          0.988747
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.37258
+      },
+      {
+        "text": "花盆",
+        "box": [
+          0.712418,
+          0.682613,
+          0.789458,
+          0.907335
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.31688
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "187398",
+    "image": "2374944",
+    "split": "dev",
+    "query": "网球拍在哪里？",
+    "reference": [
+      0.328,
+      0.025,
+      0.488,
+      0.1275
+    ],
+    "qwen": [
+      0.823052,
+      0.025794,
+      0.99026,
+      0.134921
+    ],
+    "candidates": [
+      {
+        "text": "网球拍",
+        "box": [
+          0.32986,
+          0.022612,
+          0.48875,
+          0.12559
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.34675
+      },
+      {
+        "text": "网球拍",
+        "box": [
+          0.822723,
+          0.020215,
+          0.989206,
+          0.126299
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.31518
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "04246211",
+    "image": "2345454",
+    "split": "dev",
+    "query": "左边的花瓶在哪里？",
+    "reference": [
+      0.0,
+      0.6293333333333333,
+      0.132,
+      0.7973333333333333
+    ],
+    "qwen": [
+      0.0,
+      0.632353,
+      0.125776,
+      1.0
+    ],
+    "candidates": [
+      {
+        "text": "左边的花瓶",
+        "box": [
+          8e-06,
+          0.631118,
+          0.126006,
+          0.795647
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.30693
+      }
+    ],
+    "same_category": 2
+  },
+  {
+    "qid": "10947342",
+    "image": "2410441",
+    "split": "dev",
+    "query": "香蕉在哪里？",
+    "reference": [
+      0.0,
+      0.7904191616766467,
+      0.178,
+      0.9970059880239521
+    ],
+    "qwen": [
+      0.020833,
+      0.794118,
+      0.177083,
+      1.0
+    ],
+    "candidates": [
+      {
+        "text": "香蕉",
+        "box": [
+          0.018536,
+          0.792287,
+          0.173572,
+          0.998936
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.68939
+      },
+      {
+        "text": "香蕉",
+        "box": [
+          0.560864,
+          0.706253,
+          0.728294,
+          0.967755
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.65005
+      }
+    ],
+    "same_category": 2
+  },
+  {
+    "qid": "10947406",
+    "image": "2410441",
+    "split": "dev",
+    "query": "蜥蜴在哪里？",
+    "reference": [
+      0.466,
+      0.47904191616766467,
+      0.5960000000000001,
+      0.8532934131736527
+    ],
+    "qwen": [
+      0.282738,
+      0.483193,
+      0.724702,
+      0.966387
+    ],
+    "candidates": [
+      {
+        "text": "蜥蜴",
+        "box": [
+          0.477151,
+          0.47875,
+          0.583768,
+          0.849231
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.60734
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "0492921",
+    "image": "2327900",
+    "split": "dev",
+    "query": "水桶在哪里？",
+    "reference": [
+      0.088,
+      0.8378378378378378,
+      0.158,
+      0.9669669669669669
+    ],
+    "qwen": [
+      0.097143,
+      0.850446,
+      0.155714,
+      0.970982
+    ],
+    "candidates": [
+      {
+        "text": "水桶",
+        "box": [
+          0.097528,
+          0.848213,
+          0.153529,
+          0.951335
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.57681
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "17719549",
+    "image": "2398893",
+    "split": "dev",
+    "query": "标志在哪里？",
+    "reference": [
+      0.45,
+      0.4266666666666667,
+      0.514,
+      0.5093333333333334
+    ],
+    "qwen": [
+      0.301242,
+      0.392857,
+      0.350932,
+      0.451681
+    ],
+    "candidates": [
+      {
+        "text": "标志",
+        "box": [
+          0.451681,
+          0.424646,
+          0.512798,
+          0.508296
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.55036
+      },
+      {
+        "text": "标志",
+        "box": [
+          0.306973,
+          0.38901,
+          0.354989,
+          0.44093
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.43059
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "05177599",
+    "image": "2369640",
+    "split": "dev",
+    "query": "墙上的画在哪里？",
+    "reference": [
+      0.74,
+      0.14933333333333335,
+      0.792,
+      0.2026666666666667
+    ],
+    "qwen": [
+      0.675466,
+      0.142857,
+      0.709627,
+      0.19958
+    ],
+    "candidates": [
+      {
+        "text": "墙上的画",
+        "box": [
+          0.677459,
+          0.35137,
+          0.712619,
+          0.387861
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.30011
+      },
+      {
+        "text": "墙上的画",
+        "box": [
+          0.669705,
+          0.13616,
+          0.715697,
+          0.203821
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.28674
+      },
+      {
+        "text": "墙上的画",
+        "box": [
+          0.230353,
+          0.002924,
+          0.997324,
+          0.625902
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.28285
+      },
+      {
+        "text": "墙上的画",
+        "box": [
+          0.738334,
+          0.147098,
+          0.795128,
+          0.205165
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.27826
+      },
+      {
+        "text": "墙上的画",
+        "box": [
+          0.731204,
+          0.355642,
+          0.764604,
+          0.389484
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.26273
+      },
+      {
+        "text": "墙上的画",
+        "box": [
+          0.765832,
+          0.296142,
+          0.796911,
+          0.328067
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.2433
+      }
+    ],
+    "same_category": 2
+  },
+  {
+    "qid": "12722064",
+    "image": "2360477",
+    "split": "test",
+    "query": "抽屉在哪里？",
+    "reference": [
+      0.002,
+      0.536,
+      0.272,
+      0.6746666666666667
+    ],
+    "qwen": [
+      0.0,
+      0.413866,
+      0.271739,
+      0.983193
+    ],
+    "candidates": [
+      {
+        "text": "抽屉",
+        "box": [
+          0.001149,
+          0.411334,
+          0.278605,
+          0.995704
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.38791
+      },
+      {
+        "text": "抽屉",
+        "box": [
+          0.272877,
+          0.543636,
+          0.62406,
+          0.958774
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.28435
+      }
+    ],
+    "same_category": 4
+  },
+  {
+    "qid": "07661131",
+    "image": "2358915",
+    "split": "test",
+    "query": "小木屋在哪里？",
+    "reference": [
+      0.824,
+      0.6029850746268657,
+      0.9079999999999999,
+      0.6626865671641791
+    ],
+    "qwen": [
+      0.779762,
+      0.632353,
+      0.8125,
+      0.672269
+    ],
+    "candidates": [
+      {
+        "text": "小木屋",
+        "box": [
+          0.578546,
+          0.654435,
+          0.831207,
+          0.923851
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.50429
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "14484236",
+    "image": "2331321",
+    "split": "test",
+    "query": "相机在哪里？",
+    "reference": [
+      0.34534534534534533,
+      0.61,
+      0.45945945945945943,
+      0.706
+    ],
+    "qwen": [
+      0.379464,
+      0.608571,
+      0.457589,
+      0.661429
+    ],
+    "candidates": [
+      {
+        "text": "相机",
+        "box": [
+          0.353623,
+          0.609936,
+          0.46076,
+          0.703787
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.42916
+      },
+      {
+        "text": "相机",
+        "box": [
+          0.380215,
+          0.610413,
+          0.460599,
+          0.660452
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.35177
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "02404974",
+    "image": "2351735",
+    "split": "test",
+    "query": "旗子在哪里？",
+    "reference": [
+      0.738,
+      0.7071005917159763,
+      0.83,
+      0.9349112426035502
+    ],
+    "qwen": [
+      0.739583,
+      0.705882,
+      0.830357,
+      1.0
+    ],
+    "candidates": [
+      {
+        "text": "旗子",
+        "box": [
+          0.739088,
+          0.706644,
+          0.83218,
+          0.934888
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.66441
+      },
+      {
+        "text": "旗子",
+        "box": [
+          0.844638,
+          0.661473,
+          0.940956,
+          0.881287
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.59973
+      }
+    ],
+    "same_category": 2
+  },
+  {
+    "qid": "02292406",
+    "image": "2405583",
+    "split": "test",
+    "query": "那些头盔在哪里？",
+    "reference": [
+      0.524,
+      0.23,
+      0.5820000000000001,
+      0.29500000000000004
+    ],
+    "qwen": [
+      0.26461,
+      0.234127,
+      0.324675,
+      0.311508
+    ],
+    "candidates": [
+      {
+        "text": "那些头盔",
+        "box": [
+          0.52851,
+          0.228801,
+          0.580258,
+          0.30897
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.49896
+      },
+      {
+        "text": "那些头盔",
+        "box": [
+          0.371744,
+          0.23388,
+          0.42444,
+          0.317192
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.48111
+      },
+      {
+        "text": "那些头盔",
+        "box": [
+          0.401907,
+          0.271742,
+          0.466061,
+          0.348579
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.47519
+      },
+      {
+        "text": "那些头盔",
+        "box": [
+          0.263698,
+          0.229196,
+          0.32219,
+          0.304362
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.43759
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "00515347",
+    "image": "2358563",
+    "split": "test",
+    "query": "领带在哪里？",
+    "reference": [
+      0.5495495495495496,
+      0.352,
+      0.6786786786786787,
+      0.586
+    ],
+    "qwen": [
+      0.542411,
+      0.344286,
+      0.680804,
+      0.585714
+    ],
+    "candidates": [
+      {
+        "text": "领带",
+        "box": [
+          0.54452,
+          0.342936,
+          0.682305,
+          0.582556
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.82104
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "06273899",
+    "image": "2333840",
+    "split": "test",
+    "query": "电视在哪里？",
+    "reference": [
+      0.702,
+      0.47733333333333333,
+      0.8959999999999999,
+      0.6773333333333333
+    ],
+    "qwen": [
+      0.708075,
+      0.483193,
+      0.899068,
+      0.668067
+    ],
+    "candidates": [
+      {
+        "text": "电视",
+        "box": [
+          0.703118,
+          0.479535,
+          0.899488,
+          0.66306
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.92574
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "07245112",
+    "image": "2406463",
+    "split": "test",
+    "query": "樱桃在哪里？",
+    "reference": [
+      0.262,
+      0.7402985074626866,
+      0.482,
+      0.8656716417910447
+    ],
+    "qwen": [
+      0.050595,
+      0.060924,
+      0.903274,
+      0.861345
+    ],
+    "candidates": [
+      {
+        "text": "樱桃",
+        "box": [
+          0.071481,
+          0.226069,
+          0.69863,
+          0.854995
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.37201
+      }
+    ],
+    "same_category": 5
+  },
+  {
+    "qid": "08894677",
+    "image": "2360703",
+    "split": "test",
+    "query": "盒子在哪里？",
+    "reference": [
+      0.29607250755287007,
+      0.804,
+      0.45921450151057397,
+      0.9520000000000001
+    ],
+    "qwen": [
+      0.305804,
+      0.8,
+      0.464286,
+      0.948571
+    ],
+    "candidates": [
+      {
+        "text": "盒子",
+        "box": [
+          0.306777,
+          0.847142,
+          0.45882,
+          0.911808
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.28465
+      },
+      {
+        "text": "盒子",
+        "box": [
+          0.341763,
+          0.884755,
+          0.461468,
+          0.950003
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.27107
+      },
+      {
+        "text": "盒子",
+        "box": [
+          0.326496,
+          0.922354,
+          0.531772,
+          0.998932
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.2284
+      },
+      {
+        "text": "盒子",
+        "box": [
+          0.877182,
+          0.732082,
+          0.974172,
+          0.801164
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.20595
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "00665893",
+    "image": "2317322",
+    "split": "test",
+    "query": "碗在哪里？",
+    "reference": [
+      0.0,
+      0.0,
+      0.29,
+      0.058666666666666666
+    ],
+    "qwen": [
+      0.0,
+      0.0,
+      0.284161,
+      0.060924
+    ],
+    "candidates": [
+      {
+        "text": "碗",
+        "box": [
+          0.003858,
+          0.034437,
+          0.999602,
+          0.9988
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.37466
+      },
+      {
+        "text": "碗",
+        "box": [
+          0.00019,
+          0.0,
+          0.310576,
+          0.057662
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.29339
+      },
+      {
+        "text": "碗",
+        "box": [
+          0.621876,
+          0.0,
+          0.806292,
+          0.08843
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.2782
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "07650213",
+    "image": "2402044",
+    "split": "test",
+    "query": "火车在哪里？",
+    "reference": [
+      0.178,
+      0.4255952380952381,
+      0.792,
+      0.7589285714285714
+    ],
+    "qwen": [
+      0.193452,
+      0.57563,
+      0.636905,
+      0.661765
+    ],
+    "candidates": [
+      {
+        "text": "火车",
+        "box": [
+          0.176953,
+          0.423882,
+          0.799636,
+          0.762551
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.43599
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "061042514",
+    "image": "2324417",
+    "split": "test",
+    "query": "衬衫在哪里？",
+    "reference": [
+      0.04,
+      0.6137724550898204,
+      0.138,
+      0.6946107784431138
+    ],
+    "qwen": [
+      0.188988,
+      0.596639,
+      0.217262,
+      0.64916
+    ],
+    "candidates": [
+      {
+        "text": "衬衫",
+        "box": [
+          0.039442,
+          0.613613,
+          0.138701,
+          0.69634
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.27806
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "19352855",
+    "image": "2413403",
+    "split": "test",
+    "query": "裤子在哪里？",
+    "reference": [
+      0.0,
+      0.74,
+      0.09358288770053476,
+      1.0
+    ],
+    "qwen": [
+      0.0,
+      0.75,
+      0.094538,
+      1.0
+    ],
+    "candidates": [
+      {
+        "text": "裤子",
+        "box": [
+          0.000434,
+          0.742915,
+          0.093125,
+          0.99919
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.4867
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "071054862",
+    "image": "2402656",
+    "split": "test",
+    "query": "雨伞在哪里？",
+    "reference": [
+      0.174,
+      0.6174698795180723,
+      0.288,
+      0.7560240963855422
+    ],
+    "qwen": [
+      0.0,
+      0.578125,
+      0.142857,
+      0.678571
+    ],
+    "candidates": [
+      {
+        "text": "雨伞",
+        "box": [
+          0.44563,
+          0.615859,
+          0.554459,
+          0.759988
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.79492
+      },
+      {
+        "text": "雨伞",
+        "box": [
+          0.265263,
+          0.57461,
+          0.334725,
+          0.633677
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.73696
+      },
+      {
+        "text": "雨伞",
+        "box": [
+          0.177072,
+          0.622665,
+          0.278753,
+          0.757011
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.73138
+      },
+      {
+        "text": "雨伞",
+        "box": [
+          0.061943,
+          0.5911,
+          0.143103,
+          0.684985
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.72823
+      },
+      {
+        "text": "雨伞",
+        "box": [
+          0.432567,
+          0.556803,
+          0.489989,
+          0.610621
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.6865
+      },
+      {
+        "text": "雨伞",
+        "box": [
+          0.751084,
+          0.546107,
+          0.797128,
+          0.604547
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.63308
+      }
+    ],
+    "same_category": 2
+  },
+  {
+    "qid": "05334348",
+    "image": "2386187",
+    "split": "test",
+    "query": "裁判在哪里？",
+    "reference": [
+      0.766,
+      0.44221105527638194,
+      0.99,
+      0.9949748743718593
+    ],
+    "qwen": [
+      0.764509,
+      0.447802,
+      0.986607,
+      0.986264
+    ],
+    "candidates": [
+      {
+        "text": "裁判",
+        "box": [
+          0.762171,
+          0.444897,
+          0.987403,
+          0.986872
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.55289
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "07806848",
+    "image": "2333723",
+    "split": "test",
+    "query": "天空在哪里？",
+    "reference": [
+      0.0,
+      0.0,
+      0.998,
+      0.2275449101796407
+    ],
+    "qwen": [
+      0.0,
+      0.0,
+      0.998512,
+      0.186975
+    ],
+    "candidates": [
+      {
+        "text": "天空",
+        "box": [
+          0.002873,
+          0.00155,
+          0.997501,
+          0.223265
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.46147
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "10276824",
+    "image": "1159883",
+    "split": "test",
+    "query": "公交车在哪里？",
+    "reference": [
+      0.1474609375,
+      0.21484375,
+      0.8740234375,
+      0.8932291666666666
+    ],
+    "qwen": [
+      0.150579,
+      0.215608,
+      0.872587,
+      0.896825
+    ],
+    "candidates": [
+      {
+        "text": "公交车",
+        "box": [
+          0.150943,
+          0.2135,
+          0.872092,
+          0.893801
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.95933
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "16757832",
+    "image": "2395254",
+    "split": "test",
+    "query": "头盔在哪里？",
+    "reference": [
+      0.298,
+      0.184,
+      0.432,
+      0.312
+    ],
+    "qwen": [
+      0.305901,
+      0.186975,
+      0.431677,
+      0.306723
+    ],
+    "candidates": [
+      {
+        "text": "头盔",
+        "box": [
+          0.303725,
+          0.184889,
+          0.430689,
+          0.323521
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.80225
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "08161484",
+    "image": "2361664",
+    "split": "test",
+    "query": "衬衫在哪里？",
+    "reference": [
+      0.308,
+      0.48533333333333334,
+      0.418,
+      0.6746666666666666
+    ],
+    "qwen": [
+      0.124224,
+      0.405462,
+      0.290373,
+      0.60084
+    ],
+    "candidates": [
+      {
+        "text": "衬衫",
+        "box": [
+          0.123491,
+          0.404512,
+          0.289486,
+          0.599131
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.39311
+      },
+      {
+        "text": "衬衫",
+        "box": [
+          0.417863,
+          0.421642,
+          0.579486,
+          0.69327
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.37622
+      },
+      {
+        "text": "衬衫",
+        "box": [
+          0.872964,
+          0.395413,
+          0.964595,
+          0.565621
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.28969
+      },
+      {
+        "text": "衬衫",
+        "box": [
+          0.730402,
+          0.427707,
+          0.803919,
+          0.571386
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.26164
+      },
+      {
+        "text": "衬衫",
+        "box": [
+          0.313473,
+          0.489334,
+          0.408924,
+          0.674344
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.25718
+      }
+    ],
+    "same_category": 4
+  },
+  {
+    "qid": "18106793",
+    "image": "2411038",
+    "split": "test",
+    "query": "窗帘在哪里？",
+    "reference": [
+      0.156,
+      0.0,
+      0.29400000000000004,
+      0.688
+    ],
+    "qwen": [
+      0.152174,
+      0.0,
+      0.27795,
+      0.684874
+    ],
+    "candidates": [
+      {
+        "text": "窗帘",
+        "box": [
+          0.154847,
+          0.001235,
+          0.280594,
+          0.696686
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.81592
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "00635862",
+    "image": "2337861",
+    "split": "test",
+    "query": "窗户在哪里？",
+    "reference": [
+      0.388,
+      0.5466666666666666,
+      0.45,
+      0.6479999999999999
+    ],
+    "qwen": [
+      0.0,
+      0.390756,
+      1.0,
+      0.712185
+    ],
+    "candidates": [
+      {
+        "text": "窗户",
+        "box": [
+          0.389637,
+          0.554823,
+          0.44897,
+          0.649254
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.35413
+      },
+      {
+        "text": "窗户",
+        "box": [
+          0.213875,
+          0.578507,
+          0.271009,
+          0.660463
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.34995
+      },
+      {
+        "text": "窗户",
+        "box": [
+          0.272529,
+          0.572981,
+          0.324971,
+          0.655569
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.34508
+      },
+      {
+        "text": "窗户",
+        "box": [
+          0.328381,
+          0.562611,
+          0.387506,
+          0.652335
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.3434
+      },
+      {
+        "text": "窗户",
+        "box": [
+          0.112714,
+          0.597315,
+          0.158295,
+          0.668749
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.34256
+      },
+      {
+        "text": "窗户",
+        "box": [
+          0.068603,
+          0.601961,
+          0.110413,
+          0.67238
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.334
+      }
+    ],
+    "same_category": 26
+  },
+  {
+    "qid": "08498083",
+    "image": "2365454",
+    "split": "test",
+    "query": "杆子在哪里？",
+    "reference": [
+      0.42,
+      0.0,
+      0.45599999999999996,
+      0.30133333333333334
+    ],
+    "qwen": [
+      0.419255,
+      0.002101,
+      0.448758,
+      0.294118
+    ],
+    "candidates": [
+      {
+        "text": "杆子",
+        "box": [
+          0.425498,
+          0.000897,
+          0.450448,
+          0.293323
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.41476
+      },
+      {
+        "text": "杆子",
+        "box": [
+          0.401644,
+          0.626172,
+          0.420022,
+          0.73808
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.30132
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "10599816",
+    "image": "2385133",
+    "split": "test",
+    "query": "背包在哪里？",
+    "reference": [
+      0.0,
+      0.5333333333333333,
+      0.07,
+      0.6853333333333333
+    ],
+    "qwen": [
+      0.0,
+      0.548319,
+      0.072981,
+      0.703782
+    ],
+    "candidates": [
+      {
+        "text": "背包",
+        "box": [
+          0.000228,
+          0.540961,
+          0.073617,
+          0.689557
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.70758
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "031019083",
+    "image": "2365520",
+    "split": "test",
+    "query": "屏幕在哪里？",
+    "reference": [
+      0.598,
+      0.0,
+      0.9359999999999999,
+      0.1021021021021021
+    ],
+    "qwen": [
+      0.562857,
+      0.0,
+      0.981429,
+      0.234375
+    ],
+    "candidates": [
+      {
+        "text": "屏幕",
+        "box": [
+          0.562702,
+          0.000443,
+          0.992385,
+          0.233637
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.59502
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "0935965",
+    "image": "2362149",
+    "split": "test",
+    "query": "雪在哪里？",
+    "reference": [
+      0.108,
+      0.11746987951807229,
+      0.148,
+      0.25
+    ],
+    "qwen": null,
+    "candidates": [
+      {
+        "text": "雪",
+        "box": [
+          0.002494,
+          0.523533,
+          0.997594,
+          0.995747
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.32793
+      }
+    ],
+    "same_category": 9
+  },
+  {
+    "qid": "12705690",
+    "image": "2358953",
+    "split": "test",
+    "query": "车轮在哪里？",
+    "reference": [
+      0.38,
+      0.8558558558558559,
+      0.424,
+      0.9459459459459459
+    ],
+    "qwen": [
+      0.194286,
+      0.908482,
+      0.244286,
+      0.966518
+    ],
+    "candidates": [
+      {
+        "text": "车轮",
+        "box": [
+          0.378327,
+          0.856595,
+          0.42227,
+          0.947373
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.35793
+      },
+      {
+        "text": "车轮",
+        "box": [
+          0.422299,
+          0.858178,
+          0.461901,
+          0.945713
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.35282
+      },
+      {
+        "text": "车轮",
+        "box": [
+          0.195333,
+          0.901006,
+          0.221341,
+          0.965703
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.33642
+      },
+      {
+        "text": "车轮",
+        "box": [
+          0.219656,
+          0.905482,
+          0.244578,
+          0.965874
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.33256
+      },
+      {
+        "text": "车轮",
+        "box": [
+          0.667435,
+          0.907261,
+          0.706887,
+          0.94922
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.28956
+      },
+      {
+        "text": "车轮",
+        "box": [
+          0.713381,
+          0.911794,
+          0.750529,
+          0.949478
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.2869
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "14491431",
+    "image": "2352030",
+    "split": "test",
+    "query": "垃圾桶在哪里？",
+    "reference": [
+      0.07530120481927711,
+      0.712,
+      0.11746987951807229,
+      0.832
+    ],
+    "qwen": [
+      0.080357,
+      0.72,
+      0.113839,
+      0.831429
+    ],
+    "candidates": [
+      {
+        "text": "垃圾桶",
+        "box": [
+          0.077554,
+          0.717797,
+          0.118178,
+          0.832423
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.54414
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "16936487",
+    "image": "2403857",
+    "split": "test",
+    "query": "领带在哪里？",
+    "reference": [
+      0.30133333333333334,
+      0.0,
+      0.5786666666666667,
+      0.992
+    ],
+    "qwen": [
+      0.30042,
+      0.0,
+      0.584034,
+      1.0
+    ],
+    "candidates": [
+      {
+        "text": "领带",
+        "box": [
+          0.298422,
+          0.001763,
+          0.587126,
+          0.997755
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.90242
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "09767059",
+    "image": "2396397",
+    "split": "test",
+    "query": "靴子在哪里？",
+    "reference": [
+      0.32,
+      0.5675675675675675,
+      0.374,
+      0.6516516516516516
+    ],
+    "qwen": [
+      0.312857,
+      0.551339,
+      0.371429,
+      0.680804
+    ],
+    "candidates": [
+      {
+        "text": "靴子",
+        "box": [
+          0.323919,
+          0.564436,
+          0.36671,
+          0.660966
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.56949
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "07429526",
+    "image": "2370488",
+    "split": "test",
+    "query": "鸟嘴在哪里？",
+    "reference": [
+      0.26,
+      0.26426426426426425,
+      0.406,
+      0.33933933933933935
+    ],
+    "qwen": [
+      0.262857,
+      0.267857,
+      0.418571,
+      0.348214
+    ],
+    "candidates": [
+      {
+        "text": "鸟嘴",
+        "box": [
+          0.262322,
+          0.258475,
+          0.420007,
+          0.341788
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.6185
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "07738884",
+    "image": "2324683",
+    "split": "test",
+    "query": "火车车厢在哪里？",
+    "reference": [
+      0.652,
+      0.3343465045592705,
+      0.874,
+      0.5653495440729484
+    ],
+    "qwen": [
+      0.104286,
+      0.189732,
+      0.985714,
+      0.761161
+    ],
+    "candidates": [
+      {
+        "text": "火车车厢",
+        "box": [
+          0.104794,
+          0.181624,
+          0.679315,
+          0.743857
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.43613
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "04914315",
+    "image": "2317381",
+    "split": "test",
+    "query": "椅子在哪里？",
+    "reference": [
+      0.426,
+      0.19879518072289157,
+      0.55,
+      0.6837349397590361
+    ],
+    "qwen": [
+      0.247143,
+      0.209821,
+      0.55,
+      0.683036
+    ],
+    "candidates": [
+      {
+        "text": "椅子",
+        "box": [
+          0.418847,
+          0.198814,
+          0.552981,
+          0.690073
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.4157
+      },
+      {
+        "text": "椅子",
+        "box": [
+          0.419336,
+          0.197853,
+          0.750434,
+          0.698661
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.33201
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "19971891",
+    "image": "2321683",
+    "split": "test",
+    "query": "男人在哪里？",
+    "reference": [
+      0.6826666666666666,
+      0.216,
+      1.0,
+      0.888
+    ],
+    "qwen": [
+      0.682773,
+      0.197205,
+      1.0,
+      0.885093
+    ],
+    "candidates": [
+      {
+        "text": "男人",
+        "box": [
+          0.68229,
+          0.206636,
+          0.998465,
+          0.888399
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.46547
+      }
+    ],
+    "same_category": 2
+  },
+  {
+    "qid": "04345865",
+    "image": "2348517",
+    "split": "test",
+    "query": "腕带在哪里？",
+    "reference": [
+      0.732620320855615,
+      0.756,
+      0.8743315508021391,
+      0.806
+    ],
+    "qwen": [
+      0.273109,
+      0.301242,
+      0.315126,
+      0.375776
+    ],
+    "candidates": [
+      {
+        "text": "腕带",
+        "box": [
+          0.642031,
+          0.793187,
+          0.79563,
+          0.923768
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.38977
+      },
+      {
+        "text": "腕带",
+        "box": [
+          0.742086,
+          0.756326,
+          0.875998,
+          0.808524
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.34326
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "05832522",
+    "image": "2375704",
+    "split": "test",
+    "query": "旗子在哪里？",
+    "reference": [
+      0.486,
+      0.9146666666666666,
+      0.6779999999999999,
+      0.9973333333333333
+    ],
+    "qwen": [
+      0.487578,
+      0.913866,
+      0.678571,
+      1.0
+    ],
+    "candidates": [
+      {
+        "text": "旗子",
+        "box": [
+          0.486449,
+          0.914679,
+          0.676088,
+          0.998848
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.72401
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "09576625",
+    "image": "2409147",
+    "split": "test",
+    "query": "电话在哪里？",
+    "reference": [
+      0.094,
+      0.248,
+      0.164,
+      0.3466666666666667
+    ],
+    "qwen": [
+      0.108696,
+      0.258403,
+      0.152174,
+      0.327731
+    ],
+    "candidates": [
+      {
+        "text": "电话",
+        "box": [
+          0.103251,
+          0.252042,
+          0.148829,
+          0.330823
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.60561
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "10630961",
+    "image": "2406643",
+    "split": "test",
+    "query": "鞋子在哪里？",
+    "reference": [
+      0.46254071661237783,
+      0.588,
+      0.6319218241042345,
+      0.6559999999999999
+    ],
+    "qwen": [
+      0.424107,
+      0.587912,
+      0.631696,
+      0.652473
+    ],
+    "candidates": [
+      {
+        "text": "鞋子",
+        "box": [
+          0.459493,
+          0.590827,
+          0.627916,
+          0.653409
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.44388
+      },
+      {
+        "text": "鞋子",
+        "box": [
+          0.429244,
+          0.591282,
+          0.531457,
+          0.64689
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.33437
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "04987260",
+    "image": "2380179",
+    "split": "test",
+    "query": "桌子在哪里？",
+    "reference": [
+      0.768,
+      0.736,
+      0.998,
+      0.9093333333333333
+    ],
+    "qwen": [
+      0.782609,
+      0.758403,
+      1.0,
+      1.0
+    ],
+    "candidates": [
+      {
+        "text": "桌子",
+        "box": [
+          0.783892,
+          0.753774,
+          0.998402,
+          0.99688
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.43618
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "01801398",
+    "image": "2379114",
+    "split": "test",
+    "query": "长颈鹿在哪里？",
+    "reference": [
+      0.526,
+      0.112,
+      0.796,
+      0.6533333333333333
+    ],
+    "qwen": [
+      0.529503,
+      0.119748,
+      0.754658,
+      0.64916
+    ],
+    "candidates": [
+      {
+        "text": "长颈鹿",
+        "box": [
+          0.528454,
+          0.114082,
+          0.756814,
+          0.647631
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.54673
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "02282127",
+    "image": "2394560",
+    "split": "test",
+    "query": "滑雪板在哪里？",
+    "reference": [
+      0.314,
+      0.7,
+      0.424,
+      0.7866666666666666
+    ],
+    "qwen": [
+      0.218407,
+      0.678571,
+      0.508242,
+      0.787946
+    ],
+    "candidates": [
+      {
+        "text": "滑雪板",
+        "box": [
+          0.216812,
+          0.713424,
+          0.417337,
+          0.789301
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.38671
+      },
+      {
+        "text": "滑雪板",
+        "box": [
+          0.370675,
+          0.660852,
+          0.509425,
+          0.723813
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.35204
+      },
+      {
+        "text": "滑雪板",
+        "box": [
+          0.216238,
+          0.661238,
+          0.509206,
+          0.790057
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.34349
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "00232403",
+    "image": "2324726",
+    "split": "test",
+    "query": "汽车在哪里？",
+    "reference": [
+      0.112,
+      0.52,
+      0.176,
+      0.6
+    ],
+    "qwen": [
+      0.110248,
+      0.521008,
+      0.178571,
+      0.60084
+    ],
+    "candidates": [
+      {
+        "text": "汽车",
+        "box": [
+          0.111682,
+          0.519851,
+          0.175205,
+          0.600345
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.66515
+      },
+      {
+        "text": "汽车",
+        "box": [
+          0.897571,
+          0.539886,
+          0.924907,
+          0.613446
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.51273
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "10968250",
+    "image": "2329677",
+    "split": "test",
+    "query": "镜子在哪里？",
+    "reference": [
+      0.0,
+      0.0,
+      0.402,
+      0.7933491686460807
+    ],
+    "qwen": [
+      0.0,
+      0.025794,
+      0.400974,
+      0.803571
+    ],
+    "candidates": [
+      {
+        "text": "镜子",
+        "box": [
+          0.000573,
+          0.008421,
+          0.399499,
+          0.797767
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.83886
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "17401696",
+    "image": "2353266",
+    "split": "test",
+    "query": "公交车在哪里？",
+    "reference": [
+      0.38133333333333336,
+      0.69,
+      0.52,
+      0.742
+    ],
+    "qwen": [
+      0.378151,
+      0.687888,
+      0.537815,
+      0.743789
+    ],
+    "candidates": [
+      {
+        "text": "公交车",
+        "box": [
+          0.380151,
+          0.688645,
+          0.520575,
+          0.740714
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.81017
+      },
+      {
+        "text": "公交车",
+        "box": [
+          0.544012,
+          0.689009,
+          0.673081,
+          0.743792
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.79237
+      }
+    ],
+    "same_category": 2
+  },
+  {
+    "qid": "05787187",
+    "image": "2376612",
+    "split": "test",
+    "query": "头发在哪里？",
+    "reference": [
+      0.29333333333333333,
+      0.076,
+      0.52,
+      0.21400000000000002
+    ],
+    "qwen": [
+      0.292017,
+      0.074534,
+      0.52521,
+      0.212733
+    ],
+    "candidates": [
+      {
+        "text": "头发",
+        "box": [
+          0.293103,
+          0.074524,
+          0.517407,
+          0.210494
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.45637
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "05454724",
+    "image": "2354146",
+    "split": "test",
+    "query": "灌木丛在哪里？",
+    "reference": [
+      0.2702702702702703,
+      0.762,
+      0.6996996996996997,
+      0.998
+    ],
+    "qwen": [
+      0.0,
+      0.651429,
+      0.305804,
+      0.998571
+    ],
+    "candidates": [
+      {
+        "text": "灌木丛",
+        "box": [
+          0.002872,
+          0.649441,
+          0.99598,
+          0.997409
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.44169
+      },
+      {
+        "text": "灌木丛",
+        "box": [
+          0.209152,
+          0.759051,
+          0.815195,
+          0.997497
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.38636
+      },
+      {
+        "text": "灌木丛",
+        "box": [
+          0.001159,
+          0.648833,
+          0.243534,
+          0.996982
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.30548
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "12256751",
+    "image": "2415867",
+    "split": "test",
+    "query": "球拍在哪里？",
+    "reference": [
+      0.884,
+      0.06158357771260997,
+      0.996,
+      0.31085043988269795
+    ],
+    "qwen": [
+      0.854167,
+      0.07563,
+      0.983631,
+      0.378151
+    ],
+    "candidates": [
+      {
+        "text": "球拍",
+        "box": [
+          0.392143,
+          0.071987,
+          0.486432,
+          0.312568
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.23319
+      },
+      {
+        "text": "球拍",
+        "box": [
+          0.887353,
+          0.071977,
+          0.983237,
+          0.311666
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.23235
+      }
+    ],
+    "same_category": 2
+  },
+  {
+    "qid": "12536657",
+    "image": "2400415",
+    "split": "test",
+    "query": "SUV在哪里？",
+    "reference": [
+      0.726,
+      0.3674698795180723,
+      0.792,
+      0.4126506024096386
+    ],
+    "qwen": [
+      0.725714,
+      0.366071,
+      0.79,
+      0.417411
+    ],
+    "candidates": [
+      {
+        "text": "SUV",
+        "box": [
+          0.725084,
+          0.371252,
+          0.785796,
+          0.415123
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.62308
+      },
+      {
+        "text": "SUV",
+        "box": [
+          0.323399,
+          0.394846,
+          0.386692,
+          0.45185
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.49994
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "06643278",
+    "image": "2326274",
+    "split": "test",
+    "query": "斑马在哪里？",
+    "reference": [
+      0.724,
+      0.6986666666666667,
+      0.974,
+      0.9413333333333334
+    ],
+    "qwen": [
+      0.290373,
+      0.72479,
+      0.572981,
+      0.97479
+    ],
+    "candidates": [
+      {
+        "text": "斑马",
+        "box": [
+          0.72177,
+          0.702762,
+          0.973508,
+          0.938452
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.7569
+      },
+      {
+        "text": "斑马",
+        "box": [
+          0.298086,
+          0.724634,
+          0.571058,
+          0.975593
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.73016
+      },
+      {
+        "text": "斑马",
+        "box": [
+          0.009991,
+          0.74,
+          0.242673,
+          0.961774
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.69589
+      }
+    ],
+    "same_category": 3
+  },
+  {
+    "qid": "091057388",
+    "image": "2391218",
+    "split": "test",
+    "query": "画在哪里？",
+    "reference": [
+      0.742,
+      0.07758620689655173,
+      0.77,
+      0.27586206896551724
+    ],
+    "qwen": [
+      0.731707,
+      0.003571,
+      0.783972,
+      0.332143
+    ],
+    "candidates": [
+      {
+        "text": "画",
+        "box": [
+          0.733001,
+          0.005286,
+          0.784201,
+          0.324964
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.48113
+      },
+      {
+        "text": "画",
+        "box": [
+          0.4,
+          0.042047,
+          0.493869,
+          0.543108
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.39027
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "03266820",
+    "image": "2353078",
+    "split": "test",
+    "query": "洋葱在哪里？",
+    "reference": [
+      0.6456456456456456,
+      0.822,
+      0.7177177177177178,
+      0.874
+    ],
+    "qwen": [
+      0.0,
+      0.487143,
+      0.216518,
+      0.601429
+    ],
+    "candidates": [
+      {
+        "text": "洋葱",
+        "box": [
+          0.008699,
+          0.068646,
+          0.993376,
+          0.982285
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.3836
+      }
+    ],
+    "same_category": 2
+  },
+  {
+    "qid": "10711823",
+    "image": "2327250",
+    "split": "test",
+    "query": "头盔在哪里？",
+    "reference": [
+      0.27,
+      0.32266666666666666,
+      0.338,
+      0.39466666666666667
+    ],
+    "qwen": [
+      0.273292,
+      0.323529,
+      0.330745,
+      0.397059
+    ],
+    "candidates": [
+      {
+        "text": "头盔",
+        "box": [
+          0.275006,
+          0.323173,
+          0.329529,
+          0.385795
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.67238
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "0581800",
+    "image": "2378683",
+    "split": "test",
+    "query": "盒子在哪里？",
+    "reference": [
+      0.18,
+      0.6156156156156156,
+      0.28,
+      0.6936936936936937
+    ],
+    "qwen": [
+      0.18,
+      0.611607,
+      0.278571,
+      0.691964
+    ],
+    "candidates": [
+      {
+        "text": "盒子",
+        "box": [
+          0.179756,
+          0.615612,
+          0.278656,
+          0.694603
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.48635
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "17455849",
+    "image": "2403572",
+    "split": "test",
+    "query": "衬衫在哪里？",
+    "reference": [
+      0.7,
+      0.39296187683284456,
+      0.83,
+      0.595307917888563
+    ],
+    "qwen": [
+      0.699405,
+      0.397059,
+      0.852679,
+      0.621849
+    ],
+    "candidates": [
+      {
+        "text": "衬衫",
+        "box": [
+          0.69743,
+          0.396685,
+          0.850541,
+          0.601001
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.43984
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "19270889",
+    "image": "2353069",
+    "split": "test",
+    "query": "衬衫在哪里？",
+    "reference": [
+      0.16483516483516483,
+      0.158,
+      0.5439560439560439,
+      0.4
+    ],
+    "qwen": [
+      0.155462,
+      0.163043,
+      0.546218,
+      0.392857
+    ],
+    "candidates": [
+      {
+        "text": "衬衫",
+        "box": [
+          0.152062,
+          0.15863,
+          0.5424,
+          0.39707
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.69071
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "19330260",
+    "image": "2364859",
+    "split": "test",
+    "query": "柜子在哪里？",
+    "reference": [
+      0.006,
+      0.0,
+      0.884,
+      0.328
+    ],
+    "qwen": [
+      0.0,
+      0.0,
+      0.886646,
+      0.323529
+    ],
+    "candidates": [
+      {
+        "text": "柜子",
+        "box": [
+          0.00815,
+          0.000521,
+          0.88743,
+          0.318968
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.50391
+      },
+      {
+        "text": "柜子",
+        "box": [
+          0.007141,
+          0.000229,
+          0.301061,
+          0.321386
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.34961
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "064186",
+    "image": "2339845",
+    "split": "test",
+    "query": "奶酪在哪里？",
+    "reference": [
+      0.322,
+      0.158,
+      0.472,
+      0.20800000000000002
+    ],
+    "qwen": [
+      0.001786,
+      0.071429,
+      0.155357,
+      0.241071
+    ],
+    "candidates": [
+      {
+        "text": "奶酪",
+        "box": [
+          0.015307,
+          0.363159,
+          0.613064,
+          0.999571
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.21237
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "08767658",
+    "image": "2382798",
+    "split": "test",
+    "query": "窗户在哪里？",
+    "reference": [
+      0.102,
+      0.912,
+      0.2,
+      1.0026666666666668
+    ],
+    "qwen": [
+      0.11646,
+      0.922269,
+      0.186335,
+      1.0
+    ],
+    "candidates": [
+      {
+        "text": "窗户",
+        "box": [
+          0.116832,
+          0.919233,
+          0.195045,
+          0.99851
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.41827
+      },
+      {
+        "text": "窗户",
+        "box": [
+          0.890525,
+          0.890264,
+          0.998581,
+          0.998325
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.40381
+      },
+      {
+        "text": "窗户",
+        "box": [
+          0.772424,
+          0.929576,
+          0.854721,
+          0.998626
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.39459
+      },
+      {
+        "text": "窗户",
+        "box": [
+          0.249661,
+          0.946265,
+          0.316584,
+          0.998575
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.31995
+      }
+    ],
+    "same_category": 2
+  },
+  {
+    "qid": "07644024",
+    "image": "2329855",
+    "split": "test",
+    "query": "画在哪里？",
+    "reference": [
+      0.044,
+      0.14933333333333335,
+      0.378,
+      0.27466666666666667
+    ],
+    "qwen": [
+      0.020186,
+      0.117647,
+      0.39441,
+      0.308824
+    ],
+    "candidates": [
+      {
+        "text": "画",
+        "box": [
+          0.020083,
+          0.121578,
+          0.393799,
+          0.303841
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.52177
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "06206842",
+    "image": "712953",
+    "split": "test",
+    "query": "女人在哪里？",
+    "reference": [
+      0.9326171875,
+      0.5455882352941176,
+      0.9892578125,
+      0.7779411764705881
+    ],
+    "qwen": [
+      0.929537,
+      0.546131,
+      0.989382,
+      0.779762
+    ],
+    "candidates": [
+      {
+        "text": "女人",
+        "box": [
+          0.930211,
+          0.544629,
+          0.994458,
+          0.778064
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.6536
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "01506853",
+    "image": "713596",
+    "split": "test",
+    "query": "灌木丛在哪里？",
+    "reference": [
+      0.8095703125,
+      0.5812591508052709,
+      0.876953125,
+      0.6691068814055637
+    ],
+    "qwen": [
+      0.810811,
+      0.581845,
+      1.0,
+      0.68006
+    ],
+    "candidates": [
+      {
+        "text": "灌木丛",
+        "box": [
+          0.811408,
+          0.574993,
+          0.998602,
+          0.673888
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.51321
+      },
+      {
+        "text": "灌木丛",
+        "box": [
+          0.531311,
+          0.582081,
+          0.636493,
+          0.683136
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.44035
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "051056902",
+    "image": "2347022",
+    "split": "test",
+    "query": "门廊在哪里？",
+    "reference": [
+      0.0,
+      0.11733333333333333,
+      0.988,
+      0.5093333333333333
+    ],
+    "qwen": [
+      0.0,
+      0.134454,
+      0.998447,
+      0.989496
+    ],
+    "candidates": [
+      {
+        "text": "门廊",
+        "box": [
+          0.000294,
+          0.002331,
+          0.997814,
+          0.99719
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.4682
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "19230766",
+    "image": "2349115",
+    "split": "test",
+    "query": "花在哪里？",
+    "reference": [
+      0.114,
+      0.47129909365558914,
+      0.382,
+      0.9093655589123868
+    ],
+    "qwen": [
+      0.112857,
+      0.46875,
+      0.907143,
+      0.96875
+    ],
+    "candidates": [
+      {
+        "text": "花",
+        "box": [
+          0.112591,
+          0.001838,
+          0.908039,
+          0.970273
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.45392
+      }
+    ],
+    "same_category": 3
+  },
+  {
+    "qid": "00472782",
+    "image": "2318191",
+    "split": "test",
+    "query": "美国国旗在哪里？",
+    "reference": [
+      0.246,
+      0.7306666666666667,
+      0.298,
+      0.8160000000000001
+    ],
+    "qwen": [
+      0.256211,
+      0.733193,
+      0.295031,
+      0.813025
+    ],
+    "candidates": [
+      {
+        "text": "美国国旗",
+        "box": [
+          0.259488,
+          0.737983,
+          0.295637,
+          0.814656
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.66884
+      },
+      {
+        "text": "美国国旗",
+        "box": [
+          0.304075,
+          0.889399,
+          0.332109,
+          0.932564
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.62178
+      },
+      {
+        "text": "美国国旗",
+        "box": [
+          0.422165,
+          0.770783,
+          0.455108,
+          0.835379
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.61679
+      },
+      {
+        "text": "美国国旗",
+        "box": [
+          0.359195,
+          0.887199,
+          0.393157,
+          0.934998
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.61435
+      },
+      {
+        "text": "美国国旗",
+        "box": [
+          0.244878,
+          0.895334,
+          0.271624,
+          0.943137
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.61383
+      },
+      {
+        "text": "美国国旗",
+        "box": [
+          0.356477,
+          0.755956,
+          0.369872,
+          0.848277
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.58309
+      }
+    ],
+    "same_category": 9
+  },
+  {
+    "qid": "08255784",
+    "image": "2328788",
+    "split": "test",
+    "query": "电视在哪里？",
+    "reference": [
+      0.0,
+      0.34942528735632183,
+      0.11,
+      0.5011494252873563
+    ],
+    "qwen": [
+      0.0,
+      0.362782,
+      0.105519,
+      0.496241
+    ],
+    "candidates": [
+      {
+        "text": "电视",
+        "box": [
+          0.026419,
+          0.52593,
+          0.089837,
+          0.603373
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.23712
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "031017015",
+    "image": "268",
+    "split": "test",
+    "query": "塔在哪里？",
+    "reference": [
+      0.6171875,
+      0.7083333333333334,
+      0.94375,
+      0.9979166666666668
+    ],
+    "qwen": [
+      0.057453,
+      0.714286,
+      0.220497,
+      0.87395
+    ],
+    "candidates": [
+      {
+        "text": "塔",
+        "box": [
+          0.776063,
+          0.709861,
+          0.94542,
+          0.998265
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.32377
+      },
+      {
+        "text": "塔",
+        "box": [
+          0.066764,
+          0.714165,
+          0.219555,
+          0.873025
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.30208
+      },
+      {
+        "text": "塔",
+        "box": [
+          0.523695,
+          0.385682,
+          0.602789,
+          0.494413
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.26973
+      },
+      {
+        "text": "塔",
+        "box": [
+          0.816261,
+          0.182882,
+          0.841293,
+          0.222644
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.2487
+      }
+    ],
+    "same_category": 2
+  },
+  {
+    "qid": "03694996",
+    "image": "2393961",
+    "split": "test",
+    "query": "灯在哪里？",
+    "reference": [
+      0.484,
+      0.256,
+      0.52,
+      0.5013333333333333
+    ],
+    "qwen": [
+      0.481366,
+      0.247899,
+      0.521739,
+      0.323529
+    ],
+    "candidates": [
+      {
+        "text": "灯",
+        "box": [
+          0.937793,
+          0.368102,
+          0.966823,
+          0.424263
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.25221
+      },
+      {
+        "text": "灯",
+        "box": [
+          0.220503,
+          0.359977,
+          0.238119,
+          0.410154
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.24272
+      },
+      {
+        "text": "灯",
+        "box": [
+          0.713234,
+          0.395657,
+          0.724779,
+          0.428437
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.24268
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "091057886",
+    "image": "2371684",
+    "split": "test",
+    "query": "键盘在哪里？",
+    "reference": [
+      0.0,
+      0.6869009584664537,
+      0.76,
+      1.0
+    ],
+    "qwen": [
+      0.0,
+      0.691964,
+      0.762857,
+      1.0
+    ],
+    "candidates": [
+      {
+        "text": "键盘",
+        "box": [
+          0.003064,
+          0.69042,
+          0.761359,
+          0.998827
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.44541
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "091036658",
+    "image": "2408800",
+    "split": "test",
+    "query": "滑板在哪里？",
+    "reference": [
+      0.224,
+      0.2,
+      0.5640000000000001,
+      0.43943661971830983
+    ],
+    "qwen": [
+      0.215774,
+      0.203782,
+      0.565476,
+      0.432773
+    ],
+    "candidates": [
+      {
+        "text": "滑板",
+        "box": [
+          0.214787,
+          0.184746,
+          0.566981,
+          0.439785
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.7167
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "0364079",
+    "image": "2334847",
+    "split": "test",
+    "query": "架子在哪里？",
+    "reference": [
+      0.932,
+      0.496,
+      0.998,
+      0.5413333333333333
+    ],
+    "qwen": [
+      0.0,
+      0.002101,
+      0.804348,
+      0.596639
+    ],
+    "candidates": [
+      {
+        "text": "架子",
+        "box": [
+          0.474322,
+          0.000514,
+          0.81282,
+          0.526538
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.62122
+      },
+      {
+        "text": "架子",
+        "box": [
+          5.7e-05,
+          0.000986,
+          0.159901,
+          0.596304
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.60445
+      },
+      {
+        "text": "架子",
+        "box": [
+          0.142493,
+          7.4e-05,
+          0.476961,
+          0.551946
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.58859
+      }
+    ],
+    "same_category": 2
+  },
+  {
+    "qid": "16733063",
+    "image": "2362986",
+    "split": "test",
+    "query": "灯在哪里？",
+    "reference": [
+      0.02,
+      0.10638297872340426,
+      0.188,
+      0.37943262411347517
+    ],
+    "qwen": [
+      0.022487,
+      0.109524,
+      0.189153,
+      0.378571
+    ],
+    "candidates": [
+      {
+        "text": "灯",
+        "box": [
+          0.022619,
+          0.106778,
+          0.189032,
+          0.498148
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.61479
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "16608050",
+    "image": "2396994",
+    "split": "test",
+    "query": "围栏在哪里？",
+    "reference": [
+      0.748,
+      0.5786666666666667,
+      0.998,
+      0.624
+    ],
+    "qwen": [
+      0.0,
+      0.584034,
+      0.998447,
+      0.632353
+    ],
+    "candidates": [
+      {
+        "text": "围栏",
+        "box": [
+          0.761748,
+          0.577177,
+          0.998554,
+          0.624997
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.52343
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "0953474",
+    "image": "2378230",
+    "split": "test",
+    "query": "消防栓在哪里？",
+    "reference": [
+      0.378,
+      0.15568862275449102,
+      0.958,
+      1.0
+    ],
+    "qwen": [
+      0.385417,
+      0.153361,
+      0.953869,
+      1.0
+    ],
+    "candidates": [
+      {
+        "text": "消防栓",
+        "box": [
+          0.383511,
+          0.153232,
+          0.941251,
+          0.996959
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.88601
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "16276973",
+    "image": "2334093",
+    "split": "test",
+    "query": "围栏在哪里？",
+    "reference": [
+      0.7,
+      0.42133333333333334,
+      0.994,
+      0.544
+    ],
+    "qwen": [
+      0.698758,
+      0.413866,
+      0.998447,
+      0.521008
+    ],
+    "candidates": [
+      {
+        "text": "围栏",
+        "box": [
+          0.158806,
+          0.420815,
+          0.997522,
+          0.517251
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.35208
+      },
+      {
+        "text": "围栏",
+        "box": [
+          0.701951,
+          0.421315,
+          0.997785,
+          0.516414
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.34867
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "13476353",
+    "image": "2383583",
+    "split": "test",
+    "query": "马克杯在哪里？",
+    "reference": [
+      0.368,
+      0.0,
+      0.508,
+      0.20266666666666666
+    ],
+    "qwen": [
+      0.371118,
+      0.0,
+      0.513975,
+      0.205882
+    ],
+    "candidates": [
+      {
+        "text": "马克杯",
+        "box": [
+          0.369058,
+          9.5e-05,
+          0.509972,
+          0.204813
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.42393
+      },
+      {
+        "text": "马克杯",
+        "box": [
+          0.227759,
+          0.342093,
+          0.804133,
+          0.893566
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.29232
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "19620876",
+    "image": "2401556",
+    "split": "test",
+    "query": "马桶在哪里？",
+    "reference": [
+      0.3253333333333333,
+      0.668,
+      0.8639999999999999,
+      0.918
+    ],
+    "qwen": [
+      0.363445,
+      0.450311,
+      0.89916,
+      0.925466
+    ],
+    "candidates": [
+      {
+        "text": "马桶",
+        "box": [
+          0.362919,
+          0.670482,
+          0.849885,
+          0.924178
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.76448
+      },
+      {
+        "text": "马桶",
+        "box": [
+          0.586221,
+          0.45113,
+          0.897962,
+          0.701061
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.71993
+      },
+      {
+        "text": "马桶",
+        "box": [
+          0.621752,
+          0.402001,
+          0.863901,
+          0.568948
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.58285
+      }
+    ],
+    "same_category": 2
+  },
+  {
+    "qid": "16332955",
+    "image": "2364265",
+    "split": "test",
+    "query": "头发在哪里？",
+    "reference": [
+      0.4744744744744745,
+      0.13,
+      0.96996996996997,
+      0.498
+    ],
+    "qwen": [
+      0.441964,
+      0.134286,
+      0.959821,
+      0.938571
+    ],
+    "candidates": [
+      {
+        "text": "头发",
+        "box": [
+          0.480923,
+          0.136482,
+          0.946278,
+          0.462556
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.66983
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "0819034",
+    "image": "2320586",
+    "split": "test",
+    "query": "公交车在哪里？",
+    "reference": [
+      0.214,
+      0.7253333333333334,
+      0.318,
+      0.8240000000000001
+    ],
+    "qwen": [
+      0.212733,
+      0.720588,
+      0.318323,
+      0.819328
+    ],
+    "candidates": [
+      {
+        "text": "公交车",
+        "box": [
+          0.214312,
+          0.722125,
+          0.31796,
+          0.8208
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.8789
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "0978985",
+    "image": "2409205",
+    "split": "test",
+    "query": "女人在哪里？",
+    "reference": [
+      0.01,
+      0.22074468085106383,
+      0.308,
+      0.7021276595744681
+    ],
+    "qwen": [
+      0.649068,
+      0.321429,
+      0.807453,
+      0.705882
+    ],
+    "candidates": [
+      {
+        "text": "女人",
+        "box": [
+          0.642655,
+          0.315886,
+          0.962377,
+          0.800266
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.43893
+      },
+      {
+        "text": "女人",
+        "box": [
+          0.003009,
+          0.224905,
+          0.303313,
+          0.762807
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.31328
+      }
+    ],
+    "same_category": 2
+  },
+  {
+    "qid": "01575966",
+    "image": "2340292",
+    "split": "test",
+    "query": "男人在哪里？",
+    "reference": [
+      0.118,
+      0.21084337349397592,
+      0.176,
+      0.4006024096385542
+    ],
+    "qwen": [
+      0.12,
+      0.216518,
+      0.171429,
+      0.412946
+    ],
+    "candidates": [
+      {
+        "text": "男人",
+        "box": [
+          0.505813,
+          0.304353,
+          0.578563,
+          0.493738
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.52236
+      },
+      {
+        "text": "男人",
+        "box": [
+          0.121972,
+          0.21253,
+          0.171425,
+          0.409805
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.34144
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "10793477",
+    "image": "2350152",
+    "split": "test",
+    "query": "水龙头在哪里？",
+    "reference": [
+      0.9055555555555556,
+      0.5031315240083507,
+      0.9916666666666667,
+      0.5532359081419624
+    ],
+    "qwen": [
+      0.913866,
+      0.506211,
+      0.989496,
+      0.555901
+    ],
+    "candidates": [
+      {
+        "text": "水龙头",
+        "box": [
+          0.909002,
+          0.503294,
+          0.987168,
+          0.552262
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.65676
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "15453962",
+    "image": "2345497",
+    "split": "test",
+    "query": "草地在哪里？",
+    "reference": [
+      0.006,
+      0.43202416918429004,
+      0.998,
+      0.9969788519637461
+    ],
+    "qwen": [
+      0.0,
+      0.430804,
+      0.998571,
+      1.0
+    ],
+    "candidates": [
+      {
+        "text": "草地",
+        "box": [
+          0.002332,
+          0.45155,
+          0.997522,
+          0.99662
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.43113
+      },
+      {
+        "text": "草地",
+        "box": [
+          0.002216,
+          0.78478,
+          0.99804,
+          0.997329
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.34538
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "02329807",
+    "image": "2407635",
+    "split": "test",
+    "query": "长颈鹿在哪里？",
+    "reference": [
+      0.582,
+      0.584,
+      0.728,
+      0.76
+    ],
+    "qwen": [
+      0.571429,
+      0.586134,
+      0.726708,
+      0.777311
+    ],
+    "candidates": [
+      {
+        "text": "长颈鹿",
+        "box": [
+          0.38717,
+          0.431221,
+          0.580787,
+          0.871112
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.78892
+      }
+    ],
+    "same_category": 2
+  },
+  {
+    "qid": "07379153",
+    "image": "2373289",
+    "split": "test",
+    "query": "椅子在哪里？",
+    "reference": [
+      0.79,
+      0.6513761467889908,
+      0.98,
+      0.9954128440366972
+    ],
+    "qwen": [
+      0.267007,
+      0.0,
+      1.0,
+      1.0
+    ],
+    "candidates": [
+      {
+        "text": "椅子",
+        "box": [
+          0.25988,
+          0.33873,
+          0.999256,
+          0.999343
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.36866
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "11307670",
+    "image": "2398279",
+    "split": "test",
+    "query": "瓶子在哪里？",
+    "reference": [
+      0.394,
+      0.12460063897763578,
+      1.002,
+      0.5239616613418531
+    ],
+    "qwen": [
+      0.185714,
+      0.0,
+      0.621429,
+      1.0
+    ],
+    "candidates": [
+      {
+        "text": "瓶子",
+        "box": [
+          0.478122,
+          0.002574,
+          0.621086,
+          0.997457
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.60093
+      },
+      {
+        "text": "瓶子",
+        "box": [
+          0.400299,
+          0.129968,
+          0.999827,
+          0.522017
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.52935
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "13847148",
+    "image": "2376620",
+    "split": "test",
+    "query": "女孩在哪里？",
+    "reference": [
+      0.012,
+      0.35398230088495575,
+      0.094,
+      0.640117994100295
+    ],
+    "qwen": [
+      0.837798,
+      0.470588,
+      0.873512,
+      0.754202
+    ],
+    "candidates": [
+      {
+        "text": "女孩",
+        "box": [
+          0.508657,
+          0.356579,
+          0.560369,
+          0.626949
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.30319
+      },
+      {
+        "text": "女孩",
+        "box": [
+          0.270237,
+          0.279062,
+          0.477979,
+          0.970569
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.30009
+      },
+      {
+        "text": "女孩",
+        "box": [
+          0.014434,
+          0.357707,
+          0.080974,
+          0.627219
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.28402
+      },
+      {
+        "text": "女孩",
+        "box": [
+          0.760722,
+          0.27794,
+          0.96954,
+          0.970976
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.27208
+      },
+      {
+        "text": "女孩",
+        "box": [
+          0.836674,
+          0.469963,
+          0.869345,
+          0.750207
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.21422
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "0326971",
+    "image": "2317922",
+    "split": "test",
+    "query": "坚果在哪里？",
+    "reference": [
+      0.3,
+      0.02666666666666667,
+      0.688,
+      0.31733333333333336
+    ],
+    "qwen": [
+      0.276398,
+      0.0,
+      0.611801,
+      0.327731
+    ],
+    "candidates": [
+      {
+        "text": "坚果",
+        "box": [
+          0.002216,
+          0.001167,
+          0.997672,
+          0.997687
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.26123
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "05323949",
+    "image": "2406689",
+    "split": "test",
+    "query": "台面在哪里？",
+    "reference": [
+      0.5,
+      0.6578249336870027,
+      0.794,
+      0.7214854111405836
+    ],
+    "qwen": [
+      0.0,
+      0.888889,
+      0.352484,
+      1.0
+    ],
+    "candidates": [
+      {
+        "text": "台面",
+        "box": [
+          0.00065,
+          0.811143,
+          0.353988,
+          0.996787
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.40024
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "0129194",
+    "image": "2416730",
+    "split": "test",
+    "query": "滑雪者在哪里？",
+    "reference": [
+      0.325,
+      0.425,
+      0.403125,
+      0.6416666666666666
+    ],
+    "qwen": [
+      0.338509,
+      0.426471,
+      0.409938,
+      0.630252
+    ],
+    "candidates": [
+      {
+        "text": "滑雪者",
+        "box": [
+          0.333363,
+          0.420996,
+          0.407491,
+          0.632541
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.85016
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "00139682",
+    "image": "2354182",
+    "split": "test",
+    "query": "公交车在哪里？",
+    "reference": [
+      0.0,
+      0.6234939759036144,
+      0.092,
+      0.8403614457831325
+    ],
+    "qwen": [
+      0.72,
+      0.377232,
+      0.961429,
+      0.575893
+    ],
+    "candidates": [
+      {
+        "text": "公交车",
+        "box": [
+          0.717766,
+          0.379827,
+          0.961035,
+          0.571313
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.82012
+      }
+    ],
+    "same_category": 3
+  },
+  {
+    "qid": "08592010",
+    "image": "2410304",
+    "split": "test",
+    "query": "沙子在哪里？",
+    "reference": [
+      0.372,
+      0.4084084084084084,
+      0.852,
+      0.5375375375375375
+    ],
+    "qwen": [
+      0.0,
+      0.241071,
+      0.998571,
+      1.0
+    ],
+    "candidates": [
+      {
+        "text": "沙子",
+        "box": [
+          0.001761,
+          0.227102,
+          0.998004,
+          0.997191
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.87172
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "06952045",
+    "image": "2416055",
+    "split": "test",
+    "query": "裤子在哪里？",
+    "reference": [
+      0.128,
+      0.3963963963963964,
+      0.388,
+      0.8648648648648649
+    ],
+    "qwen": [
+      0.185714,
+      0.366071,
+      0.352857,
+      0.770089
+    ],
+    "candidates": [
+      {
+        "text": "裤子",
+        "box": [
+          0.179991,
+          0.370649,
+          0.353098,
+          0.757999
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.57347
+      },
+      {
+        "text": "裤子",
+        "box": [
+          0.492787,
+          0.57439,
+          0.596819,
+          0.936318
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.53121
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "08863519",
+    "image": "2337353",
+    "split": "test",
+    "query": "连衣裙在哪里？",
+    "reference": [
+      0.4746666666666667,
+      0.328,
+      0.8933333333333333,
+      0.8860000000000001
+    ],
+    "qwen": [
+      0.478992,
+      0.321429,
+      0.87395,
+      0.613354
+    ],
+    "candidates": [
+      {
+        "text": "连衣裙",
+        "box": [
+          0.477241,
+          0.323947,
+          0.892105,
+          0.882792
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.61838
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "19359579",
+    "image": "2381611",
+    "split": "test",
+    "query": "卡车在哪里？",
+    "reference": [
+      0.692,
+      0.6116071428571429,
+      0.7999999999999999,
+      0.7410714285714286
+    ],
+    "qwen": [
+      0.392857,
+      0.482143,
+      0.436905,
+      0.533163
+    ],
+    "candidates": [
+      {
+        "text": "卡车",
+        "box": [
+          0.254217,
+          0.708443,
+          0.492442,
+          0.964893
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.40528
+      }
+    ],
+    "same_category": 2
+  },
+  {
+    "qid": "03204055",
+    "image": "2361904",
+    "split": "test",
+    "query": "那些椅子在哪里？",
+    "reference": [
+      0.08,
+      0.2132132132132132,
+      0.15000000000000002,
+      0.2882882882882883
+    ],
+    "qwen": [
+      0.0,
+      0.042411,
+      0.997143,
+      0.341518
+    ],
+    "candidates": [
+      {
+        "text": "那些椅子",
+        "box": [
+          0.188972,
+          0.339162,
+          0.22322,
+          0.38651
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.3161
+      },
+      {
+        "text": "那些椅子",
+        "box": [
+          0.756585,
+          0.132104,
+          0.777157,
+          0.183074
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.25603
+      },
+      {
+        "text": "那些椅子",
+        "box": [
+          0.422461,
+          0.003993,
+          0.447964,
+          0.025298
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.25532
+      },
+      {
+        "text": "那些椅子",
+        "box": [
+          0.469372,
+          0.005246,
+          0.4945,
+          0.02375
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.25307
+      },
+      {
+        "text": "那些椅子",
+        "box": [
+          0.121058,
+          0.212511,
+          0.151858,
+          0.244488
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.25215
+      },
+      {
+        "text": "那些椅子",
+        "box": [
+          0.279337,
+          0.008882,
+          0.301715,
+          0.027608
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.25174
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "16952892",
+    "image": "2348061",
+    "split": "test",
+    "query": "胡须在哪里？",
+    "reference": [
+      0.304,
+      0.33933933933933935,
+      0.362,
+      0.4114114114114114
+    ],
+    "qwen": [
+      0.31,
+      0.352679,
+      0.362857,
+      0.430804
+    ],
+    "candidates": [
+      {
+        "text": "胡须",
+        "box": [
+          0.305261,
+          0.339575,
+          0.365699,
+          0.424089
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.69025
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "14367457",
+    "image": "2333221",
+    "split": "test",
+    "query": "男孩在哪里？",
+    "reference": [
+      0.0,
+      0.1592920353982301,
+      0.466,
+      0.9756637168141593
+    ],
+    "qwen": [
+      0.336735,
+      0.056391,
+      0.653061,
+      0.951128
+    ],
+    "candidates": [
+      {
+        "text": "男孩",
+        "box": [
+          0.331023,
+          0.052214,
+          0.650731,
+          0.942305
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.36315
+      },
+      {
+        "text": "男孩",
+        "box": [
+          0.002964,
+          0.162562,
+          0.468848,
+          0.96588
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.32757
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "12934542",
+    "image": "2319306",
+    "split": "test",
+    "query": "叉子在哪里？",
+    "reference": [
+      0.692,
+      0.672,
+      0.7639999999999999,
+      0.742
+    ],
+    "qwen": [
+      0.694643,
+      0.671429,
+      0.817857,
+      0.732143
+    ],
+    "candidates": [
+      {
+        "text": "叉子",
+        "box": [
+          0.693028,
+          0.673204,
+          0.766321,
+          0.741584
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.50141
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "161046281",
+    "image": "2377214",
+    "split": "test",
+    "query": "麦片在哪里？",
+    "reference": [
+      0.54,
+      0.19269102990033224,
+      0.63,
+      0.33222591362126247
+    ],
+    "qwen": [
+      0.196429,
+      0.151786,
+      0.76511,
+      0.912946
+    ],
+    "candidates": [
+      {
+        "text": "麦片",
+        "box": [
+          0.194054,
+          0.149895,
+          0.763608,
+          0.913804
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.77517
+      }
+    ],
+    "same_category": 6
+  },
+  {
+    "qid": "17867713",
+    "image": "2399388",
+    "split": "test",
+    "query": "门在哪里？",
+    "reference": [
+      0.02,
+      0.264,
+      0.24,
+      0.8986666666666667
+    ],
+    "qwen": [
+      0.020186,
+      0.268908,
+      0.23913,
+      0.901261
+    ],
+    "candidates": [
+      {
+        "text": "门",
+        "box": [
+          0.019359,
+          0.269033,
+          0.23927,
+          0.889841
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.74431
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "08897702",
+    "image": "2382923",
+    "split": "test",
+    "query": "棒球棒在哪里？",
+    "reference": [
+      0.122,
+      0.35733333333333334,
+      0.242,
+      0.37866666666666665
+    ],
+    "qwen": [
+      0.122671,
+      0.357143,
+      0.237578,
+      0.378151
+    ],
+    "candidates": [
+      {
+        "text": "棒球棒",
+        "box": [
+          0.121247,
+          0.358295,
+          0.261369,
+          0.383024
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.48656
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "14303066",
+    "image": "2362102",
+    "split": "test",
+    "query": "长椅在哪里？",
+    "reference": [
+      0.274,
+      0.272,
+      0.998,
+      0.9973333333333334
+    ],
+    "qwen": [
+      0.273292,
+      0.281513,
+      1.0,
+      1.0
+    ],
+    "candidates": [
+      {
+        "text": "长椅",
+        "box": [
+          0.273946,
+          0.272549,
+          0.99899,
+          0.999058
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.76955
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "01923760",
+    "image": "2335971",
+    "split": "test",
+    "query": "衬衫在哪里？",
+    "reference": [
+      0.47,
+      0.4804804804804805,
+      0.564,
+      0.6186186186186187
+    ],
+    "qwen": [
+      0.224286,
+      0.209821,
+      0.747143,
+      1.0
+    ],
+    "candidates": [
+      {
+        "text": "衬衫",
+        "box": [
+          0.226719,
+          0.211697,
+          0.741439,
+          0.95308
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.28993
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "07164992",
+    "image": "2369857",
+    "split": "test",
+    "query": "火车在哪里？",
+    "reference": [
+      0.408,
+      0.09219858156028368,
+      0.842,
+      0.7553191489361702
+    ],
+    "qwen": [
+      0.347884,
+      0.097619,
+      0.899471,
+      0.72619
+    ],
+    "candidates": [
+      {
+        "text": "火车",
+        "box": [
+          0.003007,
+          0.099146,
+          0.898897,
+          0.881993
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.35553
+      }
+    ],
+    "same_category": 3
+  },
+  {
+    "qid": "10824393",
+    "image": "2385924",
+    "split": "test",
+    "query": "球拍在哪里？",
+    "reference": [
+      0.554,
+      0.551622418879056,
+      0.632,
+      0.584070796460177
+    ],
+    "qwen": [
+      0.822917,
+      0.029412,
+      0.846726,
+      0.226891
+    ],
+    "candidates": [
+      {
+        "text": "球拍",
+        "box": [
+          0.344933,
+          0.030553,
+          0.373352,
+          0.24421
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.21962
+      },
+      {
+        "text": "球拍",
+        "box": [
+          0.821278,
+          0.03071,
+          0.849264,
+          0.245737
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.21501
+      },
+      {
+        "text": "球拍",
+        "box": [
+          0.086253,
+          0.551332,
+          0.16383,
+          0.586269
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.20518
+      }
+    ],
+    "same_category": 2
+  },
+  {
+    "qid": "14163670",
+    "image": "2338738",
+    "split": "test",
+    "query": "比基尼在哪里？",
+    "reference": [
+      0.604,
+      0.32065217391304346,
+      0.646,
+      0.42663043478260865
+    ],
+    "qwen": [
+      0.600932,
+      0.327731,
+      0.645963,
+      0.37605
+    ],
+    "candidates": [
+      {
+        "text": "比基尼",
+        "box": [
+          0.60157,
+          0.320985,
+          0.644928,
+          0.426551
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.61541
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "09392443",
+    "image": "2323628",
+    "split": "test",
+    "query": "衬衫在哪里？",
+    "reference": [
+      0.656,
+      0.288,
+      0.998,
+      0.8959999999999999
+    ],
+    "qwen": [
+      0.0,
+      0.203782,
+      0.186335,
+      0.533613
+    ],
+    "candidates": [
+      {
+        "text": "衬衫",
+        "box": [
+          0.648129,
+          0.293162,
+          0.999284,
+          0.896434
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.40723
+      },
+      {
+        "text": "衬衫",
+        "box": [
+          0.318019,
+          0.368705,
+          0.45805,
+          0.601925
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.30848
+      },
+      {
+        "text": "衬衫",
+        "box": [
+          0.000968,
+          0.207889,
+          0.184193,
+          0.572921
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.28679
+      },
+      {
+        "text": "衬衫",
+        "box": [
+          0.5131,
+          0.267541,
+          0.724766,
+          0.594503
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.28086
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "06898979",
+    "image": "2396386",
+    "split": "test",
+    "query": "头盔在哪里？",
+    "reference": [
+      0.816,
+      0.3063063063063063,
+      0.8879999999999999,
+      0.44144144144144143
+    ],
+    "qwen": [
+      0.825714,
+      0.310268,
+      0.885714,
+      0.433036
+    ],
+    "candidates": [
+      {
+        "text": "头盔",
+        "box": [
+          0.821913,
+          0.309155,
+          0.885069,
+          0.437492
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.48898
+      },
+      {
+        "text": "头盔",
+        "box": [
+          0.107583,
+          0.070062,
+          0.153107,
+          0.141351
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.35301
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "01825830",
+    "image": "2361734",
+    "split": "test",
+    "query": "百叶窗在哪里？",
+    "reference": [
+      0.732,
+      0.2773333333333333,
+      0.996,
+      0.5386666666666666
+    ],
+    "qwen": [
+      0.734472,
+      0.252101,
+      1.0,
+      0.544118
+    ],
+    "candidates": [
+      {
+        "text": "百叶窗",
+        "box": [
+          0.736966,
+          0.257582,
+          0.999436,
+          0.996856
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.39716
+      },
+      {
+        "text": "百叶窗",
+        "box": [
+          0.001294,
+          0.001114,
+          0.998646,
+          0.998829
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.29812
+      },
+      {
+        "text": "百叶窗",
+        "box": [
+          0.738215,
+          0.26069,
+          0.999141,
+          0.550728
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.25964
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "09955618",
+    "image": "2321325",
+    "split": "test",
+    "query": "棕榈树在哪里？",
+    "reference": [
+      0.92,
+      0.22658610271903323,
+      0.9660000000000001,
+      0.46223564954682783
+    ],
+    "qwen": [
+      0.924286,
+      0.229911,
+      0.997143,
+      0.479911
+    ],
+    "candidates": [
+      {
+        "text": "棕榈树",
+        "box": [
+          0.921892,
+          0.225033,
+          0.962016,
+          0.453107
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.43393
+      },
+      {
+        "text": "棕榈树",
+        "box": [
+          0.947243,
+          0.25623,
+          0.996709,
+          0.445695
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.38428
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "09241618",
+    "image": "2331367",
+    "split": "test",
+    "query": "围栏在哪里？",
+    "reference": [
+      0.38,
+      0.568,
+      0.996,
+      0.624
+    ],
+    "qwen": [
+      0.47205,
+      0.560924,
+      1.0,
+      0.62605
+    ],
+    "candidates": [
+      {
+        "text": "围栏",
+        "box": [
+          0.491863,
+          0.487283,
+          0.997838,
+          0.627201
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.37577
+      },
+      {
+        "text": "围栏",
+        "box": [
+          0.478812,
+          0.566315,
+          0.997297,
+          0.626099
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.32431
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "03938999",
+    "image": "2345858",
+    "split": "test",
+    "query": "衬衫在哪里？",
+    "reference": [
+      0.27455357142857145,
+      0.136,
+      0.5825892857142858,
+      0.436
+    ],
+    "qwen": [
+      0.281955,
+      0.141156,
+      0.584586,
+      0.426871
+    ],
+    "candidates": [
+      {
+        "text": "衬衫",
+        "box": [
+          0.280974,
+          0.14229,
+          0.582192,
+          0.428572
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.65164
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "12624228",
+    "image": "2390522",
+    "split": "test",
+    "query": "烟囱在哪里？",
+    "reference": [
+      0.188,
+      0.5105105105105106,
+      0.28,
+      0.6006006006006006
+    ],
+    "qwen": [
+      0.185714,
+      0.511161,
+      0.277143,
+      0.613839
+    ],
+    "candidates": [
+      {
+        "text": "烟囱",
+        "box": [
+          0.185209,
+          0.506993,
+          0.277485,
+          0.601284
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.54207
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "19338724",
+    "image": "2380229",
+    "split": "test",
+    "query": "领带在哪里？",
+    "reference": [
+      0.388,
+      0.0030120481927710845,
+      0.5780000000000001,
+      0.4216867469879518
+    ],
+    "qwen": [
+      0.281429,
+      0.0,
+      0.575714,
+      0.415179
+    ],
+    "candidates": [
+      {
+        "text": "领带",
+        "box": [
+          0.392568,
+          0.000144,
+          0.576723,
+          0.417463
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.45436
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "09622919",
+    "image": "2327476",
+    "split": "test",
+    "query": "饮料在哪里？",
+    "reference": [
+      0.202,
+      0.564,
+      0.386,
+      0.7679999999999999
+    ],
+    "qwen": [
+      0.203571,
+      0.567857,
+      0.373214,
+      0.723214
+    ],
+    "candidates": [
+      {
+        "text": "饮料",
+        "box": [
+          0.177507,
+          0.54064,
+          0.391888,
+          0.776786
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.61505
+      },
+      {
+        "text": "饮料",
+        "box": [
+          0.588708,
+          0.393357,
+          0.762873,
+          0.610326
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.46182
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "18237157",
+    "image": "2382242",
+    "split": "test",
+    "query": "地板在哪里？",
+    "reference": [
+      0.0,
+      0.85,
+      0.22133333333333333,
+      1.0
+    ],
+    "qwen": [
+      0.0,
+      0.840062,
+      1.0,
+      0.990683
+    ],
+    "candidates": [
+      {
+        "text": "地板",
+        "box": [
+          0.002653,
+          0.841923,
+          0.997317,
+          0.998875
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.50957
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "12993173",
+    "image": "2334602",
+    "split": "test",
+    "query": "碗在哪里？",
+    "reference": [
+      0.596,
+      0.8080495356037152,
+      0.6819999999999999,
+      0.9009287925696594
+    ],
+    "qwen": [
+      0.59,
+      0.821429,
+      0.678571,
+      0.897321
+    ],
+    "candidates": [
+      {
+        "text": "碗",
+        "box": [
+          0.597667,
+          0.814336,
+          0.683847,
+          0.899204
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.55782
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "19562485",
+    "image": "2386817",
+    "split": "test",
+    "query": "门在哪里？",
+    "reference": [
+      0.278,
+      0.924924924924925,
+      0.33,
+      1.0
+    ],
+    "qwen": [
+      0.282857,
+      0.944196,
+      0.321429,
+      0.997768
+    ],
+    "candidates": [
+      {
+        "text": "门",
+        "box": [
+          0.33548,
+          0.301078,
+          0.599376,
+          0.68849
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.33488
+      },
+      {
+        "text": "门",
+        "box": [
+          0.277936,
+          0.926477,
+          0.33046,
+          0.998476
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.27381
+      },
+      {
+        "text": "门",
+        "box": [
+          0.279875,
+          0.963252,
+          0.323103,
+          0.998491
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.22638
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "02634441",
+    "image": "2324839",
+    "split": "test",
+    "query": "牙刷在哪里？",
+    "reference": [
+      0.7226666666666667,
+      0.04,
+      0.7973333333333333,
+      0.24000000000000002
+    ],
+    "qwen": [
+      0.260504,
+      0.100932,
+      0.426471,
+      0.321429
+    ],
+    "candidates": [
+      {
+        "text": "牙刷",
+        "box": [
+          0.727784,
+          0.051552,
+          0.796409,
+          0.282868
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.65456
+      },
+      {
+        "text": "牙刷",
+        "box": [
+          0.667158,
+          0.061191,
+          0.738883,
+          0.29526
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.6364
+      },
+      {
+        "text": "牙刷",
+        "box": [
+          0.258897,
+          0.102789,
+          0.380082,
+          0.317211
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.54747
+      },
+      {
+        "text": "牙刷",
+        "box": [
+          0.311888,
+          0.100593,
+          0.425969,
+          0.29918
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.45616
+      }
+    ],
+    "same_category": 3
+  },
+  {
+    "qid": "08851850",
+    "image": "2400583",
+    "split": "test",
+    "query": "橱柜在哪里？",
+    "reference": [
+      0.59,
+      0.072,
+      0.748,
+      0.2053333333333333
+    ],
+    "qwen": [
+      0.52795,
+      0.485294,
+      0.863354,
+      0.987395
+    ],
+    "candidates": [
+      {
+        "text": "橱柜",
+        "box": [
+          0.528216,
+          0.497386,
+          0.85958,
+          0.989412
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.36866
+      },
+      {
+        "text": "橱柜",
+        "box": [
+          0.592415,
+          0.0702,
+          0.743779,
+          0.205831
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.32417
+      },
+      {
+        "text": "橱柜",
+        "box": [
+          0.743152,
+          0.017837,
+          0.89423,
+          0.178766
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.32107
+      },
+      {
+        "text": "橱柜",
+        "box": [
+          0.52858,
+          0.500354,
+          0.661494,
+          0.821505
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.30665
+      },
+      {
+        "text": "橱柜",
+        "box": [
+          0.592122,
+          0.018034,
+          0.894301,
+          0.206434
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.25312
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "06481603",
+    "image": "2406865",
+    "split": "test",
+    "query": "飞盘在哪里？",
+    "reference": [
+      0.5873493975903614,
+      0.172,
+      0.7228915662650602,
+      0.208
+    ],
+    "qwen": [
+      0.591518,
+      0.177143,
+      0.716518,
+      0.2
+    ],
+    "candidates": [
+      {
+        "text": "飞盘",
+        "box": [
+          0.593855,
+          0.176846,
+          0.716465,
+          0.200773
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.85923
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "06850548",
+    "image": "2385173",
+    "split": "test",
+    "query": "墙在哪里？",
+    "reference": [
+      0.0,
+      0.118,
+      1.0,
+      0.42
+    ],
+    "qwen": [
+      0.0,
+      0.112857,
+      1.0,
+      0.43
+    ],
+    "candidates": [
+      {
+        "text": "墙",
+        "box": [
+          0.003289,
+          0.109079,
+          0.996513,
+          0.420061
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.54424
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "16120602",
+    "image": "2388449",
+    "split": "test",
+    "query": "风筝在哪里？",
+    "reference": [
+      0.33633633633633636,
+      0.612,
+      0.3873873873873874,
+      0.688
+    ],
+    "qwen": [
+      0.770089,
+      0.567143,
+      1.0,
+      0.615714
+    ],
+    "candidates": [
+      {
+        "text": "风筝",
+        "box": [
+          0.767532,
+          0.565909,
+          0.999132,
+          0.618751
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.59966
+      },
+      {
+        "text": "风筝",
+        "box": [
+          0.313216,
+          0.284643,
+          0.511434,
+          0.30726
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.57818
+      },
+      {
+        "text": "风筝",
+        "box": [
+          0.669576,
+          0.586178,
+          0.731583,
+          0.605317
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.5734
+      },
+      {
+        "text": "风筝",
+        "box": [
+          0.38183,
+          0.250692,
+          0.594866,
+          0.283332
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.56156
+      },
+      {
+        "text": "风筝",
+        "box": [
+          0.835386,
+          0.374994,
+          0.908009,
+          0.38586
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.55529
+      },
+      {
+        "text": "风筝",
+        "box": [
+          0.575102,
+          0.532093,
+          0.63466,
+          0.54846
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.55229
+      }
+    ],
+    "same_category": 5
+  },
+  {
+    "qid": "19637997",
+    "image": "2321955",
+    "split": "test",
+    "query": "眼镜在哪里？",
+    "reference": [
+      0.524,
+      0.066,
+      0.616,
+      0.094
+    ],
+    "qwen": [
+      0.507143,
+      0.066071,
+      0.625,
+      0.108929
+    ],
+    "candidates": [
+      {
+        "text": "眼镜",
+        "box": [
+          0.513803,
+          0.063288,
+          0.623164,
+          0.105095
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.80358
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "03519800",
+    "image": "4891",
+    "split": "test",
+    "query": "桌子在哪里？",
+    "reference": [
+      0.020887728459530026,
+      0.578125,
+      0.5352480417754569,
+      0.734375
+    ],
+    "qwen": [
+      0.0,
+      0.87605,
+      0.264881,
+      1.0
+    ],
+    "candidates": [
+      {
+        "text": "桌子",
+        "box": [
+          0.000222,
+          0.802192,
+          0.263712,
+          0.999269
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.73976
+      }
+    ],
+    "same_category": 2
+  },
+  {
+    "qid": "09844728",
+    "image": "2396532",
+    "split": "test",
+    "query": "长椅在哪里？",
+    "reference": [
+      0.454,
+      0.4026666666666667,
+      0.628,
+      0.4986666666666667
+    ],
+    "qwen": [
+      0.458075,
+      0.405462,
+      0.625776,
+      0.5
+    ],
+    "candidates": [
+      {
+        "text": "长椅",
+        "box": [
+          0.456829,
+          0.400972,
+          0.628042,
+          0.501035
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.94976
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "01387957",
+    "image": "2321440",
+    "split": "test",
+    "query": "灯在哪里？",
+    "reference": [
+      0.3701492537313433,
+      0.31,
+      0.426865671641791,
+      0.416
+    ],
+    "qwen": [
+      0.37605,
+      0.309524,
+      0.426471,
+      0.415179
+    ],
+    "candidates": [
+      {
+        "text": "灯",
+        "box": [
+          0.370141,
+          0.310018,
+          0.426226,
+          0.415959
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.74396
+      },
+      {
+        "text": "灯",
+        "box": [
+          0.807203,
+          0.383885,
+          0.847736,
+          0.461024
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.70478
+      },
+      {
+        "text": "灯",
+        "box": [
+          0.944939,
+          0.420225,
+          0.980267,
+          0.481793
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.69971
+      },
+      {
+        "text": "灯",
+        "box": [
+          0.703514,
+          0.380982,
+          0.745522,
+          0.45798
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.69496
+      }
+    ],
+    "same_category": 1
+  },
+  {
+    "qid": "00951375",
+    "image": "2345374",
+    "split": "test",
+    "query": "观众在哪里？",
+    "reference": [
+      0.836,
+      0.5195195195195195,
+      0.878,
+      0.6246246246246245
+    ],
+    "qwen": [
+      0.784286,
+      0.475446,
+      0.998571,
+      0.654018
+    ],
+    "candidates": [
+      {
+        "text": "观众",
+        "box": [
+          0.629726,
+          0.23594,
+          0.701401,
+          0.494099
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.60824
+      },
+      {
+        "text": "观众",
+        "box": [
+          0.46875,
+          0.296309,
+          0.515945,
+          0.522815
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.46701
+      },
+      {
+        "text": "观众",
+        "box": [
+          0.946316,
+          0.478184,
+          0.987205,
+          0.643129
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.46005
+      },
+      {
+        "text": "观众",
+        "box": [
+          0.088754,
+          0.47578,
+          0.115197,
+          0.567748
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.41953
+      },
+      {
+        "text": "观众",
+        "box": [
+          0.117046,
+          0.478537,
+          0.135606,
+          0.571291
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.41862
+      }
+    ],
+    "same_category": 5
+  },
+  {
+    "qid": "11732973",
+    "image": "4208",
+    "split": "test",
+    "query": "围栏在哪里？",
+    "reference": [
+      0.0,
+      0.3458333333333333,
+      0.9984375,
+      0.8520833333333333
+    ],
+    "qwen": [
+      0.0,
+      0.281513,
+      1.0,
+      0.794118
+    ],
+    "candidates": [
+      {
+        "text": "围栏",
+        "box": [
+          0.000575,
+          0.340074,
+          0.768349,
+          0.852029
+        ],
+        "source": "model",
+        "detector": "grounding-dino-tiny",
+        "score": 0.72816
+      }
+    ],
+    "same_category": 2
+  }
+]

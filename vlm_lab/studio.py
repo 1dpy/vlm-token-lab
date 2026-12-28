@@ -20,7 +20,7 @@ from .chat_io import MAX_METADATA, unpack
 from .visual_help import crop_image
 from .get_qwen import available as chat_ready
 
-VERSION = "vlm-token-lab-chat-2"
+VERSION = "vlm-token-lab-chat-5"
 
 
 def preview(image,kind):
@@ -70,15 +70,16 @@ class Studio:
         turn=turn.copy()
         if kind=="video":
             self.decoded = None
+            selection = turn.pop("sampling", "adaptive")
+            digest = (selection, digest)
             hit=bool(self.adaptive and self.adaptive[0]==digest)
             if not hit:
                 self.adaptive=None
                 def progress(n):
                     emit(dict(event="stage",stage="scan",frames=n))
-                frames,times,analysis=decode_video(data,adaptive=True,progress=progress)
+                frames,times,analysis=decode_video(data,sampling=selection,progress=progress)
                 self.adaptive=digest,frames,times,analysis
             _,frames,times,analysis=self.adaptive
-            digest=("adaptive",digest)
         else:
             self.adaptive=self.decoded=None
             frames,times = decode(kind,data)
@@ -345,7 +346,7 @@ def main():
         print(f"OK | {torch.cuda.get_device_name()} | PyTorch {torch.__version__} | PyAV {av.__version__}")
         print("Qwen chat:","ready" if chat_ready() else "optional model missing")
         return
-    ports = [8766,8767,8768] if args.open and args.port==8766 else [args.port]
+    ports = [8766,8767,8768,8769] if args.open and args.port==8766 else [args.port]
     if args.open:
         for port in ports:
             if port and running(port):

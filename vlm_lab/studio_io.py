@@ -81,8 +81,14 @@ def positions(stamps,count=8):
     return pick.tolist(), t[pick].tolist()
 
 
-def decode_video(data, *, adaptive=False, progress=None, uniform_count=8):
+def decode_video(data, *, adaptive=False, progress=None, uniform_count=8, sampling=None):
     import av
+    if sampling is not None:
+        if sampling not in ("adaptive", "fixed8", "matched"):
+            raise InvalidMedia("无法识别抽帧方式。")
+        adaptive = sampling != "fixed8"
+        uniform_count = 8
+    report = adaptive or sampling is not None
     if adaptive:
         from .keyframes import fingerprint, select
     if data[4:8] == b"ftyp":
@@ -123,8 +129,15 @@ def decode_video(data, *, adaptive=False, progress=None, uniform_count=8):
                         progress(i+1)
         if adaptive:
             pick,times,analysis=select(stamps,features)
+            if sampling == "matched":
+                pick, times = positions(stamps, len(pick))
         else:
             pick, times = positions(stamps,uniform_count)
+        if sampling in ("matched", "fixed8"):
+            analysis = dict(indices=pick, total=len(stamps), duration=round(stamps[-1]-stamps[0],4),
+                            reasons=["等距采样"]*len(pick))
+        if sampling:
+            analysis["mode"] = sampling
         frames = []
         with open_stream() as movie:
             for i, frame in enumerate(movie.decode(video=0)):
@@ -133,12 +146,12 @@ def decode_video(data, *, adaptive=False, progress=None, uniform_count=8):
                     angle = getattr(frame, "rotation", 0) % 360
                     if angle in (90,180,270):
                         image = image.rotate(angle, expand=True)
-                    if adaptive:
+                    if report:
                         image.thumbnail((1024,1024))
                     frames.append(image)
         if len(frames)!=len(pick):
             raise InvalidMedia("视频解码不完整，请换一个文件。")
-        if adaptive:
+        if report:
             return frames,times,analysis
         return frames, times
     except (InterruptedError,ConnectionError,TimeoutError):
