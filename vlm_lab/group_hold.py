@@ -43,18 +43,20 @@ def cases():
     return records
 
 
-def fetch():
+def fetch(inputs=None,dest=DEST):
     from .gqa import Archive, member
     from .studio_io import decode_image
-    inputs=cases()
-    DEST.mkdir(parents=True,exist_ok=True)
+    if inputs is None:
+        inputs=cases()
+    dest.mkdir(parents=True,exist_ok=True)
+    local={p.stem:p for p in ROOT.rglob("*.jpg")}
     src=Archive("images.zip")
     with ZipFile(src) as z:
         files={Path(f.filename).stem:f for f in z.infolist() if f.filename.endswith(".jpg")}
     def save(row):
         f=files[row["image"]]
-        path=DEST/(row["image"]+".jpg")
-        data=path.read_bytes() if path.exists() else member(src.url,f)
+        path=dest/(row["image"]+".jpg")
+        data=local[row["image"]].read_bytes() if row["image"] in local else member(src.url,f)
         if crc32(data)!=f.CRC:
             raise ValueError("Corrupt image "+path.name)
         decode_image(data)
@@ -76,7 +78,7 @@ def fetch():
                     print("verified",sum("sha256" in r for r in inputs),flush=True)
     if any("sha256" not in r for r in inputs):
         raise RuntimeError("Incomplete fixed sample. Rerun fetch to resume.")
-    (DEST/"queries.json").write_text(json.dumps(inputs),encoding="utf8")
+    (dest/"queries.json").write_text(json.dumps(inputs),encoding="utf8")
 
 
 def infer():

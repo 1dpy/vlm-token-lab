@@ -20,6 +20,11 @@ from .get_grounding import available as detector_ready
 from .get_base import available as base_ready, MODEL as BASE
 from .grounding import Grounder, describe, target as object_target
 from .instances import resolve
+from .attributes import description
+from .get_siglip import available as matcher_ready
+from .question_frames import Matcher
+from . import zoom
+from . import interaction
 from .llava import capture, shrink
 from .studio_io import InvalidMedia
 from .temporal import residuals
@@ -155,6 +160,7 @@ class QwenChat:
         self.reader = None
         self.grounder = None
         self.second = None
+        self.appearance = None
         self.use_detector = detector_ready()
         if (len(self.lm.layers)!=36 or self.lm.has_sliding_layers
                 or self.lm.config._attn_implementation!="sdpa"
@@ -268,7 +274,33 @@ class QwenChat:
         embeds[0,first:first+len(visual.values)]=visual.values.to(embeds.dtype)
         return (ids,embeds,pos,first,span,visual),used
 
-    def assist(self,tool,image,visual,question,history,roi,notes,memo,emit):
+    def detail(self,image,wanted,desc,roi,memo,exhaustive,emit):
+        if self.grounder is None:
+            self.grounder=Grounder()
+        noun=desc.noun if desc else wanted
+        zone=desc.zone if desc else wanted.zone
+        key=noun.phrase,zone,exhaustive
+        # The detector and encoded crops can be reused when only the modifier changes.
+        if memo.get("detail_key")!=key:
+            emit(dict(event="stage",stage="zoom"))
+            memo.pop("detail",None)
+            memo.pop("detail_key",None)
+            cached=memo.get("detections",{}).get((noun.phrase,False))
+            pools=zoom.proposals(self.grounder,image,noun,cached[0] if cached else None,zone,exhaustive)
+            memo["detail"]=(pools,{})
+            memo["detail_key"]=key
+        pools,features=memo["detail"]
+        if desc:
+            emit(dict(event="stage",stage="appearance"))
+            if self.appearance is None:
+                self.second=None
+                torch.cuda.empty_cache()
+                self.appearance=Matcher("cuda" if torch.cuda.mem_get_info()[0]>1050*2**20 else "cpu")
+            return zoom.locate(image,pools,desc,self.appearance,features,roi)
+        boxes=resolve(zoom.candidates(pools),[],wanted,roi)
+        return zoom.trace(boxes,pools["views"],roi)
+
+    def assist(self,tool,image,visual,question,history,roi,notes,memo,emit,exhaustive=False):
         if tool=="read":
             emit(dict(event="stage",stage="read"))
             if "words" not in memo:
@@ -290,6 +322,52 @@ class QwenChat:
             emit(dict(event="stage",stage=tool))
         progress()
         wanted = object_target(question) if tool == "locate" and self.use_detector else None
+        desc=description(question) if tool=="locate" and self.use_detector else None
+        local=[]
+        if exhaustive and not (desc or wanted) and self.use_detector:
+            desc=description("框出"+question)
+            wanted=object_target("框出"+question)
+        def with_object(boxes):
+            obj=interaction.request(desc) if desc else None
+            if not obj or not boxes or self.grounder is None:
+                return boxes
+            cache=memo.setdefault("related",{})
+            try:
+                if obj.phrase not in cache:
+                    if len(cache)>=10:
+                        cache.pop(next(iter(cache)))
+                    cache[obj.phrase]=self.grounder.detect(image,obj)
+                return interaction.explain(boxes,cache[obj.phrase],desc,roi)
+            except (RuntimeError,ValueError,OSError) as exc:
+                print("Object association unavailable:",type(exc).__name__,flush=True)
+                torch.cuda.empty_cache()
+                return boxes
+
+        def check_pair(primary,local):
+            from .verify_crop import conflict,compare_pair
+            scores=None
+            if primary and local and not desc.activity and conflict(primary[0]["box"],local[0]["box"]):
+                try:
+                    emit(dict(event="stage",stage="verify"))
+                    scores=compare_pair(self,image,desc,[primary[0]["box"],local[0]["box"]],roi)
+                except (RuntimeError,ValueError,InvalidMedia) as exc:
+                    print("Crop verification failed:",type(exc).__name__,flush=True)
+                    torch.cuda.empty_cache()
+            return with_object(zoom.reconcile(primary,local,scores))
+        if (desc and matcher_ready()) or (exhaustive and wanted and not desc):
+            try:
+                boxes=self.detail(image,wanted,desc,roi,memo,exhaustive,emit)
+                if boxes:
+                    if desc and not (desc.zone or desc.side):
+                        local=boxes
+                    else:
+                        return with_object(boxes),""
+                if wanted and wanted.ordinal:
+                    return [],"候选物体不足，无法确认这个序号。可以框选要查看的区域。"
+            except (ImportError,OSError,RuntimeError,ValueError) as exc:
+                print("Detailed localization unavailable:",type(exc).__name__,flush=True)
+                self.appearance=None
+                torch.cuda.empty_cache()
         if wanted:
             # The engine scopes this cache to the current file AND crop.
             results = memo.setdefault("detections", {})
@@ -316,6 +394,21 @@ class QwenChat:
                             torch.cuda.empty_cache()
                     results[key] = tiny, base
                 boxes = resolve(*results[key], wanted, roi)
+                if local:
+                    return check_pair(boxes,local),""
+                if wanted.zone and not wanted.color and zoom.needs_zone(resolve(*results[key],wanted),wanted.zone):
+                    tiles=memo.setdefault("zone_tiles",{})
+                    view_key=(key,wanted.zone)
+                    try:
+                        if view_key not in tiles:
+                            emit(dict(event="stage",stage="zoom"))
+                            if len(tiles)>=16:
+                                tiles.pop(next(iter(tiles)))
+                            tiles[view_key]=zoom.proposals(self.grounder,image,wanted,results[key][0],wanted.zone)["views"]
+                        boxes=zoom.zone_result(*results[key],wanted,tiles[view_key],roi)
+                    except (RuntimeError,ValueError,OSError) as exc:
+                        print("Using full view:",type(exc).__name__,flush=True)
+                        torch.cuda.empty_cache()
                 if boxes:
                     return boxes, ""
                 if wanted.ordinal:
@@ -324,6 +417,8 @@ class QwenChat:
                 print("Detector unavailable, using Qwen:", type(exc).__name__, flush=True)
                 self.grounder = self.second = None
                 torch.cuda.empty_cache()
+                if local:
+                    return local,""
             # Restore the original free-form locator on weak or failed detections.
         request=grounding_request(tool,question)
         if tool=="locate" and ACTION.search(question):
@@ -338,13 +433,15 @@ class QwenChat:
                             "" if independent else notes)
         raw=self.answer(*args,156 if tool=="scene" else 90,False,progress)
         boxes=parse_boxes(raw["text"],visual.grid,roi)
-        return boxes,"" if boxes else "模型没有给出有效位置，可拖框指定区域。"
+        if local:
+            return check_pair(boxes,local),""
+        return with_object(boxes),"" if boxes else "模型没有给出有效位置，可拖框指定区域。"
 
     @torch.inference_mode()
     def chat(self,kind,frames,times,question,history,limit,compare,memo,emit,
-             mode="auto",roi=None,reply=None,subject=None,parent_box=None):
-        if kind=="video" and self.grounder is not None:
-            self.grounder = self.second = None
+             mode="auto",roi=None,reply=None,subject=None,parent_box=None,timing_signal=None):
+        if kind=="video" and (self.grounder is not None or self.appearance is not None):
+            self.grounder = self.second = self.appearance = None
             torch.cuda.empty_cache()
         torch.cuda.reset_peak_memory_stats()
         cached = "visual" in memo
@@ -354,6 +451,8 @@ class QwenChat:
         visual = memo["visual"]
         vision_ms = (stamp()-t)*1000
         tool=choose_tool(mode,question,[reply] if reply else history) if kind=="image" else "plain"
+        if tool=="zoom":
+            tool="locate"
         notes=[]
         if roi:
             notes.append("本轮仅看用户框选的局部，位于原图"+place(roi)+"。此前回答可能来自其他区域。")
@@ -363,7 +462,7 @@ class QwenChat:
         start=stamp()
         resolved=referent(question,subject) if not roi and tool=="locate" else question
         boxes,warning=self.assist(tool,frames[0],visual,resolved,history,roi,
-                                  "\n".join(notes),memo,emit)
+                                  "\n".join(notes),memo,emit,exhaustive=mode=="zoom")
         assist_ms=(stamp()-start)*1000
         # Keep the matched comparison free of hints decoded from a full-model
         # pass. OCR and boxes are still available for visual inspection.
@@ -394,11 +493,35 @@ class QwenChat:
             return out
         if boxes and boxes[0].get("detector") and not compare:
             text = describe(boxes)
+            if len(boxes)==2 and boxes[0].get("route"):
+                text+=" 两种方法给出的框不同，优先看 1 号（"+boxes[0]["route"]+"），2 号供核对。"
             emit(dict(event="text",target="full",text=text))
-            name = "Grounding DINO Tiny + Base" if boxes[0]["detector"].endswith("pair") else "Grounding DINO Tiny"
+            name = "Grounding DINO Tiny + Base" if any(b.get("detector","").endswith("pair") for b in boxes) else "Grounding DINO Tiny"
+            if boxes[0].get("evidence"):
+                name+=" + SigLIP 2"
+            if any(b.get("detector")=="qwen-attribute" or "verification" in b for b in boxes):
+                name+=" + 千问"
             out.update(model=name, context=0,
                        full=dict(text=text,source="coordinates",tokens=0,limited=False,
                                  first_ms=None,total_ms=None),
+                       peak_mib=round(torch.cuda.max_memory_allocated()/2**20,1))
+            return out
+        if timing_signal and kind=="video" and not compare:
+            from .time_vote import (option_order,internal_question,decide,render_answer,weights,LABELS)
+            signal,duration=timing_signal
+            prompts=internal_question(question)
+            args,used=self.prepare(visual,kind,times,prompts,history,"\n".join(notes))
+            emit(dict(event="stage",stage="full"))
+            probe=self.answer(*args,1,False,lambda event:None)
+            order=option_order(question) or tuple("ABCD")
+            vote=order.index(probe["text"]) if probe["text"] in order else None
+            choice=decide(signal,vote,weights())
+            text=render_answer(question,choice,duration)
+            emit(dict(event="text",target="full",text=text))
+            out.update(context=used,model="千问 + SigLIP 2 · 时段判断",
+                       readout=dict(qwen=LABELS[vote] if vote is not None else None,
+                                    selected=LABELS[choice],raw=probe["text"]),
+                       full=dict(probe,text=text,source="timeline",limited=False),
                        peak_mib=round(torch.cuda.max_memory_allocated()/2**20,1))
             return out
         args,used=self.prepare(visual,kind,times,question,history,"\n".join(notes))

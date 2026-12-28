@@ -124,10 +124,10 @@ def test_sampling_controls_match_experiment():
         decode_video(video_bytes(6),sampling="fixed8")
 
 
-@pytest.mark.parametrize("mode",["fixed8","matched","adaptive","question","search","bad",None])
+@pytest.mark.parametrize("mode",["fixed8","matched","adaptive","question","search","timeline","bad",None])
 def test_sampling_protocol(mode):
     payload=json.dumps(dict(question="?",history=[],limit=96,compare=False,sampling=mode)).encode()
-    if mode in ("fixed8","matched","adaptive","question","search"):
+    if mode in ("fixed8","matched","adaptive","question","search","timeline"):
         assert unpack(payload+b"abc",len(payload),"video")[1]["sampling"]==mode
     else:
         with pytest.raises(InvalidMedia):

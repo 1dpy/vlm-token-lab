@@ -6,7 +6,7 @@ import re
 import numpy as np
 from .studio_io import InvalidMedia
 
-TOOLS=("auto","read","locate","scene","plain")
+TOOLS=("auto","read","locate","scene","plain","zoom")
 READ=re.compile(r"小字|读[一下取出]|写[着了的]|文字|文案|标签|屏幕|牌[子照]|标语|几[时点]|单号|编号|批次|代码|地址|发票|号码|日期|数字|价格|多少钱|菜单|表格|订单|序列号|字母|时间|翻译|字幕|[识辨]别.{0,3}字|ocr|read\b|text|written|number|sign\b|code\b",re.I)
 LOCATE=re.compile(r"在哪|哪里|哪[儿边侧]|什么位置|位[于置]|定位|框[出一]|标[注出来]|圈[一出]|找[到找出一]|指出|where|locate|bounding box|^(?:find|point to|show me)\b",re.I)
 SCENE=re.compile(r"场景|关系|布局|左.{0,6}右|分别|各自|前景|背景|周围|从上到下|区别|对比|逐一|有哪些东西|复杂|between|layout|surroundings",re.I)
@@ -19,8 +19,13 @@ def choose_tool(mode,q,history):
         return mode
     if history and q.rstrip("？?").endswith("呢"):
         from .grounding import ORDINAL, ZONE
+        from .attributes import follow_up
         tail = re.sub(r"^(?:那么|那)", "", q).rstrip("呢？?")
-        if ORDINAL.fullmatch(tail) or ZONE.fullmatch(tail):
+        if ORDINAL.fullmatch(tail) or ZONE.fullmatch(tail) or follow_up(q,"人") or follow_up(q,"杯子"):
+            return "locate"
+    if LOCATE.search(q) or re.search("是哪一?[个位]",q):
+        from .attributes import description
+        if description(q):
             return "locate"
     if LOCATE.search(q) and READ.search(q):
         from .grounding import target
@@ -164,6 +169,10 @@ def referent(q,subject):
     # Only resolve an explicit singular pronoun against a single prior box.
     if subject:
         from .grounding import ORDINAL, ZONE
+        from .attributes import follow_up
+        clarified=follow_up(q,subject)
+        if clarified:
+            return clarified
         tail = re.sub(r"^(?:那么|那)", "", q).rstrip("呢？?")
         if ORDINAL.fullmatch(tail) or ZONE.fullmatch(tail):
             return tail+subject+"在哪里？"

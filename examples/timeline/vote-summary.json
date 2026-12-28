@@ -1,0 +1,129 @@
+{
+  "n": 160,
+  "correct": {
+    "uniform": 67,
+    "question": 54,
+    "coverage": 58,
+    "time": 53,
+    "wrong_note": 53,
+    "retrieval": 72,
+    "visual": 76,
+    "wrong_curve": 68,
+    "joint": 78
+  },
+  "joint_vs": {
+    "uniform": {
+      "gain": 30,
+      "loss": 19,
+      "pp": 6.875,
+      "ci": [
+        -1.875,
+        15.0
+      ]
+    },
+    "question": {
+      "gain": 41,
+      "loss": 17,
+      "pp": 15.0,
+      "ci": [
+        5.625,
+        23.75
+      ]
+    },
+    "coverage": {
+      "gain": 33,
+      "loss": 13,
+      "pp": 12.5,
+      "ci": [
+        4.375,
+        20.625
+      ]
+    },
+    "time": {
+      "gain": 36,
+      "loss": 11,
+      "pp": 15.625,
+      "ci": [
+        7.5,
+        23.75
+      ]
+    },
+    "wrong_note": {
+      "gain": 38,
+      "loss": 13,
+      "pp": 15.625,
+      "ci": [
+        7.5,
+        23.75
+      ]
+    },
+    "retrieval": {
+      "gain": 21,
+      "loss": 15,
+      "pp": 3.75,
+      "ci": [
+        -3.75,
+        11.25
+      ]
+    },
+    "visual": {
+      "gain": 15,
+      "loss": 13,
+      "pp": 1.25,
+      "ci": [
+        -5.0,
+        8.125
+      ]
+    },
+    "wrong_curve": {
+      "gain": 26,
+      "loss": 16,
+      "pp": 6.25,
+      "ci": [
+        -1.875,
+        14.375
+      ]
+    }
+  },
+  "retrieval_vs": {
+    "uniform": {
+      "gain": 37,
+      "loss": 32,
+      "pp": 3.125,
+      "ci": [
+        -7.5,
+        13.125
+      ]
+    },
+    "question": {
+      "gain": 47,
+      "loss": 29,
+      "pp": 11.25,
+      "ci": [
+        0.625,
+        21.875
+      ]
+    }
+  },
+  "visual_vs": {
+    "uniform": {
+      "gain": 39,
+      "loss": 30,
+      "pp": 5.625,
+      "ci": [
+        -5.0,
+        15.625
+      ]
+    },
+    "question": {
+      "gain": 47,
+      "loss": 25,
+      "pp": 13.75,
+      "ci": [
+        3.75,
+        23.75
+      ]
+    }
+  },
+  "changed": 63
+}

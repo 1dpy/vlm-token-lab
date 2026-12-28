@@ -36,14 +36,14 @@ def load_image(key):
     return decode_image((DATA/(key+".jpg")).read_bytes())
 
 
-def batch_boxes(run, pairs):
+def batch_boxes(run, pairs, loader=load_image):
     """Batched Qwen-only baseline. Left padding never changes a valid RoPE coordinate."""
     import torch
     from torch.nn.utils.rnn import pad_sequence
     from transformers import DynamicCache
     args = []
     for image, query in pairs:
-        visual = run.encode("image", [load_image(image)])
+        visual = run.encode("image", [loader(image)])
         request = grounding_request("locate", query)
         args.append(run.prepare(visual, "image", [0.], request, [], "")[0])
     def pad(rows):

@@ -1,0 +1,75 @@
+{
+  "n": 160,
+  "tokens": 132088,
+  "invalid": {
+    "coverage": 0,
+    "time": 0,
+    "wrong_note": 0
+  },
+  "correct": {
+    "uniform": 67,
+    "question": 54,
+    "coverage": 58,
+    "time": 53,
+    "wrong_note": 53,
+    "retrieval": 72
+  },
+  "time_vs": {
+    "uniform": {
+      "gain": 7,
+      "loss": 21,
+      "pp": -8.75,
+      "ci": [
+        -15.0,
+        -2.5
+      ]
+    },
+    "question": {
+      "gain": 14,
+      "loss": 15,
+      "pp": -0.625,
+      "ci": [
+        -7.5,
+        5.625
+      ]
+    },
+    "coverage": {
+      "gain": 6,
+      "loss": 11,
+      "pp": -3.125,
+      "ci": [
+        -8.125,
+        1.875
+      ]
+    },
+    "wrong_note": {
+      "gain": 6,
+      "loss": 6,
+      "pp": 0.0,
+      "ci": [
+        -4.375,
+        4.375
+      ]
+    },
+    "retrieval": {
+      "gain": 22,
+      "loss": 41,
+      "pp": -11.875,
+      "ci": [
+        -21.25,
+        -2.4844
+      ]
+    }
+  },
+  "coverage_vs_question": {
+    "gain": 14,
+    "loss": 10,
+    "pp": 2.5,
+    "ci": [
+      -3.125,
+      8.125
+    ]
+  },
+  "frame_hits": 343,
+  "no_hit": 0
+}

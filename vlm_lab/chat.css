@@ -86,6 +86,10 @@
 #evidencePanel h2{font-size:17px}
 #evidencePanel .row{gap:6px;flex-wrap:wrap}
 #evidenceInfo{font-size:13px;color:var(--muted);margin:6px 0 15px;line-height:1.75}
+.traceHint{display:block;color:#264963;font-weight:550;margin-top:5px}
+.tileToggle{margin:8px 0 0 0}
+.tileBorder{position:absolute;pointer-events:none;border:2px dashed #f9c957;border-radius:4px;box-shadow:inset 0 0 0 1px #25201588}
+.tileBorder.relatedMark{border-color:#48ffec;box-shadow:0 0 0 1px #062b3dcc,inset 0 0 0 1px #062b3dcc}
 #evidenceItems{display:grid;gap:9px}
 #evidenceItems.wordlist{grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));overflow-y:auto;max-height:290px}
 #evidenceItems button{border-radius:11px;padding:9px 11px;min-width:0;font-size:14px;display:flex;justify-content:start;gap:9px;text-align:left;background:#fafbff}

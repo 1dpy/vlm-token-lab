@@ -21,7 +21,7 @@ from .visual_help import crop_image
 from .get_qwen import available as chat_ready
 from .get_siglip import available as match_ready
 
-VERSION = "vlm-token-lab-chat-6"
+VERSION = "vlm-token-lab-chat-7"
 
 
 def preview(image,kind):
@@ -66,7 +66,7 @@ class Studio:
         page=page.replace("/*MATCH_READY*/false",json.dumps(match_ready()))
         return page.replace("/*CHAT_READY*/false",json.dumps(chat_ready())).encode()
 
-    def question_video(self, data, digest, turn, emit):
+    def question_video(self, data, digest, turn, emit, mode="question"):
         from .question_frames import Bank, Matcher, phrase, movement
         if not match_ready():
             raise InvalidMedia("请运行 python -m vlm_lab.get_siglip，或选择其他抽帧方式。")
@@ -86,11 +86,25 @@ class Studio:
         prior = turn.get("reply") or (turn.get("history") or [None])[-1]
         if prior and query.startswith(("它","他","她","这个","那","然后","刚才","接着")):
             query = prior[0][:100]+" "+query
-        picks, reasons = self.matcher.choose(bank, query)
+        detail={}
+        if mode=="timeline":
+            from .timeline import timeline as choose_timeline
+            from .time_vote import asks_interval,temporal_inputs
+            text=self.matcher.texts([phrase(query)])[0]
+            curve=bank.vectors @ text
+            info=choose_timeline(curve,bank.motion,timeline)
+            picks,reasons=info["picks"],info["reasons"]
+            signal=temporal_inputs(curve,bank.motion,timeline)
+            readout=bool(signal and asks_interval(turn["question"]) and not turn.get("compare"))
+            detail=dict(timing=info,cue=readout)
+            if readout:
+                turn["timing_signal"]=(signal,info["duration"])
+        else:
+            picks, reasons = self.matcher.choose(bank, query)
         indices = [bank.indices[i] for i in picks]
-        analysis = dict(meta, mode="question", indices=indices, reasons=reasons,
-                        candidates=len(images), query=phrase(query), bank_hit=reused)
-        media_key = ("question", digest, tuple(indices))
+        analysis = dict(meta, mode=mode, indices=indices, reasons=reasons,
+                        candidates=len(images), query=phrase(query), bank_hit=reused,**detail)
+        media_key = (mode, digest, tuple(indices))
         return [images[i] for i in picks], [timeline[i] for i in picks], analysis, media_key
 
     def chat(self, data, kind, turn, emit):
@@ -101,10 +115,11 @@ class Studio:
         analysis=None
         turn=turn.copy()
         match_images=None
-        if kind=="video" and turn.get("sampling") in ("question","search"):
+        if kind=="video" and turn.get("sampling") in ("question","search","timeline"):
             sampling=turn.pop("sampling")
             self.decoded=None
-            frames,times,analysis,selection_key=self.question_video(data,digest,turn,emit)
+            frame_mode="timeline" if sampling=="timeline" else "question"
+            frames,times,analysis,selection_key=self.question_video(data,digest,turn,emit,frame_mode)
             if sampling=="search":
                 # Retain the exact same QA input as fixed8, including for VFR clips.
                 # Matched previews are only for the user's seek bar.

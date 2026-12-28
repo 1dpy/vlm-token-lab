@@ -14,7 +14,7 @@ BACKGROUND = "a frame from a video"
 
 def phrase(question):
     """Strip multiple-choice options. Keep the requested action, never a candidate answer."""
-    stem = re.split(r"(?:\n|\s)[AaＡ][.．、)）]\s*", question, maxsplit=1)[0].strip()
+    stem = re.split(r"(?:\n|\s)[A-Da-dＡ][.．、)）]\s*", question, maxsplit=1)[0].strip()
     literal = re.search(r"['“‘「\"](.{2,180})['”’」\"]", stem)
     if literal:
         return literal[1].strip().lower()

@@ -141,11 +141,11 @@ details{padding:17px 22px}footer{font-size:12px;text-align:center}.guide b{color
 <button id="blank"><svg><use href="#up"/></svg>选择或拖入文件</button><span id="filetag" hidden></span>
 <div id="regionLayer" hidden><div id="detected"></div><div id="cropRect" hidden></div></div></div>
 <div id="videoTools" class="row" hidden>
-<select id="sampleMode" aria-label="视频抽帧方式"><option value="search">按问题找画面 · 等距作答</option><option value="adaptive" selected>按内容自适应</option><option value="fixed8">固定 8 帧 · 均匀</option><option value="matched">与自适应等量 · 均匀</option><option value="question">按问题选帧作答 · 实验</option></select>
+<select id="sampleMode" aria-label="视频抽帧方式"><option value="timeline">按问题选帧 · 保留时间参照</option><option value="search">按问题找画面 · 等距作答</option><option value="adaptive" selected>按内容自适应</option><option value="fixed8">固定 8 帧 · 均匀</option><option value="matched">与自适应等量 · 均匀</option><option value="question">按问题选帧 · 原版对照</option></select>
 <small>各方式单独记忆上文</small>
 </div>
 <div id="imageTools" class="row" hidden>
-<select id="visionMode" aria-label="图片分析方式"><option value="auto">自动分析</option><option value="read">读小字</option><option value="locate">定位物体</option><option value="scene">梳理场景</option><option value="plain">直接问答</option></select>
+<select id="visionMode" aria-label="图片分析方式"><option value="auto">自动分析</option><option value="read">读小字</option><option value="locate">定位物体</option><option value="zoom">局部放大检测</option><option value="scene">梳理场景</option><option value="plain">直接问答</option></select>
 <div class="cluster"><button id="drawBox" aria-pressed="false">框选细节</button><button id="allImage" hidden>看全图</button><button id="toggleBoxes" hidden>隐藏标记</button></div>
 </div>
 <small id="roiHint" hidden></small>

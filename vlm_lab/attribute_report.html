@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>局部放大与视频判时 · VLM Token Lab</title>
+<style>/*THEME*/
+.band i.anchor:after{background:#ce7a23!important}.graph{height:55px;align-items:end}.graph i{border-radius:2px;background:#7995ab}
+.tile{border:2px dotted #42f2ef;box-shadow:inset 0 0 0 1px #142632}.result{display:flex;gap:8px;flex-wrap:wrap}.result span{padding:6px 11px;background:#f1f4f6;border-radius:6px;font-size:14px}
+.inset{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.bar select{max-width:100%}#pick{max-width:min(240px,100%)}
+.scene{padding:8px}label{cursor:pointer}.case h2{margin-bottom:15px}.compare{margin:10px 0}.compare p{font-size:14px}
+</style></head><body><main>
+<header><div class="logo"><i></i> VLM TOKEN LAB　 /　19</div><nav><button id="image">属性定位</button><button id="video">动作时段</button></nav></header>
+<h1 id="title"></h1><div id="intro"></div><div id="metrics"></div>
+<section class="sheet">
+<div class="bar">
+<select id="split" aria-label="图像批次"><option value="hold">首轮 · 96 张</option><option value="confirm">复测 · 48 张</option></select>
+<select id="group" aria-label="特征"><option value="all">全部特征</option><option value="color">颜色</option><option value="cloth">服装</option><option value="action">动作</option></select>
+<select id="filter" aria-label="结果"><option value="all">全部结果</option><option value="gain">改对</option><option value="loss">改错</option><option value="both">两种都对</option><option value="neither">两种都错</option><option id="duel" value="diff">两框有分歧</option></select>
+<select id="pick" aria-label="样本"></select><strong id="number"></strong><button id="prev">上一条</button><button id="next">下一条</button></div>
+<div class="case" id="case"><div class="tag" id="source"></div><h2 id="q"></h2>
+<div class="inset" id="options"><select id="compare" aria-label="左图方法"><option value="previous">原方案</option><option value="noun">仅类别</option><option value="global_cues">属性排序</option><option value="zoom">局部复查</option></select>
+<label><input type="checkbox" id="tiles"> 显示放大范围</label><label><input type="checkbox" id="ref" checked> 显示标注框</label></div>
+<div id="view"></div></div><p id="empty" hidden>这个筛选条件下没有样本，可切换到全部结果。</p></section>
+<div class="foot"><span id="note"></span><a href="00 实验总览.html">返回实验总览 ↗</a></div>
+</main><script>
+const data=/*DATA*/null,$=id=>document.getElementById(id)
+let video=false,rows=[],pos=0
+const txt=(id,s)=>$(id).textContent=s,percent=(n,d)=>(100*n/d).toFixed(2)+'%'
+const stage=['开头','中段','结尾','全程'],groups={color:'颜色',cloth:'服装',action:'动作'}
+function metric(name,value,detail){return '<div class="metric"><span>'+name+'</span><strong>'+value+'</strong><small class="muted">'+detail+'</small></div>'}
+function load(reset=false){
+ for(const id of ['image','video'])$(id).setAttribute('aria-pressed',video===(id==='video'))
+ for(const id of ['group','split','options','duel'])$(id).hidden=video
+ if(reset)$('filter').value='all'
+ txt('title',video?'动作发生在视频的哪一段？':'哪一个才是问题里的目标？')
+ txt('intro',video?'同一段视频看八帧。比较原问题选帧、保留时间参照和加入全段匹配信息后的判断。':'黄框为预测，白色虚线为标注。切换左图的方法，可观察局部放大和属性匹配各自的作用。')
+ let all=video?data.video:data.image.filter(r=>r.split===$('split').value&&($('group').value==='all'||r.group===$('group').value))
+ let n=all.length,h=all.filter(r=>r.new).length,a=all.filter(r=>r.old).length
+ const count=fn=>all.filter(fn).length
+ const b=video?count(r=>r.methods[0]===r.answer):count(r=>r.conflict&&!r.new&&Math.max(r.scores.previous,r.scores.zoom)>=.5)
+ $('metrics').innerHTML=metric(video?'时间参照与联合判时':'自动定位首框',percent(h,n),h+' / '+n+'　命中')+metric(video?'原问题选帧':'原方案首框',percent(a,n),a+' / '+n+'　命中')+
+ (video?metric('均匀八帧',percent(b,n),b+' / '+n+'　命中'):metric('备选框额外命中',b+' 题',count(r=>r.conflict)+' 题提供备选，不计入首框'))
+ txt('note',video?'MVBench · 160 道四选一题。改对和改错均相对原问题选帧。':'GQA · 按交并比 ≥ 0.5 计命中。筛选比较原方案和自动首框，切换左图不改变统计。')
+ rows=all.filter(r=>({all:true,gain:!r.old&&r.new,loss:r.old&&!r.new,both:r.old&&r.new,neither:!r.old&&!r.new,diff:r.conflict})[$('filter').value])
+ $('pick').replaceChildren(...rows.map((r,i)=>new Option(r.id+' · '+r.q.slice(0,16),i)))
+ let start=reset?rows.findIndex(r=>video?r.id==='DOYQE':r.new&&!r.old&&r.views.length):0
+ show(Math.max(0,start))
+}
+function box(b,c){
+ if(!b)return ''
+ const s=[b[0],b[1],b[2]-b[0],b[3]-b[1]].map(v=>v*100+'%')
+ return '<div class="box '+c+'" style="left:'+s[0]+';top:'+s[1]+';width:'+s[2]+';height:'+s[3]+'"></div>'
+}
+function photos(r){
+ function view(key,label){
+  const v=r.scores[key],marked=$('tiles').checked?r.views.map(t=>box(t,'tile')).join(''):''
+  return '<div><div class="scene"><div class="photo"><img alt="对比图" src="'+data.photos[r.id]+'">'+marked+box(r.boxes[key],'')+($('ref').checked?box(r.ref,'ref'):'')+'</div></div><p>'+label+'　<span class="'+(v>=.5?'correct':'error')+'">'+(r.boxes[key]?'IoU '+v.toFixed(3)+(v>=.5?'　命中':'　未命中'):'未检出')+'</span></p></div>'
+ }
+ return '<div class="compare">'+view($('compare').value,$('compare').selectedOptions[0].text)+view('auto','自动首框')+'</div><div class="flash">'+
+ (r.views.length?'检测器额外查看了 '+r.views.length+' 块原图区域，可勾选查看青色虚线。':'全图已覆盖较大的候选，本题未另开检测窗口。')+
+ (r.conflict?(r.group==='action'?'动作需要上下文，保留原图首选。':r.boxes.auto.every((v,i)=>v===r.boxes.zoom[i])?'互换两张局部图的位置后，模型两次都选了局部检测框。':'换位比较未能一致支持局部框，保留原图首选。'):'')+'</div>'
+}
+function clock(r){
+ const lo=Math.min(...r.raw),span=Math.max(...r.raw)-lo
+ const band=(name,ids,idx)=>'<span>'+name+'</span><div class="band">'+r.times.map((t,j)=>{
+  const k=ids.indexOf(j),flag=idx===2&&k>=0?r.flags[k]:''
+  return '<i title="'+t.toFixed(2)+' 秒 '+flag+'" class="'+(r.targets.includes(j)?'inside ':'')+(k>=0?'on ':'')+(flag==='时间参照'?'anchor':'')+'"></i>'
+ }).join('')+'</div><b class="'+(r.methods[idx]===r.answer?'correct':'error')+'">'+(stage[r.methods[idx]]||'无效')+'</b>'
+ return '<div class="legend">浅绿为标注时段，深色为入选帧，橙色为时间参照。右侧为各组答案。</div><div class="plot">'+band('均匀抽样',r.uniform,0)+band('原问题选帧',r.original,1)+band('保留参照',r.picks,2)+
+ '<span>图文匹配</span><div class="band graph">'+r.raw.map((v,j)=>'<i title="'+r.times[j].toFixed(2)+' 秒 · '+v.toFixed(4)+'" style="height:'+(6+47*(v-lo)/(span||1))+'px"></i>').join('')+'</div><b>36 帧</b></div>'+
+ '<div class="result"><span>标注　'+stage[r.answer]+'</span><span>仅预览特征　'+stage[r.methods[3]]+'</span><span>八帧千问　'+stage[r.methods[2]]+'</span><span class="'+(r.new?'correct':'error')+'">联合判时　'+stage[r.methods[4]]+'</span></div>'+
+ '<div class="flash">匹配曲线按本段的最大、最小值缩放。联合判时使用完整曲线、运动变化和八帧问答结果。标注时段仅用于核对。</div>'
+}
+function show(i){
+ const n=rows.length
+ for(const id of ['prev','next','pick'])$(id).disabled=n<2
+ $('case').hidden=!n;$('empty').hidden=!!n
+ if(!n){txt('number','0 / 0');return}
+ pos=(i+n)%n;$('pick').value=pos;txt('number',(pos+1)+' / '+n)
+ const r=rows[pos]
+ txt('source',(video?'MVBench':groups[r.group])+'　/　'+r.id+'　·　'+(r.old===r.new?r.new?'两种都对':'两种都错':r.new?'改对':'改错'))
+ txt('q',r.q);$('view').innerHTML=video?clock(r):photos(r)
+}
+$('image').onclick=()=>{video=false;load(true)};$('video').onclick=()=>{video=true;load(true)}
+for(const id of ['split','group','filter'])$(id).onchange=()=>load(id!=='filter')
+for(const id of ['tiles','ref','compare'])$(id).onchange=()=>show(pos)
+$('pick').onchange=()=>show(+$('pick').value);$('prev').onclick=()=>show(pos-1);$('next').onclick=()=>show(pos+1)
+load(true)
+</script></body></html>

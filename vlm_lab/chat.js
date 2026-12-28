@@ -3,11 +3,11 @@ let talking=location.hash==='#chat'||(chatReady&&location.hash!=='#lab');
 let turns=[],chatAbort=null,inspection=null,viewFrame=0,viewToken=0;
 let roi=null,replyTo=null,boxing=false,dragBox=null,showMarks=true,support=null;
 const strips=new Map(),videoPhotos=new Map();
-const modesVideo={search:'按问题找画面',question:'按问题选帧作答',adaptive:'按内容自适应',fixed8:'固定 8 帧',matched:'等量均匀'};
+const modesVideo={timeline:'问题匹配与时间参照',search:'按问题找画面',question:'按问题选帧原版',adaptive:'按内容自适应',fixed8:'固定 8 帧',matched:'等量均匀'};
 const matchReady=/*MATCH_READY*/false;
-const sampleKey=a=>a.mode==='question'?a.mode+':'+a.indices.join(','):a.mode;
+const sampleKey=a=>['question','timeline'].includes(a.mode)?a.mode+':'+a.indices.join(','):a.mode;
 if(!matchReady){
- for(const mode of ['question','search']){
+ for(const mode of ['question','search','timeline']){
   const opt=$('sampleMode').querySelector('[value="'+mode+'"]');
   opt.disabled=true;opt.textContent=modesVideo[mode]+' · 需安装 SigLIP 2'
  }
@@ -129,6 +129,11 @@ function presentResult(q,r,fields){
   if(!r[key])continue;
   const o=r[key];
   fields[key].textContent=o.text;
+  if(o.source==='timeline'){
+   fields[key].parentNode.querySelector('.turnCap').textContent=r.model;
+   fields[key].parentNode.append(node('small','turnNote','千问判断为'+(r.readout.qwen||'未确定')+'，结合完整时间轴后为'+r.readout.selected+'。'));
+   continue
+  }
   if(o.source==='coordinates'){
    fields[key].parentNode.querySelector('.turnCap').textContent=r.model+(r.boxes.length?' · 按原图坐标计算':'');
    fields[key].parentNode.append(node('small','turnNote','定位 '+briefTime(r.assist_ms)));
@@ -169,9 +174,10 @@ async function sendChat(){
  const ref=prior?.result.boxes;
  const ordinal=/^(那|那么)?(从?[左右上下].{0,10}第[一二三四五六七八九十0-9]+.{0,4}|(左上|右上|左下|右下|中上|中下|左侧中间|右侧中间|正中间|正中央|左中|右中)(角|方|边|部)?(的|那[个只辆位])?)呢[？?]?$/.test(q);
  const same=ref?.length&&ref.every(b=>b.detector&&b.text===ref[0].text);
- const subject=ref?.length&&!prior.result.roi&&ref[0].source==='model'&&(ref.length===1||ordinal&&same)?
-  (ordinal?ref[0].noun||ref[0].text:ref[0].text):null;
- const parent=subject&&ref.length===1&&!ordinal?ref[0].box:null;
+ const refine=ordinal||(/呢[？?]?$/.test(q)&&!/^那?它/.test(q));
+ const subject=ref?.length&&!prior.result.roi&&ref[0].source==='model'&&(ref.length===1||refine&&same)?
+  (refine?ref[0].noun||ref[0].text:ref[0].text):null;
+ const parent=subject&&ref.length===1&&!refine?ref[0].box:null;
  const parent_box=parent&&parent[2]-parent[0]>=.005&&parent[3]-parent[1]>=.005?parent:null;
  const extra=adaptive?{sampling,mode:kind==='video'?'auto':$('visionMode').value,roi,reply:replyTo===null?null:pair(prior),subject,parent_box}:{};
  const meta=new TextEncoder().encode(JSON.stringify({question:q,history:context,compare,limit:Number($('limitChat').value),...extra}));
@@ -195,7 +201,7 @@ async function sendChat(){
  $('movie').pause();stop();note('');lock(true);$('ask').value='';chatButtons();
  const fields=startTurn(q,compare),start=performance.now();
  let stage='decode',out=null;
- const states={decode:'读取本机素材',match:'正在匹配问题与候选画面',load:'正在加载千问，首次使用需要一些时间',encode:'读取画面和上文',read:'正在识别原图文字',locate:'正在定位物体',scene:'正在核对场景中的物体',full:'千问正在回答',compact:'正在生成压缩后的回答'};
+ const states={decode:'读取本机素材',match:'正在匹配问题与候选画面',load:'正在加载千问，首次使用需要一些时间',encode:'读取画面和上文',read:'正在识别原图文字',locate:'正在定位物体',zoom:'正在放大候选区域并复查',appearance:'正在核对局部外观和动作',verify:'千问正在对比两个候选区域',scene:'正在核对场景中的物体',full:'千问正在回答',compact:'正在生成压缩后的回答'};
  function update(){notifyChat((stopping?'正在停止，请稍候':states[stage]||'正在处理')+'　'+((performance.now()-start)/1000).toFixed(1)+' 秒')}
  update();const timer=setInterval(update,250);
  function consume(line){
@@ -416,9 +422,14 @@ function showSupport(i,scroll){
   list.replaceChildren();
   const a=matched?r.sampling.matches:r.sampling,thumbs=strips.get(sampleKey(a));
   txt('evidenceTitle',(matched?'问题相关画面':a.mode==='search'?'模型作答画面':modesVideo[a.mode])+'　'+r.times.length+' / '+a.total+' 帧');
-  const reason=a.mode==='question'?(a.bank_hit?'复用':'扫描')+a.candidates+' 张预览，按“'+a.query+'”匹配。':r.sample_hit?'本轮复用已选帧。':a.mode==='adaptive'?'按画面变化与时间覆盖选取。':'按时间均匀选取。';
+  const reason=a.query?(a.bank_hit?'复用':'扫描')+a.candidates+' 张预览，按“'+a.query+'”匹配。':r.sample_hit?'本轮复用已选帧。':a.mode==='adaptive'?'按画面变化与时间覆盖选取。':'按时间均匀选取。';
   const note=matched?'相关画面用于跳转，模型按等距八帧作答。':a.mode==='question'?'这八帧用于作答，判断先后顺序时建议核对等距结果。':'';
   txt('evidenceInfo','片段长约 '+a.duration.toFixed(2)+' 秒。'+reason+note+'点击缩略图可跳到相应时刻。');
+  if(a.timing){
+   const peak=a.timing.peak;
+   const hint=a.cue?(peak===null?'预览匹配分散。':'预览匹配最强的时段为'+['开头','中段','结尾'][peak]+'。')+'综合判断仅区分开头、中段、结尾和全程。':'本轮只调整取帧位置。';
+   $('evidenceInfo').append(node('span','traceHint','每四分之一时段取两帧。'+hint))
+  }
   if(r.sampling.matches){
    const toggle=button(matched?'查看作答帧':'查看问题相关帧',()=>filmstrip(!matched));
    toggle.className='quiet';$('evidenceInfo').append(toggle)
@@ -442,13 +453,43 @@ function showSupport(i,scroll){
   const read=r.tool==='read';
   txt('evidenceTitle','第 '+(i+1)+' 轮 · '+(read?'文字识别':'物体定位')+'　'+r.boxes.length+(read?' 行':' 处'));
   const detector=r.boxes[0].detector?.startsWith('grounding-dino');
-  const origin=read?'数字为识别引擎的评分。':detector?'Grounding DINO 定位。'+(r.boxes.length>1?'编号按匹配度排列。可追问“从左数第二个呢？”或“右上角那个呢？”':''):'标记为千问估计的位置。';
+  const origin=read?'数字为识别引擎的评分。':detector?(r.boxes[0].route?(r.boxes.length===2?(r.boxes[0].verification!=null?'千问已分别核对两个区域，推荐 1 号。':'原图和局部判断不同，请对照两个框。'):'原图和局部检测框重叠。'):'Grounding DINO 定位。'+(r.boxes.length>1?'编号按匹配度排列。可追问“从左数第二个呢？”或“右上角那个呢？”':'')):'标记为千问估计的位置。';
   txt('evidenceInfo',origin+(r.relation||'')+'点击条目可选中该区域继续提问。'+(r.compact?'这轮仅展示辅助结果，两组回答都未读取这些结果。':''));
+  const detail=r.boxes[0].evidence,tiles=r.boxes[0].windows;
+  if(detail){
+   const cues=[detail.color&&'颜色',detail.clothing&&'穿着',detail.activity&&'动作'].filter(Boolean).join('、');
+   $('evidenceInfo').append(node('span','traceHint','已对 '+detail.alternatives+' 个候选核对'+cues+'。'+(detail.close?'前两个候选得分接近，建议补充方位。':'')))
+  }
+  if(r.boxes.some(b=>b.related)){
+   const layer=node('div','tileGroup');layer.hidden=true;
+   for(const row of r.boxes){
+    if(!row.related)continue;
+    const mark=node('div','tileBorder relatedMark');setRect(mark,row.related);layer.append(mark)
+   }
+   marks.append(layer);
+   const toggle=button('查看动作相关物品',()=>{
+    layer.hidden=!layer.hidden;toggle.textContent=layer.hidden?'查看动作相关物品':'隐藏相关物品';
+    showMarks=true;refreshTools()
+   });
+   toggle.className='quiet relatedToggle';$('evidenceInfo').append(toggle);
+   $('evidenceInfo').append(node('span','traceHint','青色虚线标出人物附近的物品，可核对拿取、骑行等动作。'))
+  }
+  if(tiles?.length){
+   const label='查看 '+tiles.length+' 个放大区域';
+   const layer=node('div','tileGroup');layer.hidden=true;
+   for(const tile of tiles){const el=node('div','tileBorder');setRect(el,tile);layer.append(el)}
+   marks.append(layer);
+   const toggle=button(label,()=>{
+    layer.hidden=!layer.hidden;toggle.textContent=layer.hidden?label:'隐藏放大区域';
+    showMarks=true;refreshTools()
+   });
+   toggle.className='quiet tileToggle';$('evidenceInfo').append(toggle)
+  }
   r.boxes.forEach((row,j)=>{
    const [x,y,u,v]=row.box,[w,h]=r.original_size;
    const pos=[Math.round(x*w),Math.round(y*h),Math.round(u*w),Math.round(v*h)];
    const b=button('',()=>focusMark(row)),n=String(j+1);
-   b.append(node('b','',n),node('span','',row.text),node('small','',read?(row.score*100).toFixed(1)+'%':pos[0]+', '+pos[1]+' → '+pos[2]+', '+pos[3]+' px'));
+   b.append(node('b','',n),node('span','',row.text+(row.route?' · '+row.route:'')),node('small','',read?(row.score*100).toFixed(1)+'%':pos[0]+', '+pos[1]+' → '+pos[2]+', '+pos[3]+' px'));
    b.title='原图像素范围 '+pos.join(', ');list.append(b);
    const mark=node('div','rect '+(read?'word':''));setRect(mark,row.box);
    mark.append(node('b','',n));marks.append(mark);
