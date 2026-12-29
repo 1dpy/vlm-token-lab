@@ -1,0 +1,110 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四帧编码与逐格补全 · R23</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f4f9;color:#18223d;font:15px/1.75 "Segoe UI","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1100px,94%);margin:auto;padding-bottom:42px}header{border-radius:0 0 24px 24px;background:#192545;color:white;padding:42px}header small{font-weight:700;letter-spacing:.1em;color:#9de3d3}
+h1{font-size:clamp(24px,4vw,35px);margin:12px 0 7px;line-height:1.45}header p{color:#e3e8fa;max-width:46em;margin:0}
+section{background:white;border:1px solid #dee3ef;border-radius:19px;margin-top:18px;padding:clamp(15px,3vw,30px)}
+h2{font-size:21px;margin:0 0 14px}h3{font-size:16px;margin:15px 0 6px}p{margin:9px auto}.sub,small{font-size:13px;color:#546887}strong{color:#065e59}
+select,button{color:inherit;font:inherit;padding:7px 12px;margin:3px 0;max-width:100%;border:1px solid #cad0e1;background:white;border-radius:8px;cursor:pointer}
+button:hover,button:focus{background:#eeedff}label{font-weight:600}select{font-weight:400}nav{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}
+.cards div{padding:13px 17px;background:#f2f5fc;border-radius:10px}.cards b{display:block;font-size:25px;color:#3733a0;line-height:1.45}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}th,td{padding:8px 12px;border-bottom:1px solid #e1e6ef}
+th{background:#eff2f9;font-size:13px}th:first-child,td:first-child{text-align:left}tr.ours{background:#e5f7f1;color:#005f55;font-weight:650}
+.note{background:#f1f1fc;border-left:3px solid #5946c5;padding:12px 15px;margin-top:16px}#cpu{color:#085458}
+.speed{display:grid;grid-template-columns:145px 1fr 110px;gap:10px;align-items:center;margin:10px 0}.speed b{text-align:right}
+.speed div{background:#ebedf7;border-radius:8px}.speed i{display:block;height:14px;border-radius:8px;background:#777fa6}
+#strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:15px 0}#strip div{text-align:center;background:#eeeafc;color:#4c4388;padding:10px 1px;border-radius:9px}
+#strip div.real{background:#daf4eb;color:#056055}#strip b{display:block}#strip small{color:inherit}
+#pick{max-width:min(300px,100%)}summary{cursor:pointer;color:#4e429e;font-weight:600}
+@media(max-width:670px){header{padding:25px 20px}.cards{grid-template-columns:1fr;gap:7px}.cards div{display:flex;align-items:center;justify-content:space-between}.cards b{font-size:20px}
+#strip{grid-template-columns:repeat(4,minmax(0,1fr))}.speed{grid-template-columns:98px 1fr 82px;font-size:12px;gap:6px}nav{gap:6px}td,th{padding:7px;font-size:13px}h2{font-size:18px}label{max-width:100%}}
+</style></head>
+<body><main>
+<header><small>VLM TOKEN LAB　/　R23　 ·　视频压缩实验</small><h1>保留八个时间点，只编码四帧</h1>
+<p>先用八张小图挑出首尾和中间两帧。其余时刻的每个位置，根据画面变化融合前后帧的特征。最后读取问题，在 512 个位置里选出 176 个参与作答。</p></header>
+<section><nav><h2>01　换一类视频，还能答对多少</h2><label>样本　<select id="subset"><option value="all">全部新视频</option><option value="fine_grained_action">细粒度动作</option><option value="object_interaction">物体交互</option><option value="moving_attribute">运动属性</option></select></label></nav>
+<div class="cards" id="cards"></div>
+<div id="table"></div><p class="note" id="effect"></p>
+<p id="direct"></p>
+<p class="sub">每段视频一道题，选项按原序输入。前两类各题 4 个选项，运动属性有 2 至 4 个。分布距离采用自然对数的 JS 散度，参照为 R22 的八帧压缩输出，越小越接近。特征误差只看四个未编码位置，以完整视觉编码为参照，越小越好。</p>
+<details><summary>核对各方法的输入和消融</summary><p>全量使用八帧、512 格。R22 编码全部八帧，单次探测问题，按邻接表选区并投影融合。四帧直接作答只提交四个关键帧的时间戳，在 256 格里保留 176 格，采用普通邻域融合。</p>
+<p>等距补全固定编码第 1、3、6、8 帧。其余三种补全使用相同的四个自适应关键帧，分别复制最近帧特征、按时间插值、按局部外观加权。所有补全方法均沿用 R22 的问题筛选和跨帧投影。选帧时只读画面和时间，不读取问题或答案。</p></details></section>
+<section><h2>02　单题推理用时</h2><p class="sub">全体样本中每类预先选 8 段，每段轮换 4 轮。下图是 96 次实测的中位数，单位为毫秒。切换上方样本不会改动这组计时。</p>
+<div id="speed"></div><p class="note" id="latency"></p>
+<p id="directTime"></p>
+<p class="note" id="sensitivity"></p>
+<p>从已解码的图像开始，包含缩略图、选帧、视觉编码、补全、问题筛选及模型作答。使用同一台 RTX 4060 Laptop，预热后不复用上一轮的视觉特征。排除视频解码、模型加载、首次建图和界面渲染。</p>
+<details><summary>查看 24 段视频各自的计时</summary><p class="sub">各方法按该视频四轮耗时取中位数。降幅先用同一轮的时长计算，再取四轮的中位数。</p><div id="trials"></div></details></section>
+<section><nav><h2>03　同一道题，哪些方法答对了</h2><label>查看方法　<select id="target"><option value="bridge">逐格补全</option><option value="four">关键四帧直接作答</option></select></label></nav>
+<nav><label>对照　<select id="ref"></select></label>
+<label>结果　<select id="filter"><option value="any">全部</option><option value="win">改对</option><option value="loss">改错</option><option value="same">答案相同</option></select></label>
+<select aria-label="选择视频" id="pick"></select>
+<div><button id="prev">上一段</button> <button id="next">下一段</button></div></nav>
+<p id="case" aria-live="polite"></p><div id="strip"></div><div id="values"></div><p class="sub">编号对应 MVBench 原任务文件中从 0 开始的行号。高亮色块表示新方法的四个完整编码时刻。其余时刻只测量小图上的外观变化。选项分数是模型输出的原始数值，出现并列按最靠前的选项记分。</p></section>
+<section><h2>04　样本与复核</h2><p>开发阶段使用 48 段已用过的 TempCompass 视频。新验证最初覆盖 MVBench 三个任务各 200 段。排除与以往素材同名的 4 段物体交互和 17 段运动属性视频。剩余 579 个文件的 SHA-256 与 1,081 份不同历史文件摘要无交集。文件摘要不能排除所有转码和相似片段。</p>
+<p>本页的置信区间按视频重采样 10,000 次。核对原始记录请查看源码目录 examples/bridge。复算使用 <code>python -m vlm_lab.bridge_results</code>。</p><p id="gate" class="note"></p></section></main>
+<script>
+const [result,rows,times]=/*ARCHIVE*/null
+const $=k=>document.getElementById(k),fmt=(x,d=2)=>x.toFixed(d),signed=x=>(x>0?'+':'')+fmt(x)
+const names={full:'八帧全量',quick:'八帧压缩 R22',four:'四帧直接作答',uniform:'等距逐格补全',nearest:'复制最近帧',linear:'按时间插值',bridge:'自适应逐格补全'}
+const tasks={fine_grained_action:'细粒度动作',object_interaction:'物体交互',moving_attribute:'运动属性'}
+const keys=Object.keys(names),best=(r,m)=>r.scores[m].indexOf(Math.max(...r.scores[m])),hit=(r,m)=>best(r,m)===r.answer
+const interval=a=>'['+a.map(x=>fmt(x)).join(', ')+']'
+function tab(id,cols,list,highlight=-1){
+ $(id).innerHTML='<div class="scroll"><table><thead><tr>'+cols.map(s=>'<th>'+s+'</th>').join('')+'</tr></thead><tbody>'+list.map((cells,j)=>'<tr class="'+(j===highlight?'ours':'')+'">'+cells.map(s=>'<td>'+s+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+}
+let subset=[],filtered=[]
+function group(){
+ const k=$('subset').value,d=k==='all'?result.overall:result.tasks[k],m=d.methods,p=d.bridge_vs.quick
+ subset=rows.filter(r=>k==='all'||k===r.task)
+ $('cards').innerHTML=[['逐格补全答对',m.bridge.hits+' / '+d.n],['相对 R22 的变化',signed(p.pp)+' 个百分点'],['与等距选帧不同',d.adaptive+' 段']].map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')
+ tab('table',['方法','答对数','准确率','与 R22 同答','分布距离','特征误差'],keys.map(k=>[names[k],m[k].hits,fmt(m[k].accuracy)+'%',m[k].agree_quick,fmt(m[k].js_quick,5),m[k].cos_error===undefined?'—':fmt(m[k].cos_error,5)]),6)
+ $('effect').textContent='相对八帧压缩，改对 '+p.gain+' 题、改错 '+p.loss+' 题。准确率差的 95% 区间为 '+interval(p.ci)+' 个百分点。与四帧直接作答相比，净变化 '+signed(d.bridge_vs.four.pp)+' 个百分点。'
+ const q=d.four_vs.quick
+ $('direct').textContent='直接用四帧回答时，相对 R22 改对 '+q.gain+' 题、改错 '+q.loss+' 题。准确率差为 '+signed(q.pp)+' 个百分点，区间为 '+interval(q.ci)+'。'
+ filter()
+}
+function filter(){
+ const m=$('ref').value,f=$('filter').value,k=$('target').value
+ filtered=subset.filter(r=>f==='any'||(f==='win'?!hit(r,m)&&hit(r,k):f==='loss'?hit(r,m)&&!hit(r,k):best(r,m)===best(r,k)))
+ $('pick').replaceChildren(...filtered.map((r,i)=>new Option((i+1)+' / '+filtered.length+'　'+tasks[r.task]+' #'+r.idx,i)))
+ for(const k of ['next','prev','pick'])$(k).disabled=!filtered.length
+ detail()
+}
+function detail(){
+ const r=filtered[$('pick').selectedIndex]
+ if(!r){$('case').textContent='没有满足该条件的记录。';$('strip').innerHTML=$('values').innerHTML='';return}
+ const letters='ABCD',n=r.scores.full.length,target=$('target').value
+ $('case').textContent=tasks[r.task]+' #'+r.idx+'　参考选项 '+letters[r.answer]+'　·　'+names[target]+'选择 '+letters[best(r,target)]
+ $('strip').innerHTML=r.times.map((t,i)=>'<div class="'+(r.anchors.includes(i)?'real':'')+'"><small>'+fmt(t)+' s</small><b>'+(r.anchors.includes(i)?'编码':target==='four'?'跳过':'补全')+'</b></div>').join('')
+ tab('values',['方法',...letters.slice(0,n),'选择','判定'],keys.map(k=>[names[k],...r.scores[k].map(x=>fmt(x,4)),letters[best(r,k)],hit(r,k)?'正确':'错误']),keys.indexOf(target))
+}
+function speed(){
+ const s=result.speed,md=s.medians,top=Math.max(...Object.values(md)),v=s.reduction_pct.quick
+ const timed=['full','quick','four','bridge']
+ $('speed').innerHTML=timed.map(k=>'<div class="speed"><span>'+names[k]+'</span><div><i style="width:'+md[k]/top*100+'%;'+(k==='bridge'?'background:#008776':'')+'"></i></div><b>'+fmt(md[k])+' ms</b></div>').join('')
+ $('latency').textContent='按同一视频同一轮配对计算，相对 R22 的耗时降幅中位数为 '+fmt(v.median)+'%，95% 区间为 '+interval(v.ci)+'%。24 段中有 '+v.faster+' 段更快。'
+ const direct=s.four_reduction_pct.quick
+ $('directTime').textContent='直接用四帧作答，相对 R22 的配对耗时降幅中位数为 '+fmt(direct.median)+'%，区间为 '+interval(direct.ci)+'%。'
+ const [a,b]=s.posthoc_blocks
+ $('sensitivity').textContent=b?'本轮有 '+b.n+' 段的 R22 耗时中位数超过 1 秒，原因未确定。事后检查发现，普通 '+a.n+' 段与较慢 '+b.n+' 段的 R22 中位耗时分别为 '+fmt(a.ms.quick)+' 和 '+fmt(b.ms.quick)+' ms，四帧直接作答相对降幅分别为 '+fmt(a.vs_quick.four)+'% 和 '+fmt(b.vs_quick.four)+'%。主结果保留了全部测量。':'主结果保留了全部测量。'
+ const median=a=>{a.sort((x,y)=>x-y);return (a[1]+a[2])/2}
+ tab('trials',['来源',...timed.map(k=>names[k]),'相对 R22 降幅'],times.map(r=>{
+  const rounds=r.rounds.map(p=>Object.fromEntries(p))
+  return [tasks[r.task]+' #'+r.idx,...timed.map(k=>fmt(median(rounds.map(m=>m[k])))),fmt(100*median(rounds.map(m=>1-m.bridge/m.quick)))+'%']
+ }))
+ $('gate').textContent='预设目标为相对 R22 的配对耗时降幅至少 20%，且准确率差的 95% 区间下界高于 −5 个百分点。此次'+(result.meets_goal?'达到':'未达到')+'这两个条件。结果仅覆盖本机、当前模型和三类选择题。'
+}
+$('target').onchange=()=>{
+ const old=$('ref').value
+ $('ref').replaceChildren(...keys.filter(k=>k!==$('target').value).map(k=>new Option(names[k],k)))
+ $('ref').value=old&&old!==$('target').value?old:'quick'
+ filter()
+}
+$('target').onchange();$('subset').onchange=group;$('ref').onchange=$('filter').onchange=filter;$('pick').onchange=detail
+for(const [k,step] of [['prev',-1],['next',1]])$(k).onclick=()=>{$('pick').selectedIndex=($('pick').selectedIndex+filtered.length+step)%filtered.length;detail()}
+group();speed()
+</script></body></html>

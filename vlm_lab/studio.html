@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>图像与视频问答 · 视觉标记压缩实验台 · VLM Token Lab R22</title>
+<title>图像与视频问答 · 视觉标记压缩实验台 · VLM Token Lab R23</title>
 <link rel="icon" href="data:,">
 <style>
 :root{--paper:#f4f6f8;--ink:#112d39;--muted:#586d78;--rule:#dce4e7;--green:#006c59;--tint:#e3f5ee;--dark:#0f2732}
@@ -120,11 +120,26 @@ details{padding:17px 22px}footer{font-size:12px;text-align:center}.guide b{color
 @media(max-width:370px){.pill{display:none}.card,.config{padding:11px}#choose svg{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 /*CHAT_CSS*/
+#film button.encoded small{color:#085e58;font-weight:650}
+#film button.estimated small{color:#5843ba;font-weight:650}
+#film button small{white-space:normal}
+#bridgeBox{display:grid;grid-template-columns:minmax(0,1fr) 138px;align-items:center;gap:26px;margin:16px 0 20px;padding:20px 24px;border-radius:15px;background:#f5f5fc;border:1px solid #dfe1f4}
+#bridgeBox h3{margin:5px 0 6px;font-size:17px}
+#bridgeBox p{margin:0 0 8px;color:#454966;font-size:14px;line-height:1.65}
+#bridgeMode{font-weight:650;color:#5143b0}
+#bridgeValue{display:block;font-variant-numeric:tabular-nums;color:#384365}
+#bridgeGrid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;width:100%;touch-action:pan-y}
+#bridgeGrid span{border-radius:2px;aspect-ratio:1;cursor:crosshair}
+#bridgeGrid span:hover{outline:2px solid #26224b;outline-offset:1px}
+#bridgeEnds{display:flex;align-items:center;gap:12px;max-width:390px;font-size:13px;margin:10px 0}
+#bridgeEnds div{flex:1;height:7px;background:linear-gradient(90deg,rgb(76,68,193),rgb(227,138,38));border-radius:4px}
+#onlyRow{margin:10px 0;color:#4f4781;line-height:1.6}
+@media(max-width:600px){#bridgeBox{grid-template-columns:1fr;padding:14px;gap:10px}#bridgeGrid{width:min(220px,94%);margin:0 auto}#film button small{font-size:11px;letter-spacing:-.04em}}
 </style>
 </head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg"><symbol id="up" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5"/></symbol></svg>
-<header><div class="bar"><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#5341ce"/><path d="M7 8h10v9H7zM7 20h10v8H7zM20 20h9v8h-9z" fill="#f4fffc"/><path d="m20 8 9-2 2 9-9 2z" fill="#ffcb76"/></svg>VLM Token Lab<small>视觉语言模型实验室 · R22</small></div>
+<header><div class="bar"><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#5341ce"/><path d="M7 8h10v9H7zM7 20h10v8H7zM20 20h9v8h-9z" fill="#f4fffc"/><path d="m20 8 9-2 2 9-9 2z" fill="#ffcb76"/></svg>VLM Token Lab<small>视觉语言模型实验室 · R23</small></div>
 <nav id="workspace" aria-label="使用模式"><button id="chatTab" aria-pressed="false">自由对话</button><button id="labTab" aria-pressed="true">压缩实验</button></nav>
 <div class="cluster"><span class="pill">仅本机</span><button class="quiet" id="clear">清空并释放显存</button></div></div></header>
 <main>
@@ -183,6 +198,7 @@ details{padding:17px 22px}footer{font-size:12px;text-align:center}.guide b{color
 <textarea id="q" maxlength="400" placeholder="用英文提出一个简短问题" rows="3" spellcheck="false"></textarea>
 <div id="exampleQuestions"></div></div>
 <div class="control"><label for="mode">压缩方法</label><select id="mode"></select><small id="how"></small></div>
+<label class="check" id="onlyRow" hidden><input id="onlyBridge" type="checkbox" checked>只运行四帧编码，跳过全量对照</label>
 <div class="push"><label class="check"><input type="checkbox" id="reuse" checked>重复提问时复用当前素材的特征</label>
 <div id="graphControls" hidden style="margin-top:10px"><label class="check"><input type="checkbox" id="replay">视频选择题使用 CUDA 图重放</label>
 <small>首次建图需要额外时间。关闭特征复用可测每次重新编码的耗时。</small></div>
@@ -226,6 +242,11 @@ details{padding:17px 22px}footer{font-size:12px;text-align:center}.guide b{color
 <div><div class="row"><h3 id="rightTitle">压缩后保留区域</h3><small id="visible"></small></div><canvas width="720" height="720" id="right" aria-labelledby="rightTitle"></canvas></div>
 </div>
 <div id="film" hidden></div>
+<section id="bridgeBox" hidden aria-label="关键帧融合">
+ <div><small id="bridgeMode"></small><h3 id="bridgeTitle"></h3><p id="bridgeHint"></p>
+ <div id="bridgeEnds"><span id="bridgeA"></span><div></div><span id="bridgeB"></span></div>
+ <small id="bridgeValue"></small></div><div id="bridgeGrid" role="img" aria-label="各格左右帧融合权重"></div>
+</section>
 <div class="cluster legend" id="legend"><span><i style="--c:#0bb89a"></i>保留的锚点</span><span><i style="--c:#eba11d"></i>换入格</span><span><i style="--c:#ca4b62"></i>换出格</span><span><i style="--c:#a55ac9"></i>接收融合信息</span></div>
 <p id="explain"></p>
 <section id="trace" hidden>
@@ -277,6 +298,8 @@ const opts={
  zip:['VisionZip 重实现','在投影前选择视觉显著区域并汇总上下文，185 个标记包含一个 CLS。'],
  uniform:['均匀采样','在投影前按规则网格选取 185 格，作为对照。']},
  video:{quick:['单次探测 · 跨帧投影','顺序读取八帧，只用当前问题探测一次。全片保留 176 格，每帧至少留一格，再投影跨帧残差。'],
+ four:['关键四帧 · 直接作答','用八张缩略图挑选关键时刻。只编码选中的四帧，从这四帧的 256 格里按问题筛选并融合，保留 176 格。其余时刻不参与作答。'],
+ bridge:['四帧编码 · 逐格补全','从八张缩略图中选出四帧做完整视觉编码。其余位置按局部变化融合前后帧的特征，再按问题保留 176 格。动作很快或有遮挡时建议核对原片。'],
  dual:['双向成对保留与融合','按正反两个方向评估八帧。任一方向的响应差异较大时，尝试同时保留两格。'],
  project:['跨帧投影 · 实验 12','沿用双向选区。跨帧融合时，去掉与接收格自身时间变化平行的分量。可和双向方法逐帧对照。'],
  joint:['单向成对保留与融合','只观察原来顺序下的响应差异，选择保留双方或合并相似区域。'],
@@ -368,12 +391,13 @@ async function predict(){
  const question=$('q').value.trim();if(!question){note('请先输入问题。',true);$('q').focus();return}
  stop();$('movie').pause();lock(true);
  const start=performance.now(),id=++latest;let stage='decode';
- const states={decode:'读取素材并准备画面',load:'加载本机模型，首次启动可能需要几十秒',predict:'计算未压缩与压缩后的回答',render:'生成可视化',idle:'准备推理'};
+ const states={decode:'读取素材并准备画面',load:'加载本机模型，首次启动可能需要几十秒',predict:!$('onlyRow').hidden&&$('onlyBridge').checked?'编码关键帧并作答':'计算未压缩与压缩后的回答',render:'生成可视化',idle:'准备推理'};
  function update(){note(states[stage]||states.idle,false,((performance.now()-start)/1000).toFixed(1)+' 秒')}
  update();const ticker=setInterval(update,300);
  const poll=setInterval(async()=>{try{const r=await fetch('/progress',{headers});if(r.ok&&id===latest)stage=(await r.json()).stage}catch{}},950);
  try{
-  const res=await fetch('/predict',{method:'POST',body:blob,headers:{...headers,'X-Kind':kind,'X-Mode':$('mode').value,'X-Question':encodeURIComponent(question),'X-Reuse':$('reuse').checked?'1':'0','X-Replay':kind==='video'&&$('replay').checked?'1':'0'}});
+  const mode=$('mode').value+(!$('onlyRow').hidden&&$('onlyBridge').checked?'_only':'');
+  const res=await fetch('/predict',{method:'POST',body:blob,headers:{...headers,'X-Kind':kind,'X-Mode':mode,'X-Question':encodeURIComponent(question),'X-Reuse':$('reuse').checked?'1':'0','X-Replay':kind==='video'&&$('replay').checked?'1':'0'}});
   const out=await res.json();if(!res.ok)throw Error(out.error||'请求未完成，请刷新页面。');
   out.wait_ms=Math.round(performance.now()-start);
   historyRows.unshift(out);historyRows=historyRows.slice(0,5);selectResult(0);
@@ -385,7 +409,7 @@ function selectResult(i){
  stop();chosen=historyRows[i];frame=0;const r=chosen;
  $('results').hidden=false;$('history').replaceChildren(...historyRows.map((x,j)=>{
  const repeated=historyRows.some(y=>y.question===x.question&&y.mode!==x.mode);
- const method=opts[x.kind][x.mode][0];
+ const method=opts[x.kind][x.mode.replace(/_only$/,'')][0]+(x.compressed_only?' · 单独运行':'');
  const label=repeated?method.split(' · ')[0]:(j===0?'最近':'记录 '+(historyRows.length-j));
  const b=button(label+' · '+x.question.split('\n')[0],()=>selectResult(j));b.title=x.question+' · '+method;b.classList.toggle('chosen',i===j);return b}));
  txt('currentQ',r.question);
@@ -393,10 +417,11 @@ function selectResult(i){
   if(!text)return '（空回答）';
   const line=r.choices&&r.question.split('\n').find(x=>x.startsWith(text+'. '));return line||text
  }
- txt('beforeText',display(r.original));txt('afterText',display(r.compressed));txt('algorithm',opts[r.kind][r.mode][0]);
+ txt('beforeText',r.compressed_only?'已跳过':display(r.original));txt('afterText',display(r.compressed));txt('algorithm',opts[r.kind][r.mode.replace(/_only$/,'')][0]);
  $('options').replaceChildren();$('options').hidden=!r.choices;
  if(r.choices){
   r.scores.forEach((scores,i)=>{
+   if(!scores.length)return;
    const top=Math.max(...scores),tied=[...r.choices].filter((_,j)=>scores[j]===top);
    const line=document.createElement('p');
    line.textContent=(i?'压缩后':'未压缩')+'选项得分　'+scores.map((s,j)=>r.choices[j]+' '+s.toFixed(5)).join('　');
@@ -406,7 +431,7 @@ function selectResult(i){
    $('options').append(line)
   })
  }
- txt('beforeMs','首标记 '+r.full_ms.toFixed(1)+' ms');txt('afterMs','首标记 '+r.compact_ms.toFixed(1)+' ms');
+ txt('beforeMs',r.compressed_only?'关闭“只运行四帧编码”可对照':'首标记 '+r.full_ms.toFixed(1)+' ms');txt('afterMs','首标记 '+r.compact_ms.toFixed(1)+' ms');
  txt('amount',r.count+' / '+r.full_count);txt('rate','减少 '+(100-100*r.count/r.full_count).toFixed(1)+'% 视觉标记');$('fill').style.width=100*r.count/r.full_count+'%';
  const video=r.kind==='video';$('film').hidden=$('play').hidden=!video;
  const graph=r.replay;
@@ -418,6 +443,11 @@ function selectResult(i){
   const b=button('',()=>{stop();frame=j;draw()}),im=new Image(),bar=document.createElement('i'),label=document.createElement('small');
   const count=r.kept.filter(k=>Math.floor(k/64)===j).length;
   im.src=src;im.alt='第 '+(j+1)+' 帧';bar.style.width=(100*count/64)+'%';label.textContent='留 '+count+' 格';
+  if(r.bridge||r.four){
+   const anchor=(r.bridge||r.four).anchors.includes(j);
+   b.classList.add(anchor?'encoded':'estimated');
+   label.textContent=(!anchor&&r.four)?'已跳过':(anchor?'编码':'补全')+' · '+count+' 格'
+  }
   b.append(im,document.createTextNode(r.times[j].toFixed(2)+' s'),bar,label);return b
  }));
  reference=historyRows.find(x=>x.mode===r.mode&&x.question!==r.question)||null;
@@ -429,8 +459,9 @@ function selectResult(i){
   txt('iou','选区交并比 '+(100*both/total).toFixed(1)+'%');txt('same','共同保留 '+both+' 格');
   txt('added','当前新增 '+(r.kept.length-both)+' 格');txt('removed','当前移除 '+(prior.size-both)+' 格')
  }
- txt('cache',(r.cache_hit?(video?'已复用本段视频的视觉特征。':'已复用这张图片的通用提示。'):'本次未复用此前提问的特征。')+(r.original===r.compressed?'两组回答相同。':'两组回答不同。'));
- txt('timing','本次总等待 '+(r.wait_ms/1000).toFixed(2)+' 秒'+(r.loaded?'（含模型加载）':'')+(r.decode_hit?'　复用本机八帧':'　文件解码 '+r.decode_ms.toFixed(1)+' ms')+'　峰值已分配显存 '+r.peak_mib.toFixed(0)+' MiB。'+(video?'两组共享耗时 '+r.shared_ms.toFixed(1)+' ms，压缩准备 '+r.prep_ms.toFixed(1)+' ms。':'')+'首标记只统计本次推理，重复提问与首次提问的计算量不同。');
+ txt('cache',(r.cache_hit?(video?'压缩分支已复用本段视频的视觉特征。':'已复用这张图片的通用提示。'):'压缩分支未复用此前提问的特征。')+(r.compressed_only?'本次未执行八帧全量推理。':(r.full_cache_hit?'全量分支已复用八帧特征。':'')+(r.original===r.compressed?'两组回答相同。':'两组回答不同。')));
+ const parts=r.bridge||r.four?'四帧处理和选区准备 '+r.prep_ms.toFixed(1)+' ms。':video?'两组共享耗时 '+r.shared_ms.toFixed(1)+' ms，压缩准备 '+r.prep_ms.toFixed(1)+' ms。':'';
+ txt('timing','本次总等待 '+(r.wait_ms/1000).toFixed(2)+' 秒'+(r.loaded?'（含模型加载）':'')+(r.decode_hit?'　复用本机八帧':'　文件解码 '+r.decode_ms.toFixed(1)+' ms')+'　峰值已分配显存 '+r.peak_mib.toFixed(0)+' MiB。'+parts+'首标记只统计本次推理，重复提问与首次提问的计算量不同。');
  draw()
 }
 function showLink(offset=0){
@@ -456,7 +487,7 @@ function showLink(offset=0){
  if(r.kind==='image')txt('linkTitle','空间近邻　余弦相似度 '+sim.toFixed(3)+(expanded?'　分配权重 '+score.toFixed(3):''));
  txt('contribution','接收格自身占 '+Math.round((1-r.mix)*100)+'%，当前来源格占 '+(100*weight).toFixed(1)+'%。');
  txt('linkNote','接收格共融合 '+group.length+' 个来源格，按'+(expanded?'相似度、距离和问题响应差':'相似度')+'分配 '+Math.round(r.mix*100)+'% 的混合权重。'+(r.mode==='local'?'接收格的注意力偏置为 +'+Math.log1p(total).toFixed(3)+'。':'')+'框中显示原始图块，模型实际融合的是特征向量。'+(r.kind==='video'?'跨帧记录优先，同类从中心向外排列。':'记录从中心向外排列。'));
- if(['project','quick'].includes(r.mode)&&f(source)!==f(target)){
+ if((r.bridge||['project','quick'].includes(r.mode))&&f(source)!==f(target)){
   const cross=r.links.filter(x=>f(x[0])!==f(x[1]));
   const scale=r.temporal_scales[cross.indexOf(incoming[linkCursor])];
   txt('contribution','原混合系数 '+(weight*100).toFixed(1)+'%，投影后保留残差长度的 '+(100*scale).toFixed(1)+'%。');
@@ -477,8 +508,46 @@ function showLink(offset=0){
 }
 $('prevLink').onclick=()=>{stop();showLink(-1)};
 $('nextLink').onclick=()=>{stop();showLink(1)};
+function bridgeDetails(r){
+ const box=$('bridgeBox'),grid=$('bridgeGrid');
+ box.hidden=!r.bridge&&!r.four;
+ if(r.four){
+  const a=r.four.anchors;
+  grid.hidden=$('bridgeEnds').hidden=true;
+  txt('bridgeMode','关键四帧　/　完整编码 4 帧');
+  txt('bridgeTitle','第 '+(frame+1)+' 帧 · '+(a.includes(frame)?'已参与作答':'仅用于预览选帧'));
+  txt('bridgeHint','在八个时刻比较画面变化，保留第 '+a.map(i=>i+1).join('、')+' 帧。压缩分支只使用这四帧的时间戳和视觉特征。');
+  txt('bridgeValue','原始视频 512 格　→　关键帧 256 格　→　按问题保留 176 格');
+  return
+ }
+ if(!r.bridge)return;
+ const {anchors,right_weights}=r.bridge, anchor=anchors.includes(frame);
+ txt('bridgeMode','完整编码 4 帧　/　特征补全 4 帧');
+ txt('bridgeTitle','第 '+(frame+1)+' 帧 · '+(anchor?'直接编码':'逐格融合'));
+ $('bridgeEnds').hidden=grid.hidden=anchor;
+ if(anchor){
+  txt('bridgeHint','压缩分支直接读取本帧。点击上方标为“补全”的时间点，查看前后两帧各提供了多少信息。');
+  txt('bridgeValue','完整编码位置　'+anchors.map(x=>x+1).join('、'));
+  return
+ }
+ const right=anchors.findIndex(k=>k>frame),a=anchors[right-1],b=anchors[right];
+ txt('bridgeHint','网格颜色表示每个位置的前后帧权重。上方显示原始画面，模型在这个时刻使用补全的特征。');
+ txt('bridgeA','第 '+(a+1)+' 帧');txt('bridgeB','第 '+(b+1)+' 帧');
+ const weights=right_weights[frame];
+ const describe=k=>{
+  const v=Math.round(100*weights[k]);
+  txt('bridgeValue','第 '+(Math.floor(k/8)+1)+' 行 '+(k%8+1)+' 列　前帧 '+(100-v)+'%　后帧 '+v+'%')
+ };
+ grid.replaceChildren(...weights.map((w,k)=>{
+   const tile=document.createElement('span');
+   tile.style.background='rgb('+[76+151*w,68+70*w,193-155*w].map(Math.round).join(',')+')';
+   tile.onpointerenter=tile.onclick=()=>describe(k);return tile
+ }));
+ describe(27)
+}
 function draw(){
  const r=chosen;if(!r)return;const id=++token,n=r.grid,cells=n*n,step=720/n;
+ bridgeDetails(r);
  showLink();
  const selected=new Set(r.kept),inFrame=k=>Math.floor(k/cells)===frame;
  const prior=new Set(comparing?reference.kept:[]);
@@ -548,6 +617,7 @@ for(const id of ['lines','shade','marks','guardMarks'])$(id).onchange=draw;
 $('q').oninput=meter;$('q').onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();predict()}};
 $('mode').onchange=()=>{
  const m=$('mode').value;
+ $('onlyRow').hidden=!['bridge','four'].includes(m);
  txt('how',opts[kind][m][1]);
  $('reuse').parentElement.hidden=kind==='image'&&!['contrast','guard','content','pool','local'].includes(m);
 };

@@ -35,7 +35,8 @@ def verify():
             ("21","direction_results",None),
             ("21","rank_results",None),
             ("22","sealed_results",None),
-            ("22","position_check",None)]
+            ("22","position_check",None),
+            ("23","bridge_results",None)]
         for number,module,source in jobs:
             args=[sys.executable,"-m","vlm_lab."+module]
             if source:

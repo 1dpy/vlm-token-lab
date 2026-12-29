@@ -64,18 +64,45 @@ def run_video(runner, frames, times, question, choices, mode, memo):
     from .evidence import apply_plan
     torch.cuda.reset_peak_memory_stats()
     start = tick()
-    ids, region = runner.prompt(question+(END if choices else "\nAnswer briefly."), times)
-    cached = "features" in memo
-    if not cached:
-        memo["features"] = runner.encode(frames)[0]
-    v = memo["features"]
-    shared = ms(start)
+    text = question+(END if choices else "\nAnswer briefly.")
+    use_bridge = mode in ("bridge","bridge_only")
+    direct = mode in ("four","four_only")
+    single = mode in ("bridge_only","four_only")
+    if not direct or not single:
+        ids, region = runner.prompt(text, times)
+    # With temporal reconstruction, only the prompt is shared. Never access
+    # the eight-frame feature tensor to compute a four-encode answer.
+    prompt_ms = ms(start)
+    cached = ("four" if direct else "bridge" if use_bridge else "features") in memo
+    full_hit = "features" in memo and not single
+    base, original_logits, full_ms, full_total = None, [], None, None
+    shared = 0. if direct else prompt_ms
+    if not single:
+        start = tick()
+        if not full_hit:
+            memo["features"] = runner.encode(frames)[0]
+        v = memo["features"]
+        if not (use_bridge or direct):
+            shared += ms(start)
+        base, when, original_logits = answer(runner,runner.inputs(ids,v,list(range(512))),choices)
+        full_ms = prompt_ms + (when-start)*1000
+        full_total = prompt_ms + ms(start)
     start = tick()
-    base, when, original_logits = answer(runner,runner.inputs(ids,v,list(range(512))),choices)
-    full_ms = shared + (when-start)*1000
-    full_total = shared + ms(start)
-    start = tick()
-    if mode == "quick":
+    if use_bridge:
+        from .bridge import encode
+        if not cached:
+            memo["bridge"] = encode(runner, frames, times)
+        v, spec = memo["bridge"]
+    if direct:
+        from .bridge import layout, preview, encode_four
+        from .four_live import select, padded_choices, on_timeline
+        if not cached:
+            spec = layout(preview(frames),times)
+            memo["four"] = encode_four(runner,frames,spec),spec
+        v,spec = memo["four"]
+        ids,region = runner.prompt(text,[times[i] for i in spec.anchors])
+        chosen,padded = select(runner,ids,region,v)
+    elif mode == "quick" or use_bridge:
         from .local_probe import choose
         chosen = choose(v, runner.score(ids, region, v))
     else:
@@ -84,22 +111,33 @@ def run_video(runner, frames, times, question, choices, mode, memo):
         reverse = frame_probe(runner,ids,region,v,neutral,memo,True) if mode in ("dual","project") else None
         chosen = plan("dual" if mode=="project" else mode,v,forward,reverse)
     scales=[]
-    if mode in ("project","quick"):
+    if mode in ("project","quick") or use_bridge:
         from .temporal import mix
         compressed,scales=mix(v,chosen,"project",diagnostic=True)
     else:
         compressed = apply_plan(v,chosen)
     short = runner.inputs(ids,compressed,chosen.kept)
     prep = ms(start)
-    pred, when, compressed_logits = answer(runner,short,choices)
+    if direct and choices and padded and short["input_ids"].shape[1]<=336:
+        pred,compressed_logits = padded_choices(runner,short,choices)
+        when = tick()
+    else:
+        pred, when, compressed_logits = answer(runner,short,choices)
     compact_ms = shared + (when-start)*1000
     total = shared + ms(start)
-    return dict(grid=8, model="SmolVLM2-256M", original=base, compressed=pred, full_count=512,
+    if direct:
+        chosen = on_timeline(chosen,spec.anchors)
+    result = dict(grid=8, model="SmolVLM2-256M", original=base, compressed=pred, full_count=512,
                 kept=chosen.kept, swaps=chosen.swaps, links=chosen.links, fused=len(chosen.links),
-                full_ms=round(full_ms,2), compact_ms=round(compact_ms,2),
-                full_total_ms=round(full_total,2), compact_total_ms=round(total,2),
+                full_ms=None if single else round(full_ms,2), compact_ms=round(compact_ms,2),
+                full_total_ms=None if single else round(full_total,2), compact_total_ms=round(total,2),
                 shared_ms=shared, prep_ms=prep, cache_hit=cached,temporal_scales=scales,
                 scores=[original_logits,compressed_logits], peak_mib=round(torch.cuda.max_memory_allocated()/2**20,1))
+    if use_bridge:
+        result.update(bridge=spec.metadata(), full_cache_hit=full_hit, compressed_only=single)
+    if direct:
+        result.update(four=dict(anchors=list(spec.anchors)),full_cache_hit=full_hit,compressed_only=single)
+    return result
 
 
 @torch.inference_mode()

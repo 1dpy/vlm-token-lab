@@ -4,6 +4,7 @@
 
 | 问题 | 结果与数据 | 关键实现 | 复现 |
 | --- | --- | --- | --- |
+| 只编码四帧，能否用更少的时间保留八个时间点？ | [四帧编码实测](23-results.md) | [选帧与逐格补全](../vlm_lab/bridge.py) | [对照设计](23-protocol.md) |
 | 换一批图像、视频和保留比例，结论还成立吗？ | [R22 独立复验](22-audit.md) | [图像](../vlm_lab/sealed.py)、[视频](../vlm_lab/sealed_video.py) | [复算](../vlm_lab/sealed_results.py) |
 | 如何核对多个人物的候选顺序和运动方向？ | [动作与方向](21-results.md) | [人物排序](../vlm_lab/action_rank.py)、[轨迹](../vlm_lab/tracking.py) | [复核](21-results.md#复现) |
 | 谁在做这个动作？中文提问能看懂前后变化吗？ | [人物定位与视频问答](20-results.md) | [人体姿态](../vlm_lab/person.py)、[按题型对照](../vlm_lab/story.py) | [逐组复算](20-results.md#复现) |
