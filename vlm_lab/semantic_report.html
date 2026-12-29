@@ -12,11 +12,14 @@ button:hover{border-color:#006b5e}button:focus-visible,select:focus-visible{outl
 #answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(123px,1fr));gap:9px;margin:17px 0}#answers div{background:#ecf7f3;border-radius:10px;padding:10px;text-align:center;color:#076151;font-size:14px}#answers b{display:block;font:700 24px/1.5 Consolas,monospace}#answers .bad{color:#954320;background:#fcf0e8}.frames{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}.frames span{border-radius:8px;background:#edf0f0;text-align:center;font:15px/2.4 Consolas,monospace}.frames .keep{background:#d4ece7;color:#00594d;font-weight:bold}
 details{margin:18px 0}summary{font-weight:700;cursor:pointer}#case{overflow-wrap:anywhere}#badge{margin-left:auto;font-size:14px}.note{border-left:3px solid #c6a14e;padding:0 15px;color:#605438}
 @media(max-width:700px){main{padding:20px 14px}header{flex-wrap:wrap}section{padding:16px}.stats{grid-template-columns:1fr;gap:7px}.stats div{padding:10px 15px;display:flex;align-items:center;justify-content:space-between}.bar{grid-template-columns:115px 1fr 62px;gap:6px;font-size:14px}.bar span{font-size:14px}button,select{font-size:14px;padding:8px}#badge{margin-left:0}.frames{grid-template-columns:repeat(4,1fr)}}
+p{text-wrap:pretty}
+@media(min-width:701px){#answers{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:1100px){#answers{grid-template-columns:repeat(auto-fit,minmax(115px,1fr))}#answers div{padding:10px 6px}}
 </style>
 <main>
 <header><b>VLM TOKEN LAB　/　25</b><small>MVBench　·　视频选择题　·　逐题复核</small></header>
 <h1>画面看得更多，回答会更准吗？</h1>
-<p>先看四帧初答，再给每个选项寻找画面证据。两轮实验分别检验跨帧融合和选项换序，样本、题型与方法都不同，准确率分开计算。</p>
+<p>先看四帧初答，再为每个选项寻找画面证据。两轮实验分别检验跨帧融合和选项换序，准确率分开计算。</p>
 <nav><button id="first" class="on">R24　复杂场景 · 542 题</button><button id="second">R25　状态变化 · 200 题</button></nav>
 <section>
 <div class="line"><select id="task" aria-label="任务"></select><select id="ref" aria-label="对照"></select><span>对比</span><select id="target" aria-label="方法"></select></div>
