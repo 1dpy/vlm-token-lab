@@ -14,6 +14,7 @@ MODES = {"image": ("late", "late_drop", "contrast", "guard", "pool", "local", "c
 SAMPLES = {"image": ("data/gqa/2341884.jpg", None),
            "video": ("data/tempcompass/tempcompass_videos.zip","videos/1067268403.mp4"),
            "people": ("data/gqa/attribute-confirm/1159696.jpg",None),
+           "motion": ("data/directions/video_13135.mp4",None),
            "leaves": ("data/tempcompass/tempcompass_videos.zip","videos/1081734740.mp4")}
 
 

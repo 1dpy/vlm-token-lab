@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>21　多人动作排序与运动方向</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f5f1;color:#15323d;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;margin:0}
+main{width:min(1110px,94%);margin:38px auto}h1{font-size:clamp(26px,4vw,38px);margin:4px 0 12px;letter-spacing:-.04em}h2{font-size:23px;margin:0 0 12px}small,header{font-size:14px;color:#47646a}
+nav,section,.numbers,.tiles{display:flex;gap:14px;align-items:center;flex-wrap:wrap}nav{padding:18px 0}button,select{padding:10px 14px;background:#fff;border:1px solid #c6d2ce;color:inherit;border-radius:9px;font:inherit;max-width:100%}
+button{cursor:pointer}button:hover,button:focus-visible{background:#d4efe4}#pick{flex:1;min-width:140px}section{align-items:start;background:#fff;border:1px solid #d6e1db;padding:24px;border-radius:17px}
+figure{flex:1 1 280px;margin:0;min-width:0}#detail{flex:1 1 315px;padding:0 8px}#detail p{margin:10px 0}#detail b{display:block;font-size:14px;color:#496467}
+.numbers{border-block:1px solid #c5d5cf;padding:14px 0;gap:clamp(16px,4vw,60px)}.numbers b{display:block;color:#006b5d;font:600 25px/1.4 system-ui}
+.layer{position:relative;display:block;margin:auto}img{width:100%;display:block}
+i{position:absolute;box-shadow:0 0 0 1px #142f3daa;border:3px solid #ffdb49;border-radius:4px;display:block}i.ref{border:3px dashed #40ffdc}i.alt{border:2px solid #fff}i em{position:absolute;background:#18313d;color:#fff;top:-3px;left:-3px;font:600 13px/20px sans-serif;width:20px;text-align:center}
+.tiles{align-items:start;gap:8px}#gallery{flex:1 1 540px;min-width:0}#gallery>div:only-child{max-width:480px}.tiles article{flex:1;min-width:0}
+#tag{color:#006b5d;font-weight:700}#tag.fail{color:#ab3f2c}#tip{margin:18px 4px;color:#41585e}#empty{padding:36px;text-align:center}section[hidden],div[hidden]{display:none}
+@media(max-width:640px){section{padding:14px}nav{gap:6px}section #detail{padding:0}select,button{padding:8px 6px;font-size:14px}main{margin:20px auto}.tiles{display:block}.tiles article{margin-bottom:12px}}
+</style>
+<main>
+<header>VLM TOKEN LAB　 /　 实验 21　 /　 本地逐题复核</header>
+<h1>多人动作排序与运动方向</h1>
+<div id="metrics" class="numbers"></div>
+<nav><select id="group" aria-label="数据组"><option value="test">合成视频 · 留出 160 段</option><option value="natural">自然视频 · 复测 41 段</option><option value="people">多人动作 · 新图 152 题</option><option value="dev">合成视频 · 开发 40 段</option></select>
+<select id="filter" aria-label="筛选"><option>全部</option><option>改对</option><option>改错</option><option>仍错</option><option>均对</option></select>
+<button id="prev">上一题</button><select id="pick" aria-label="题号"></select><button id="next">下一题</button></nav>
+<section id="case"><div id="gallery"></div><div id="detail"></div></section>
+<div id="empty" hidden>这一组没有符合条件的题目。</div><p id="tip"></p>
+</main>
+<script>
+const data=/*ROWS*/null,$=s=>document.getElementById(s),el=(t,s='',c='')=>{const n=document.createElement(t);n.textContent=s;n.className=c;return n};
+let rows=[],idx=0;
+const result=r=>r.ok?(r.prev?'均对':'改对'):(r.prev?'改错':'仍错');
+function show(){
+ const r=rows[idx],d=$('detail'),g=$('gallery');d.replaceChildren();g.replaceChildren();$('case').hidden=!r;$('empty').hidden=!!r;
+ $('next').disabled=$('prev').disabled=rows.length<2;if(!r)return;
+ $('pick').selectedIndex=idx;
+ const tag=el('small',result(r)+'　/　'+r.id,r.ok?'':'fail');tag.id='tag';d.append(tag,el('h2',r.q));
+ const line=(name,t)=>d.append(el('b',name),el('p',t));
+ function photo(src){const a=el('div','','layer'),m=el('img');m.alt=r.q;m.src=src;a.append(m);return a}
+ function rect(a,b,c='',n=''){if(!b)return;const [x,y,u,v]=b,f=el('i','',c);Object.assign(f.style,{left:x*100+'%',top:y*100+'%',width:(u-x)*100+'%',height:(v-y)*100+'%'});if(n)f.append(el('em',n));a.append(f)}
+ if(r.group==='people'){
+  const a=photo(data.shots[r.id]);g.append(a);
+  const draw=before=>{a.querySelectorAll('i').forEach(i=>i.remove());(before?r.before:r.boxes).forEach((b,j)=>rect(a,b,j?'alt':'',j+1));rect(a,r.ref,'ref')};
+  draw(false);
+  line('首框与标注框的交并比','原排序 '+(r.old[0]||0).toFixed(3)+'，校准后 '+(r.new[0]||0).toFixed(3));
+  line('按新排序逐人核对',r.new.map((v,i)=>(i+1)+' 号 '+v.toFixed(3)).join('，')||'未检出');
+  const old=el('button','查看原排序'),now=el('button','查看新排序');old.onclick=()=>draw(true);now.onclick=()=>draw(false);d.append(old,now,el('p','青色虚线为标注，黄色为首选，白色为备选。'));
+ }else{
+  const ts=el('div','','tiles');g.append(ts);
+  r.images.forEach((src,k)=>{const col=el('article'),a=photo(src);col.append(a,el('small',r.times[k].toFixed(2)+' 秒'));ts.append(col);
+   if(r.points[k]){const [,x,y,w,h]=r.points[k];rect(a,[x-w/2,y-h/2,x+w/2,y+h/2])}});
+  line('原模型回答',r.base);
+  line(({target:'颜色与形状轨迹',object:'目标框比较',subject:'局部运动',zoom:'纹理缩放',turn:'旋转方向',camera:'镜头平移',fallback:'沿用原回答'})[r.route],r.reply);
+  const special={178:'游向岸边', '178r':'游离岸边',515:'靠近车身','515r':'远离车身',309:'向他自己的右侧','309r':'向他自己的左侧'};
+  line('参考方向',special[r.id]||['静止','右上','右下','左下','左上','向右','向下','向左','向上','顺时针','逆时针','靠近','远离','上下往返'][r.target]);
+ }
+}
+function setup(){
+ const k=$('group').value,all=data.cases.filter(r=>r.group===k),f=$('filter').value;
+ rows=all.filter(r=>f==='全部'||result(r)===f);idx=0;
+ const count=fn=>all.filter(fn).length;
+ $('pick').replaceChildren(...rows.map((r,j)=>new Option((j+1)+' / '+rows.length+'　'+r.id+'　'+result(r),j)));
+ const pf=k==='people'?'首框':'答对';
+ const metric=(name,val)=>{const z=el('div',name);z.append(el('b',val));return z};
+ $('metrics').replaceChildren(metric('原版'+pf,count(r=>r.prev)+' / '+all.length),metric('新版'+pf,count(r=>r.ok)+' / '+all.length),metric('改对',count(r=>!r.prev&&r.ok)),metric('改错',count(r=>r.prev&&!r.ok)),k==='people'?metric('前三框覆盖',count(r=>r.new.some(x=>x>=.5))):metric('直接判断',count(r=>r.route!=='fallback')));
+ $('tip').textContent=k==='people'?'128 张 GQA 新图。按首框交并比达到 0.5 判对。每题保持原展示数量时，覆盖从 109 题增至 120 题。两种方法都扩展到最多三框时，为 118 题和 132 题。':k==='natural'?'TempCompass 的 22 个来源含 19 对正反片段。这组参与了目标跟踪改进，属于复测。按标注轴核对，例如“右上”满足“向右”。若方向必须完全相同，答对数从 17 增至 21。':'MVBench 的合成视频。只说对斜向运动的一个分量不算完全正确。带框的三幅图展示所选轨迹的首点、半程附近与末点。没有目标框时展示首、中、尾采样帧。';
+ show()
+}
+$('group').onchange=()=>{$('filter').selectedIndex=0;setup()};$('filter').onchange=setup;$('pick').onchange=e=>{idx=e.target.selectedIndex;show()};
+$('next').onclick=()=>{idx=(idx+1)%rows.length;show()};$('prev').onclick=()=>{idx=(idx+rows.length-1)%rows.length;show()};setup();
+</script></html>

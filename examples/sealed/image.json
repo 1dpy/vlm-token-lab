@@ -1,0 +1,30 @@
+{
+  "torch": "2.8.0+cu128",
+  "transformers": "4.56.2",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "config": {
+    "depth": 4,
+    "mass": 0.894210934638977,
+    "prior": 0.25,
+    "minimum": 64,
+    "maximum": 320,
+    "similarity": 0.65,
+    "mix": 0.25
+  },
+  "methods": [
+    "full",
+    "early",
+    "late",
+    "drop",
+    "k144",
+    "k288"
+  ],
+  "cut": 16,
+  "manifest": "69130ef36dad9185d2b9b6a1ec47b1f51f314f7f164291bad89e4e7365cb7b29",
+  "code": {
+    "policy": "e7123eeaedc38f6cde4ae8984d334bc015b7df229073781a2db55da5b7bc905a",
+    "llava": "c4861f4dbc04a5888a8b48fc93008a1511f4afadca59711f6ce38309fa82f7d2",
+    "delayed": "da543eb084cff8b19128253d6c2672e4c69625c1228762423eb0de4ff8f0d6b0",
+    "sealed": "8f6530c4db129aedcc62ed7093aebc63c903600631da2eb0e492f72b5571b98a"
+  }
+}

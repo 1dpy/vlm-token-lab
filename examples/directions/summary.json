@@ -1,0 +1,166 @@
+{
+  "dev": {
+    "base": 15,
+    "vote": 33,
+    "raw": 35,
+    "ends": 31,
+    "n": 40,
+    "read": 37,
+    "direct": 33,
+    "sources": 40,
+    "gain": 18,
+    "loss": 0,
+    "pp": 45.0,
+    "ci": [
+      30.0,
+      60.0
+    ],
+    "lenient": {
+      "base": 18,
+      "vote": 36
+    },
+    "mirror": {
+      "comparable": 37,
+      "consistent": 37
+    },
+    "reverse": {
+      "comparable": 37,
+      "consistent": 36
+    }
+  },
+  "test": {
+    "base": 64,
+    "vote": 141,
+    "raw": 142,
+    "ends": 131,
+    "n": 160,
+    "read": 149,
+    "direct": 137,
+    "sources": 160,
+    "gain": 80,
+    "loss": 3,
+    "pp": 48.125,
+    "ci": [
+      40.0,
+      56.25
+    ],
+    "lenient": {
+      "base": 89,
+      "vote": 153
+    },
+    "mirror": {
+      "comparable": 149,
+      "consistent": 149
+    },
+    "reverse": {
+      "comparable": 146,
+      "consistent": 141
+    }
+  },
+  "natural": {
+    "base": 19,
+    "vote": 20,
+    "n": 41,
+    "read": 4,
+    "direct": 3,
+    "sources": 22,
+    "gain": 1,
+    "loss": 0,
+    "pp": 2.439,
+    "ci": [
+      0.0,
+      7.5
+    ],
+    "strict": {
+      "base": 17,
+      "vote": 18
+    },
+    "pairs": 19,
+    "both": {
+      "base": 3,
+      "vote": 4
+    }
+  },
+  "revised": {
+    "base": 19,
+    "vote": 24,
+    "n": 41,
+    "read": 11,
+    "direct": 9,
+    "sources": 22,
+    "gain": 6,
+    "loss": 1,
+    "pp": 12.1951,
+    "ci": [
+      -2.3256,
+      28.2051
+    ],
+    "strict": {
+      "base": 17,
+      "vote": 21
+    },
+    "pairs": 19,
+    "both": {
+      "base": 3,
+      "vote": 7
+    }
+  },
+  "stationary": {
+    "base": 42,
+    "vote": 44,
+    "raw": 43,
+    "ends": 42,
+    "n": 44,
+    "read": 43,
+    "direct": 43,
+    "sources": 44,
+    "gain": 2,
+    "loss": 0,
+    "pp": 4.5455,
+    "ci": [
+      0.0,
+      11.3636
+    ],
+    "lenient": {
+      "base": 42,
+      "vote": 44
+    },
+    "mirror": {
+      "comparable": 43,
+      "consistent": 43
+    },
+    "reverse": {
+      "comparable": 43,
+      "consistent": 42
+    }
+  },
+  "moving": {
+    "base": 22,
+    "vote": 97,
+    "raw": 99,
+    "ends": 89,
+    "n": 116,
+    "read": 106,
+    "direct": 94,
+    "sources": 116,
+    "gain": 78,
+    "loss": 3,
+    "pp": 64.6552,
+    "ci": [
+      54.3103,
+      74.1379
+    ],
+    "lenient": {
+      "base": 47,
+      "vote": 109
+    },
+    "mirror": {
+      "comparable": 106,
+      "consistent": 106
+    },
+    "reverse": {
+      "comparable": 103,
+      "consistent": 99
+    }
+  }
+}

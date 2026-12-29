@@ -177,7 +177,10 @@ def test_http_chat_and_origin(monkeypatch):
             monkeypatch.setattr(studio,"chat_ready",lambda:v)
             assert "const chatReady="+json.dumps(v) in app.home().decode()
         assert send("/chat",{"Origin":"http://elsewhere"}).status==403
-        assert send("/chat",{"X-Lab":"wrong"}).status==403
+        for _ in range(8):
+            r = send("/chat",{"X-Lab":"wrong"})
+            assert r.status == 403 and "刷新" in json.loads(r.read())["error"]
+        assert app.active_turn is None and not app.lock.locked()
         assert send("/chat",{"X-Text-Bytes":"x"}).status==400
         r=send("/chat")
         assert r.status==200 and r.getheader("Content-Type").startswith("application/x-ndjson")

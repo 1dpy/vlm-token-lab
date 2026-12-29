@@ -1,0 +1,45 @@
+const {chromium}=require('playwright'),path=require('node:path'),assert=require('node:assert/strict'),{pathToFileURL}=require('node:url')
+;(async()=>{
+ const browser=await chromium.launch({channel:'msedge',headless:true,args:['--disable-gpu']})
+ try{
+ const p=await browser.newPage({viewport:{width:1180,height:860}}),errors=[]
+ p.on('pageerror',e=>errors.push(e.message))
+ p.setDefaultTimeout(30000)
+ await p.goto(pathToFileURL(path.resolve(process.argv[2]||'runs/21 多人动作排序与运动方向.html')).href)
+ for(const [k,n,g,l] of [['test',160,80,3],['natural',41,6,1],['people',152,3,0],['dev',40,18,0]]){
+  await p.selectOption('#group',k)
+  const count=()=>p.locator('#pick option').count()
+  assert.equal(await count(),n)
+  await p.selectOption('#filter','改对')
+  assert.equal(await count(),g)
+  await p.click('#next')
+  if(k==='people'){
+   await p.getByText('查看原排序').click()
+   await p.getByText('查看新排序').click()
+   assert.equal(await p.locator('i.ref').count(),1)
+  }
+  await p.waitForFunction(()=>Array.from(document.images).every(x=>x.naturalWidth>0))
+  await p.screenshot({path:'runs/check-path-'+k+'.png',fullPage:true})
+  await p.selectOption('#filter','改错')
+  assert.equal(await count(),l)
+ }
+ await p.setViewportSize({width:390,height:844})
+ await p.selectOption('#group','people')
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),390)
+ await p.goto((process.argv[3]||'http://127.0.0.1:8767/')+'#chat')
+ assert.match(await p.title(),/R22/)
+ await p.waitForFunction(()=>document.querySelector('#filetag').textContent==='本机示例')
+ await p.click('#video')
+ await p.waitForFunction(()=>document.querySelector('#filetag').textContent==='本机示例')
+ await p.click('#motionSample')
+ await p.waitForFunction(()=>document.querySelector('#filetag').dataset.extra==='motion')
+ await p.press('#ask','Enter')
+ await p.waitForFunction(()=>document.querySelectorAll('.trackBox').length===3)
+ assert.match(await p.innerText('#dialog'),/右下方/)
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),390)
+ await p.setViewportSize({width:1440,height:980})
+ await p.screenshot({path:'runs/studio-browser/path-live.png',fullPage:true})
+ assert.deepEqual(errors,[])
+ console.log('393 cases, filters, mobile and real trajectory OK')
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

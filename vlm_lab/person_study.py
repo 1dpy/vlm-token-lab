@@ -1,7 +1,7 @@
 """Collect model proposals without using target regions, recover on interruption."""
 from pathlib import Path
 import json
-from .action_data import DEST,CHECK
+from .action_data import DEST,CHECK,FRESH
 from .attribute_study import previous, tasks, baseline, image, prompt
 from .attribute_data import DEST as OLD, EXTRA
 from .attributes import description
@@ -11,7 +11,10 @@ PUBLIC=Path("examples/person")
 
 
 def groups(extra=False):
-    if extra=="check":
+    if extra=="fresh":
+        for row in tasks(FRESH):
+            yield row,FRESH
+    elif extra=="check":
         for row in tasks(CHECK):
             yield row,CHECK
     elif extra:
@@ -31,7 +34,7 @@ def observe(extra,device="cuda"):
     from .person import observe_one
     from .zoom import proposals
     import hashlib
-    path=OUT/("check.jsonl" if extra=="check" else "test.jsonl" if extra else "dev.jsonl")
+    path=OUT/("fresh.jsonl" if extra=="fresh" else "check.jsonl" if extra=="check" else "test.jsonl" if extra else "dev.jsonl")
     done=previous(path)
     cases=list(groups(extra))
     assert [v["image"] for v in done]==[r["image"] for r,_ in cases[:len(done)]]
@@ -61,14 +64,15 @@ if __name__=="__main__":
     with torch.inference_mode():
         if sys.argv[1]=="baseline":
             baseline(False,DEST,OUT)
-        elif sys.argv[1]=="check":
-            (OUT/"check").mkdir(exist_ok=True)
-            baseline(False,CHECK,OUT/"check")
+        elif sys.argv[1] in ("check","fresh"):
+            split=sys.argv[1]
+            (OUT/split).mkdir(exist_ok=True)
+            baseline(False,CHECK if split=="check" else FRESH,OUT/split)
             import gc
             gc.collect()
             torch.cuda.empty_cache()
-            observe("check","cpu" if "--cpu" in sys.argv else "cuda")
+            observe(split,"cpu" if "--cpu" in sys.argv else "cuda")
         elif sys.argv[1] in ("dev","test"):
             observe(sys.argv[1]=="test","cpu" if "--cpu" in sys.argv else "cuda")
         else:
-            raise SystemExit("Use baseline, dev, test or check")
+            raise SystemExit("Use baseline, dev, test, check or fresh")

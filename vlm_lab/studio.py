@@ -8,6 +8,7 @@ from io import BytesIO
 import json
 from pathlib import Path
 import secrets
+import socket
 import threading
 import time
 from urllib.parse import unquote
@@ -21,7 +22,7 @@ from .visual_help import crop_image
 from .get_qwen import available as chat_ready
 from .get_siglip import available as match_ready
 
-VERSION = "vlm-token-lab-chat-8"
+VERSION = "vlm-token-lab-chat-9"
 
 
 def preview(image,kind):
@@ -48,8 +49,10 @@ class Studio:
         self.lock = threading.Lock()
         self.stage = "idle"
         self.active_turn = None
+        self.observer=self.last_track=None
 
     def clear(self):
+        self.observer=self.last_track=None
         self.decoded = None
         self.adaptive = None
         self.matcher = self.bank = None
@@ -171,6 +174,35 @@ class Studio:
             frames[0],turn["roi"]=crop_image(frames[0],turn.get("roi"))
             digest=(digest,tuple(turn["roi"] or []))
         decode_ms=(time.perf_counter()-start)*1000
+        if kind=="video" and turn.get("story_mode")=="motion" and not turn.get("compare") and not turn.get("reply"):
+            from .movement import resolve
+            mark=time.perf_counter()
+            def observe(name):
+                from .get_grounding import available
+                if not available() or min(frames[0].size)<48:
+                    return []
+                key=(digest,name.phrase)
+                if self.last_track and self.last_track[0]==key:
+                    return self.last_track[1]
+                emit(dict(event="stage",stage="locate"))
+                from .subject_track import Observer
+                if self.observer is None:
+                    self.observer=Observer()
+                sequence=self.observer.read(frames,name)
+                self.last_track=(key,sequence)
+                return sequence
+            evidence=resolve(frames,turn["question"],observe)
+            if evidence:
+                duration=round((time.perf_counter()-mark)*1000,2)
+                title={"target":"目标轨迹","object":"目标跟踪 · Grounding DINO"}.get(evidence["key"],"运动方向 · 光流估计")
+                result=dict(model=title,count=0,times=times,kind=kind,tool="motion",boxes=[],warning="",
+                            assist_ms=duration,context=0,decode_ms=round(decode_ms,2),trajectory=evidence,
+                            sampling=analysis,sample_hit=hit,thumbs=[chat_preview(f,168) for f in frames],
+                            full=dict(text=evidence["text"],source="trajectory",tokens=0,limited=False,
+                                      first_ms=None,total_ms=None))
+                emit(dict(event="text",target="full",text=evidence["text"]))
+                emit(dict(event="done",result=result))
+                return
         self.stage = "load"
         emit(dict(event="stage",stage=self.stage))
         if self.engine is None:
@@ -278,7 +310,7 @@ def server(port=8766, app=None):
                 return self.respond(403,{})
             if self.path=="/progress":
                 return self.respond(200,dict(stage=app.stage))
-            for key,mime in (("image","image/jpeg"),("video","video/mp4"),("people","image/jpeg"),("leaves","video/mp4")):
+            for key,mime in (("image","image/jpeg"),("video","video/mp4"),("people","image/jpeg"),("leaves","video/mp4"),("motion","video/mp4")):
                 if self.path=="/sample/"+key:
                     try:
                         return self.respond(200,sample(key),mime)
@@ -328,10 +360,29 @@ def server(port=8766, app=None):
                     message = "本次回答失败，请重新提问或检查启动窗口。"
                 write(dict(event="error",error=message))
 
+        def reject_upload(self, status, message):
+            # Closing with unread request bytes can reset a Windows connection
+            # before the caller sees the error. Send first, then discard at
+            # most 64 KiB for 100 ms. Never parse a rejected upload.
+            self.close_connection = True
+            self.respond(status, {"error": message})
+            try:
+                self.connection.shutdown(socket.SHUT_WR)
+                deadline = time.monotonic() + .1
+                remaining = min(int(self.headers.get("Content-Length", "0")), 65536)
+                while remaining > 0 and (delay := deadline - time.monotonic()) > 0:
+                    self.connection.settimeout(delay)
+                    block = self.rfile.read1(remaining)
+                    if not block:
+                        break
+                    remaining -= len(block)
+            except (OSError, ValueError):
+                pass
+
         def do_POST(self):
             if (not self.allowed() or self.headers.get("X-Lab")!=app.token or
                     self.headers.get("Origin")!="http://"+self.headers.get("Host","")):
-                return self.respond(403,{"error":"页面已失效，请刷新。"})
+                return self.reject_upload(403, "页面已失效，请刷新。")
             if self.path=="/stop":
                 active = app.active_turn
                 matched = bool(active and self.headers.get("X-Turn")==active[0])
@@ -339,7 +390,7 @@ def server(port=8766, app=None):
                     active[1].set()
                 return self.respond(200,{"stopping":matched})
             if not app.lock.acquire(blocking=False):
-                return self.respond(409,{"error":"上一条推理仍在进行，请稍后再试。"})
+                return self.reject_upload(409, "上一条推理仍在进行，请稍后再试。")
             try:
                 if self.path=="/shutdown":
                     app.clear()
@@ -359,7 +410,7 @@ def server(port=8766, app=None):
                 except ValueError:
                     size=0
                 if not 0 < size <= LIMITS[kind]+(MAX_METADATA if self.path=="/chat" else 0):
-                    return self.respond(413,{"error":"文件为空或超出大小限制。"})
+                    return self.reject_upload(413, "文件为空或超出大小限制。")
                 data = self.rfile.read(size)
                 if len(data)!=size:
                     raise InvalidMedia("文件接收不完整。")

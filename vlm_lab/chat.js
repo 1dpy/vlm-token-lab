@@ -65,6 +65,7 @@ function chatHints(example){
  const video=kind==='video';
  const extra=example&&$('filetag').dataset.extra;
  const qs=extra==='people'?[['找坐着的人','坐着的男人在哪里？'],['比较远近','近处的男人和远处的人各自在做什么？'],['看装备','离镜头最近的人戴着什么？']]:
+ extra==='motion'?[['看方向','画面中的绿色球往哪个方向移动？'],['找其他物体','还有哪些物体？'],['比较位置','绿色球最初和最后的位置有什么变化？']]:
  extra==='leaves'?[['比较颜色','叶子的颜色是如何变化的？请用一句短话回答。'],['观察纹路','叶子上的纹路是什么样的？'],['描述变化','最开始和最后的画面有什么不同？']]:
  video?
  (example?[['识别主体','画面中正在转动的是什么？'],['描述环境','描述一下这些装置周围的环境。'],['观察变化','从开头到结尾，哪些东西在动？']]:
@@ -132,6 +133,11 @@ function presentResult(q,r,fields){
   if(!r[key])continue;
   const o=r[key];
   fields[key].textContent=o.text;
+  if(o.source==='trajectory'){
+   fields[key].parentNode.querySelector('.turnCap').textContent=r.model+' · 直接测量';
+   fields[key].parentNode.append(node('small','turnNote',r.trajectory.note+' 分析用时 '+briefTime(r.assist_ms)+'，不含解码。'));
+   continue
+  }
   if(o.source==='timeline'){
    fields[key].parentNode.querySelector('.turnCap').textContent=r.model;
    fields[key].parentNode.append(node('small','turnNote','千问判断为'+(r.readout.qwen||'未确定')+'，结合完整时间轴后为'+r.readout.selected+'。'));
@@ -332,6 +338,8 @@ function refreshTools(){
  $('actionSample').hidden=!enabled||!chatReady||!samples[extra];
  txt('actionSample',kind==='image'?'多人示例':'变色示例');
  $('actionSample').disabled=busy;
+ $('motionSample').hidden=!enabled||!chatReady||kind!=='video'||!samples.motion;
+ $('motionSample').disabled=busy;
  $('imageTools').hidden=!isImage||!chatReady;
  $('videoTools').hidden=!enabled||kind!=='video'||!chatReady;
  $('drawBox').disabled=busy||!blob;
@@ -432,7 +440,9 @@ function showSupport(i,scroll){
   let reason=a.query?(a.bank_hit?'复用':'扫描')+a.candidates+' 张预览，按“'+a.query+'”匹配。':r.sample_hit?'本轮复用已选帧。':a.mode==='adaptive'?'按画面变化与时间覆盖选取。':'按时间均匀选取。';
   if(a.mode==='story'){
    reason=a.story?'已按时间先后拼成分镜，模型对照各格作答。':r.compact?'压缩对比使用相同的自适应视频帧。':'本题直接读取自适应视频帧。';
-   if(a.method==='motion'){
+   if(r.trajectory){
+    reason=r.trajectory.points.length?'标记的三帧对应运动起点、途中和终点。':'已对照运动特征点，'+r.trajectory.note
+   }else if(a.method==='motion'){
     const clue=r.video_guide?.match(/光流估计为“([^”]+)”/);
     reason=clue?'跟踪结果显示'+clue[1]+'。请核对运动的是主体还是背景。':'已提示模型核对位置和大小变化。跟踪结果不足以判断方向。'
    }
@@ -458,7 +468,15 @@ function showSupport(i,scroll){
     movie.scrollIntoView({block:'center',behavior:'smooth'})
    });
    const thumb=node('img','');thumb.src=thumbs[j];thumb.alt='第 '+(a.indices[j]+1)+' 帧';
-   b.append(thumb,node('b','',t.toFixed(2)+' s'),node('small','',a.reasons[j]));
+   const p=r.trajectory?.points?.findIndex(x=>x[0]===j)??-1;
+   let tile=thumb;
+   if(p>=0){
+    tile=node('span','trackTile');
+    const [,x,y,w,h]=r.trajectory.points[p],box=node('i','trackBox');
+    Object.assign(box.style,{left:(x-w/2)*100+'%',top:(y-h/2)*100+'%',width:w*100+'%',height:h*100+'%'});
+    tile.append(thumb,box)
+   }
+   b.append(tile,node('b','',t.toFixed(2)+' s'),node('small','',p<0?a.reasons[j]:['起点','途中','终点'][p]));
    b.title='原视频第 '+(a.indices[j]+1)+' 帧';list.append(b)
   })
   }

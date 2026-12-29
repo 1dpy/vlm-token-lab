@@ -1,0 +1,282 @@
+{
+  "dev": {
+    "n": 223,
+    "images": 198,
+    "baseline": 147,
+    "hits": 150,
+    "gain": 3,
+    "loss": 0,
+    "pp": 1.3453,
+    "ci": [
+      0.0,
+      3.125
+    ],
+    "single": 134,
+    "before_total": 422,
+    "after_total": 645,
+    "compared": 122,
+    "swapped": 10,
+    "upper": 212,
+    "old_iou": 0.60209,
+    "old_75": 122,
+    "new_iou": 0.6125,
+    "new_75": 127,
+    "pair": {
+      "hits": 143,
+      "gain": 2,
+      "loss": 6
+    },
+    "old": {
+      "two": 166,
+      "matched": 173
+    },
+    "sort": {
+      "two": 175,
+      "matched": 177,
+      "expanded": 189
+    },
+    "new": {
+      "two": 179,
+      "matched": 180,
+      "expanded": 192
+    },
+    "matched_total": 422,
+    "old_displayed": 173,
+    "matched": {
+      "slots": 422,
+      "baseline": 173,
+      "hits": 180,
+      "gain": 12,
+      "loss": 5,
+      "pp": 3.139,
+      "ci": [
+        -0.4587,
+        7.0796
+      ]
+    },
+    "top2": {
+      "slots": 444,
+      "baseline": 174,
+      "hits": 179,
+      "gain": 11,
+      "loss": 6,
+      "pp": 2.2422,
+      "ci": [
+        -1.7316,
+        6.1947
+      ]
+    },
+    "top3": {
+      "slots": 645,
+      "baseline": 184,
+      "hits": 192,
+      "gain": 11,
+      "loss": 3,
+      "pp": 3.5874,
+      "ci": [
+        0.4386,
+        7.2072
+      ]
+    },
+    "sort_only": {
+      "slots": 645,
+      "baseline": 184,
+      "hits": 189,
+      "gain": 8,
+      "loss": 3,
+      "pp": 2.2422,
+      "ci": [
+        -0.8929,
+        5.4545
+      ]
+    },
+    "reordered": 62
+  },
+  "cv": 137,
+  "test": {
+    "n": 152,
+    "images": 128,
+    "baseline": 88,
+    "hits": 91,
+    "gain": 3,
+    "loss": 0,
+    "pp": 1.9737,
+    "ci": [
+      0.0,
+      4.5455
+    ],
+    "single": 82,
+    "before_total": 312,
+    "after_total": 443,
+    "compared": 96,
+    "swapped": 4,
+    "upper": 148,
+    "old_iou": 0.53146,
+    "old_75": 75,
+    "new_iou": 0.54133,
+    "new_75": 81,
+    "pair": {
+      "hits": 85,
+      "gain": 0,
+      "loss": 3
+    },
+    "old": {
+      "two": 104,
+      "matched": 109
+    },
+    "sort": {
+      "two": 114,
+      "matched": 116,
+      "expanded": 128
+    },
+    "new": {
+      "two": 117,
+      "matched": 120,
+      "expanded": 132
+    },
+    "matched_total": 312,
+    "old_displayed": 109,
+    "matched": {
+      "slots": 312,
+      "baseline": 109,
+      "hits": 120,
+      "gain": 12,
+      "loss": 1,
+      "pp": 7.2368,
+      "ci": [
+        3.1646,
+        12.1622
+      ]
+    },
+    "top2": {
+      "slots": 303,
+      "baseline": 108,
+      "hits": 117,
+      "gain": 13,
+      "loss": 4,
+      "pp": 5.9211,
+      "ci": [
+        0.6667,
+        11.4865
+      ]
+    },
+    "top3": {
+      "slots": 443,
+      "baseline": 118,
+      "hits": 132,
+      "gain": 14,
+      "loss": 0,
+      "pp": 9.2105,
+      "ci": [
+        5.0633,
+        14.1892
+      ]
+    },
+    "sort_only": {
+      "slots": 443,
+      "baseline": 118,
+      "hits": 128,
+      "gain": 10,
+      "loss": 0,
+      "pp": 6.5789,
+      "ci": [
+        3.0864,
+        10.8699
+      ]
+    },
+    "reordered": 47
+  },
+  "multiple": {
+    "n": 96,
+    "images": 84,
+    "baseline": 49,
+    "hits": 50,
+    "gain": 1,
+    "loss": 0,
+    "pp": 1.0417,
+    "ci": [
+      0.0,
+      3.2618
+    ],
+    "single": 42,
+    "before_total": 256,
+    "after_total": 283,
+    "compared": 96,
+    "swapped": 4,
+    "upper": 94,
+    "old_iou": 0.46699,
+    "old_75": 42,
+    "new_iou": 0.47567,
+    "new_75": 45,
+    "pair": {
+      "hits": 46,
+      "gain": 0,
+      "loss": 3
+    },
+    "old": {
+      "two": 65,
+      "matched": 70
+    },
+    "sort": {
+      "two": 67,
+      "matched": 77,
+      "expanded": 79
+    },
+    "new": {
+      "two": 68,
+      "matched": 79,
+      "expanded": 81
+    },
+    "matched_total": 256,
+    "old_displayed": 70,
+    "matched": {
+      "slots": 256,
+      "baseline": 70,
+      "hits": 79,
+      "gain": 10,
+      "loss": 1,
+      "pp": 9.375,
+      "ci": [
+        3.125,
+        16.129
+      ]
+    },
+    "top2": {
+      "slots": 192,
+      "baseline": 65,
+      "hits": 68,
+      "gain": 7,
+      "loss": 4,
+      "pp": 3.125,
+      "ci": [
+        -3.2609,
+        9.8901
+      ]
+    },
+    "top3": {
+      "slots": 283,
+      "baseline": 72,
+      "hits": 81,
+      "gain": 9,
+      "loss": 0,
+      "pp": 9.375,
+      "ci": [
+        4.0404,
+        15.5556
+      ]
+    },
+    "sort_only": {
+      "slots": 283,
+      "baseline": 72,
+      "hits": 79,
+      "gain": 7,
+      "loss": 0,
+      "pp": 7.2917,
+      "ci": [
+        2.1505,
+        13.0435
+      ]
+    },
+    "reordered": 47
+  }
+}

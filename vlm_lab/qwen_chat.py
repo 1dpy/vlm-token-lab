@@ -321,7 +321,7 @@ class QwenChat:
         if memo.get("action_key")!=key:
             evidence=observe_one(image,desc,memo["body"],pools,self.grounder,self.appearance,features)
             memo["action_key"],memo["action_info"]=key,evidence
-        return render(primary,local,desc,memo["body"],memo["action_info"],roi)
+        return render(primary,local,desc,memo["body"],memo["action_info"],roi,enhanced=True)
 
     def assist(self,tool,image,visual,question,history,roi,notes,memo,emit,exhaustive=False):
         if tool=="read":

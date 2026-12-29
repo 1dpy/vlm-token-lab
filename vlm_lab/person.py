@@ -214,7 +214,7 @@ def shortlist(boxes,x,coef,nested=(),activity=None):
     return ordered
 
 
-def render(primary,local,desc,people,detail,roi=None):
+def render(primary,local,desc,people,detail,roi=None,*,enhanced=False):
     from .visual_help import absolute_box
     from .interaction import explain
     old=primary[0]["box"] if primary else None
@@ -231,8 +231,16 @@ def render(primary,local,desc,people,detail,roi=None):
     elif ordered and ordered[0]==0 and select_index(x,weights())!=0:
         reason=("局部框只覆盖持物者的一部分，保留整人框。" if nested else
                 "局部外观与原判断不同，但缺少更明确的姿态证据。")
+    budget=len(ordered)
+    if enhanced and ordered:
+        from .action_rank import rank as rerank
+        ordered,adjusted=rerank(old,people,detail,desc.activity,ordered[0],nested)
+        if adjusted[0]!=boxes[ordered[0]]:
+            reason+="结合重叠的人体框校准了首选范围。"
+        if len(ordered)>1:
+            reason+="备选按姿态、局部外观和物品接触重新排序。"
     for rank,j in enumerate(ordered):
-        b=boxes[j]
+        b=adjusted[rank] if enhanced else boxes[j]
         pose=closest(b,people)
         lines=[]
         if pose:
@@ -243,9 +251,9 @@ def render(primary,local,desc,people,detail,roi=None):
                     lines.append(absolute_box(a[:2]+c[:2],roi))
         score=contact(b,pose,detail["objects"],desc.activity)
         row=dict(text=desc.label,noun=desc.noun.name,box=absolute_box(b,roi),source="model",
-                 detector="action-rank",route="动作首选" if rank==0 else "动作备选",
+                 detector="action-rank",route="动作首选" if rank==0 else "补充候选" if rank>=budget else "动作备选",
                  action=dict(count=len(boxes),lines=lines,contact=round(score,3),reason=reason,
-                             from_full=bool(old and j==0),pose=bool(pose)))
+                             from_full=bool(old and j==0),pose=bool(pose),supplemental=rank>=budget))
         if local:
             row["windows"]=local[0].get("windows",[])
             row["evidence"]=local[0].get("evidence")

@@ -1,0 +1,326 @@
+{
+  "images": {
+    "full": {
+      "hits": 75,
+      "both": 30,
+      "count": 576.0,
+      "ttft": 538.33,
+      "mib": 4786.36,
+      "vs_full": {
+        "gain": 0,
+        "loss": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "early": {
+      "hits": 72,
+      "both": 28,
+      "count": 187.719,
+      "ttft": 302.16,
+      "mib": 4611.64,
+      "vs_full": {
+        "gain": 2,
+        "loss": 5,
+        "pp": -3.125,
+        "ci": [
+          -8.3333,
+          2.0833
+        ]
+      }
+    },
+    "late": {
+      "hits": 75,
+      "both": 30,
+      "count": 187.719,
+      "ttft": 403.71,
+      "mib": 4631.05,
+      "vs_full": {
+        "gain": 0,
+        "loss": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "drop": {
+      "hits": 75,
+      "both": 30,
+      "count": 187.719,
+      "ttft": 398.63,
+      "mib": 4631.05,
+      "vs_full": {
+        "gain": 0,
+        "loss": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "k144": {
+      "hits": 73,
+      "both": 28,
+      "count": 144.0,
+      "ttft": 389.11,
+      "mib": 4631.05,
+      "vs_full": {
+        "gain": 0,
+        "loss": 2,
+        "pp": -2.0833,
+        "ci": [
+          -5.2083,
+          0.0
+        ]
+      }
+    },
+    "k288": {
+      "hits": 75,
+      "both": 30,
+      "count": 288.0,
+      "ttft": 440.01,
+      "mib": 4634.38,
+      "vs_full": {
+        "gain": 0,
+        "loss": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "late_vs_early": {
+      "gain": 5,
+      "loss": 2,
+      "pp": 3.125,
+      "ci": [
+        -2.0833,
+        8.3333
+      ]
+    },
+    "late_vs_drop": {
+      "gain": 0,
+      "loss": 0,
+      "pp": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ]
+    },
+    "different_sequences": 0
+  },
+  "video": {
+    "full": {
+      "original": 78,
+      "rotated": 253,
+      "all_correct": 7,
+      "stable": 30,
+      "vs_full": {
+        "gain": 0,
+        "loss": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "picks": [
+        31,
+        243,
+        326
+      ]
+    },
+    "uniform": {
+      "original": 78,
+      "rotated": 257,
+      "all_correct": 20,
+      "stable": 44,
+      "vs_full": {
+        "gain": 35,
+        "loss": 31,
+        "pp": 0.6667,
+        "ci": [
+          -2.0,
+          3.1667
+        ]
+      },
+      "picks": [
+        45,
+        197,
+        358
+      ]
+    },
+    "drop": {
+      "original": 91,
+      "rotated": 280,
+      "all_correct": 33,
+      "stable": 63,
+      "vs_full": {
+        "gain": 44,
+        "loss": 17,
+        "pp": 4.5,
+        "ci": [
+          2.0,
+          6.8333
+        ]
+      },
+      "picks": [
+        65,
+        246,
+        289
+      ]
+    },
+    "merge": {
+      "original": 90,
+      "rotated": 279,
+      "all_correct": 33,
+      "stable": 64,
+      "vs_full": {
+        "gain": 43,
+        "loss": 17,
+        "pp": 4.3333,
+        "ci": [
+          2.0,
+          6.6667
+        ]
+      },
+      "picks": [
+        66,
+        247,
+        287
+      ]
+    },
+    "k128": {
+      "original": 95,
+      "rotated": 286,
+      "all_correct": 35,
+      "stable": 66,
+      "vs_full": {
+        "gain": 53,
+        "loss": 20,
+        "pp": 5.5,
+        "ci": [
+          3.0,
+          8.0
+        ]
+      },
+      "picks": [
+        72,
+        254,
+        274
+      ]
+    },
+    "k176": {
+      "original": 91,
+      "rotated": 281,
+      "all_correct": 33,
+      "stable": 63,
+      "vs_full": {
+        "gain": 45,
+        "loss": 17,
+        "pp": 4.6667,
+        "ci": [
+          2.3292,
+          7.1667
+        ]
+      },
+      "picks": [
+        65,
+        247,
+        288
+      ]
+    },
+    "k256": {
+      "original": 87,
+      "rotated": 269,
+      "all_correct": 25,
+      "stable": 51,
+      "vs_full": {
+        "gain": 28,
+        "loss": 12,
+        "pp": 2.6667,
+        "ci": [
+          0.6667,
+          4.6667
+        ]
+      },
+      "picks": [
+        51,
+        241,
+        308
+      ]
+    },
+    "k176_vs_drop": {
+      "gain": 2,
+      "loss": 1,
+      "pp": 0.1667,
+      "ci": [
+        -0.3333,
+        0.8333
+      ]
+    },
+    "k176_vs_merge": {
+      "gain": 3,
+      "loss": 1,
+      "pp": 0.3333,
+      "ci": [
+        -0.3333,
+        1.0
+      ]
+    },
+    "k176_vs_uniform": {
+      "gain": 47,
+      "loss": 23,
+      "pp": 4.0,
+      "ci": [
+        1.5,
+        6.5
+      ]
+    },
+    "labels": [
+      74,
+      66,
+      60
+    ],
+    "without_short": {
+      "full": {
+        "original": 78,
+        "rotated": 251
+      },
+      "uniform": {
+        "original": 78,
+        "rotated": 255
+      },
+      "drop": {
+        "original": 91,
+        "rotated": 278
+      },
+      "merge": {
+        "original": 90,
+        "rotated": 277
+      },
+      "k128": {
+        "original": 95,
+        "rotated": 284
+      },
+      "k176": {
+        "original": 91,
+        "rotated": 279
+      },
+      "k256": {
+        "original": 87,
+        "rotated": 267
+      }
+    }
+  },
+  "previous_sources": 952,
+  "previous_hashes": 952,
+  "reused_for_development": 18
+}

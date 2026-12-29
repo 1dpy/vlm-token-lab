@@ -16,12 +16,12 @@ from .person_study import OUT,PUBLIC,groups
 
 def collect(extra,partial=False):
     if extra:
-        folder=OUT/"check" if extra=="check" else OUT
+        folder=OUT/extra if extra in ("check","fresh") else OUT
         q={(t["image"],t["prompt"]):t["box"] for t in previous(folder/"qwen.jsonl")}
     else:
         q={(row["image"],prompt(row,i)):i["old"] for stem in ("records","confirm")
            for row in previous(ROOT/(stem+".jsonl")) if row["group"]=="action" for i in row["items"]}
-    seen=previous(OUT/("check.jsonl" if extra=="check" else "test.jsonl" if extra else "dev.jsonl"))
+    seen=previous(OUT/(extra+".jsonl" if extra in ("check","fresh") else "test.jsonl" if extra else "dev.jsonl"))
     rows=[]
     for (row,_),view in zip(groups(extra),seen,strict=not partial):
         assert row["image"]==view["image"]

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>图像与视频问答 · 视觉标记压缩实验台 · VLM Token Lab</title>
+<title>图像与视频问答 · 视觉标记压缩实验台 · VLM Token Lab R22</title>
 <link rel="icon" href="data:,">
 <style>
 :root{--paper:#f4f6f8;--ink:#112d39;--muted:#586d78;--rule:#dce4e7;--green:#006c59;--tint:#e3f5ee;--dark:#0f2732}
@@ -124,7 +124,7 @@ details{padding:17px 22px}footer{font-size:12px;text-align:center}.guide b{color
 </head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg"><symbol id="up" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5"/></symbol></svg>
-<header><div class="bar"><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#5341ce"/><path d="M7 8h10v9H7zM7 20h10v8H7zM20 20h9v8h-9z" fill="#f4fffc"/><path d="m20 8 9-2 2 9-9 2z" fill="#ffcb76"/></svg>VLM Token Lab<small>视觉语言模型实验室</small></div>
+<header><div class="bar"><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#5341ce"/><path d="M7 8h10v9H7zM7 20h10v8H7zM20 20h9v8h-9z" fill="#f4fffc"/><path d="m20 8 9-2 2 9-9 2z" fill="#ffcb76"/></svg>VLM Token Lab<small>视觉语言模型实验室 · R22</small></div>
 <nav id="workspace" aria-label="使用模式"><button id="chatTab" aria-pressed="false">自由对话</button><button id="labTab" aria-pressed="true">压缩实验</button></nav>
 <div class="cluster"><span class="pill">仅本机</span><button class="quiet" id="clear">清空并释放显存</button></div></div></header>
 <main>
@@ -135,7 +135,7 @@ details{padding:17px 22px}footer{font-size:12px;text-align:center}.guide b{color
 <div class="layout">
 <section class="card upload">
 <div class="row"><h2><span class="step">01</span>输入画面</h2><div class="cluster">
-<button id="sample" class="quiet">载入示例</button><button id="actionSample" class="quiet" hidden>多人示例</button><button id="choose"><svg><use href="#up"/></svg><span>选择文件</span></button></div>
+<button id="sample" class="quiet">载入示例</button><button id="actionSample" class="quiet" hidden>多人示例</button><button id="motionSample" class="quiet" hidden>方向示例</button><button id="choose"><svg><use href="#up"/></svg><span>选择文件</span></button></div>
 <input type="file" hidden id="file"></div>
 <div id="preview" class="preview"><img id="photo" hidden alt="已选图片"><video controls muted playsinline preload="metadata" hidden id="movie"></video>
 <button id="blank"><svg><use href="#up"/></svg>选择或拖入文件</button><span id="filetag" hidden></span>
@@ -323,14 +323,14 @@ function install(file,example=false,extra=''){
  el.src=url;el.hidden=false;$('filetag').hidden=false;$('blank').hidden=true;
  txt('filetag',example?'本机示例':'本次上传');
  $('filetag').dataset.extra=extra;
- txt('name',extra?(kind==='image'?'雪场上的人 · GQA':'树叶变色 · TempCompass'):example?(kind==='image'?'桌上的披萨 · GQA':'海上风机 · TempCompass'):file.name);
+ txt('name',extra==='motion'?'绿色小球 · MVBench':extra?(kind==='image'?'雪场上的人 · GQA':'树叶变色 · TempCompass'):example?(kind==='image'?'桌上的披萨 · GQA':'海上风机 · TempCompass'):file.name);
  txt('size',(file.size/1048576).toFixed(2)+' MB');
  $('q').value=example&&!extra?questions[kind][0][1]:'';
  setQuestions(example&&!extra);meter();$('run').disabled=false;
  if(extra){
   $('pairChat').checked=false;
   if(kind==='video')$('sampleMode').value='story';
-  $('ask').value=kind==='image'?'坐着的男人在哪里？':'叶子的颜色是如何变化的？请用一句短话回答。'
+  $('ask').value=extra==='motion'?'画面中的绿色球往哪个方向移动？':kind==='image'?'坐着的男人在哪里？':'叶子的颜色是如何变化的？请用一句短话回答。'
  }
  chatHints(example);chatButtons();
  if(typeof refreshTools==='function')refreshTools()
@@ -553,6 +553,7 @@ $('mode').onchange=()=>{
 };
 $('sample').onclick=()=>loadSample();
 $('actionSample').onclick=()=>loadSample(kind==='image'?'people':'leaves');
+$('motionSample').onclick=()=>loadSample('motion');
 $('choose').onclick=$('blank').onclick=()=>{$('file').value='';$('file').click()};
 $('file').onchange=()=>{if($('file').files.length)install($('file').files[0])};
 for(const id of ['image','video'])$(id).onclick=()=>{if(kind!==id)change(id)};

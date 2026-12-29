@@ -104,6 +104,9 @@
 #evidenceItems.filmstrip button{display:grid;grid-template-columns:1fr auto;align-content:start;gap:4px;padding:5px 5px 8px}
 #evidenceItems.filmstrip img{width:100%;background:#201f36;border-radius:7px;aspect-ratio:16/10;object-fit:contain;grid-column:1/-1}
 #evidenceItems.filmstrip button b{padding-left:3px}
+.trackTile{grid-column:1/-1;display:block;position:relative;overflow:hidden;border-radius:7px}
+#evidenceItems.filmstrip .trackTile img{display:block;aspect-ratio:auto}
+.trackBox{position:absolute;border:2px solid #ffeb65;border-radius:5px;box-shadow:0 0 0 1px #222,0 0 0 300px #1d154733;box-sizing:border-box}
 #evidenceItems.filmstrip button small{padding-right:3px;white-space:nowrap}
 .replyActions{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
 .replyActions button,#backToAsk{font-size:13px;color:#5343c5;padding:6px 0}
