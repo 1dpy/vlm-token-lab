@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import time
 
+import numpy as np
 import torch
 from transformers import StoppingCriteria, StoppingCriteriaList
 
@@ -66,8 +67,12 @@ def run_video(runner, frames, times, question, choices, mode, memo):
     start = tick()
     text = question+(END if choices else "\nAnswer briefly.")
     use_bridge = mode in ("bridge","bridge_only")
-    direct = mode in ("four","four_only")
-    single = mode in ("bridge_only","four_only")
+    method = mode.removesuffix("_only")
+    semantic = method in ("semantic","balance","peak")
+    direct = mode in ("four","four_only") or semantic
+    single = mode.endswith("_only")
+    if semantic and not choices:
+        raise InvalidMedia("跨帧证据融合需要 2 到 4 个选项。")
     if not direct or not single:
         ids, region = runner.prompt(text, times)
     # With temporal reconstruction, only the prompt is shared. Never access
@@ -123,6 +128,43 @@ def run_video(runner, frames, times, question, choices, mode, memo):
         when = tick()
     else:
         pred, when, compressed_logits = answer(runner,short,choices)
+    if semantic:
+        from .semantic import observe, compare
+        from .semantic_encoder import Encoder
+        owner = getattr(runner,"original",runner)
+        cold = getattr(owner,"semantic_encoder",None) is None
+        if cold:
+            owner.semantic_encoder = Encoder()
+        model = owner.semantic_encoder
+        hit = "semantic_images" in memo
+        if not hit:
+            memo["semantic_images"] = model.images(frames)
+        stem,*options = question.splitlines()
+        options = [s[3:].strip() for s in options]
+        evidence = observe(model,memo["semantic_images"],stem,options)
+        evidence_scores,detail = compare(evidence,times,spec.anchors,compressed_logits)
+        fused = evidence_scores["best" if method=="peak" else "fused"]
+        mean = evidence_scores["mean8"]
+        label = lambda s: choices[max(range(len(s)),key=s.__getitem__)]
+        verification = dict(detail,base=pred,base_scores=compressed_logits,average=label(mean),
+                            method=method,peak=label(evidence_scores["best"]),
+                            mean_scores=mean,cache_hit=hit,loaded=cold)
+        if method=="balance":
+            from .balance import read_cycle, combine, use_text
+            cycle,rotations = read_cycle(runner,v,[times[i] for i in spec.anchors],
+                                         stem,options,compressed_logits)
+            enabled = use_text(options)
+            out,idx,_ = combine(cycle,rotations,evidence,times,spec.anchors,enabled)
+            verification.update(cycle=cycle,rotations=rotations,enabled=enabled,
+                                aligned=out["balanced"])
+            compressed_logits,pred = out["final"],choices[idx]
+        else:
+            compressed_logits,pred = fused,label(fused)
+        marks = np.asarray(evidence["matches"])
+        if evidence["pair"]:
+            marks = (marks[:,::2]+marks[:,1::2])/2
+        verification["peaks"] = marks.argmax(0).tolist()
+        when = tick()
     compact_ms = shared + (when-start)*1000
     total = shared + ms(start)
     if direct:
@@ -137,6 +179,8 @@ def run_video(runner, frames, times, question, choices, mode, memo):
         result.update(bridge=spec.metadata(), full_cache_hit=full_hit, compressed_only=single)
     if direct:
         result.update(four=dict(anchors=list(spec.anchors)),full_cache_hit=full_hit,compressed_only=single)
+    if semantic:
+        result.update(semantic=verification,model="SmolVLM2-256M + SigLIP 2 Base")
     return result
 
 

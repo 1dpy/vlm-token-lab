@@ -1,0 +1,43 @@
+{
+  "av": "16.0.1",
+  "code": {
+    "bridge": "4287b41e729bab5921af4b745159bfcdabcb80c1276c8feb93a3f4d7de3ad511",
+    "bridge_eval": "3c44ca64f7c32a8d3fe50616be8e037b4de54cdc4fbe509a77db12d8d5c38740",
+    "bridge_study": "c4a1420ee634e1e0fbe763a6fc7b27798581cd49828a65e77771ad88abb2ec47",
+    "evidence": "43fa185fe2316a9f3f2963a47863e5fe8a142ea5263c620ee8d18d12f08f66c9",
+    "four_live": "caaf00c543d3226d6b9efd63c82cc30e9b90b5a1d22fc536568711104edc6b35",
+    "media": "2f48195583a983725905d469d1a91614b962c044e529b4891a833e8082ea9ad2",
+    "order_probe": "96d577b61015355e62704c81cf1c688bb18814f94b72ab906b7f1666d3ff6dd9",
+    "replay_kernels": "6700e7132d2816a9caaccbf65fc5e29c749b6bb259ce0f7d3cf5312ccd9e8c17",
+    "replay_runner": "e8ec82dd5ee36dba4604fad6ef9a1d2e5a9cc8942d6d61be48c349dee858ef87",
+    "semantic": "ee8165685543372f66a1deb4c4a3b1ba74e53610310202e24b9893ab83f5f93e",
+    "semantic_data": "be048343c7179f0d98e8c977e86126cd52a71224b862363002b638c70d36577f",
+    "semantic_encoder": "d5d6321b623a30501e30b637718fff42e7217081831db08a6f4612c827e05ea5",
+    "semantic_study": "c3e9a18c58443dccc7139b0856e48c6ffae77eecfb405385cc43b0a4eb064f48"
+  },
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "metadata": {
+    "action_localization": "164290bb5f447b6cdff26eb51a2470bcf4ce31f84d092ec4337f7bd4ce558eec",
+    "action_prediction": "15601d39ca8604dbb642149c097f416518f4816b0c0bec57a6202d95f8bdac79",
+    "action_sequence": "d5f8c063a5ae5a433c3fb8ff78a03acbf0513a01928b384ed90a1e044adf230e",
+    "object_interaction": "9624cf2fef5ad4ec882edf955ce1d10c806e71e4e8c6a880fd867b224914302b",
+    "scene_transition": "edab8a7992851061cac170f7e50782961ec21826f99e70ee72ae73a9dafb79f9",
+    "unexpected_action": "76b6f440ccb1ed007c67236c0ec7a39ee7cfbfb04197e9cc4a303b9230ca958b"
+  },
+  "model": "953a8fb775750b9d4ae1f1bb5a58c7cf45826ac94d256b4fabe1efa3bf687004",
+  "protocol": "7809d1107d320f566278983d2bdb756ebfa479d00edafbd6a1375d3f27b7705c",
+  "torch": "2.8.0+cu128",
+  "transformers": "4.56.2",
+  "verifier": {
+    "files": {
+      "config.json": "fe8b5fe6d5734360678fd71c11c21e1ea3364bd8598d34295d9206335973ffd7",
+      "model.safetensors": "612923381c76ec5a9bed335d1c48827e3f2e506ac31b044b63b2031fadee6a0b",
+      "preprocessor_config.json": "9b36b57ebaf20f09bf4c22100ccc21877ea6bfe5aead0c00c59f8af8ccefacfc",
+      "special_tokens_map.json": "baec30ea10906f16adb8c18af7a34023002c1746542612b8b41c9f09e1351351",
+      "tokenizer.json": "cb9140fae3ac5122c972d37adf83e1248471a38147ad76f8215c8872c6fd8322",
+      "tokenizer.model": "61a7b147390c64585d6c3543dd6fc636906c9af3865a5548f27f31aee1d4c8e2",
+      "tokenizer_config.json": "14afe629fe4959b9e0d51e1852b8d9f7ad074f90a1a7125a4fcdd17f06e78fc8"
+    },
+    "model": "google/siglip2-base-patch16-224"
+  }
+}

@@ -101,6 +101,39 @@ class FakeVideo:
         return "A",[1.,0.]
 
 
+def test_verifier_reuses_only_pixels_and_recomputes_option_text(monkeypatch):
+    import time
+    from vlm_lab import semantic_encoder
+    class FakeEncoder:
+        def __init__(self):
+            self.encoded = 0
+
+        def images(self,frames):
+            self.encoded += len(frames)
+            return np.tile([1.,0.],(8,1))
+
+        def texts(self,words):
+            return np.array([[1.,0.] if w=="correct" else [0.,1.] for w in words])
+
+    monkeypatch.setattr(semantic_encoder,"Encoder",FakeEncoder)
+    monkeypatch.setattr(torch.cuda,"reset_peak_memory_stats",lambda:None)
+    monkeypatch.setattr(torch.cuda,"max_memory_allocated",lambda:0)
+    monkeypatch.setattr(studio_engine,"tick",time.perf_counter)
+    engine = studio_engine.Engine()
+    runner = FakeVideo()
+    engine.active,engine.runner = "video",runner
+    def ask(first,second,k="asset"):
+        q = f"Q\nA. {first}\nB. {second}"
+        return engine.predict("video",sample(),list(range(8)),q,"AB","semantic_only",k)
+    initial = ask("incorrect","correct")
+    assert initial["semantic"]["base"]=="A" and initial["compressed"]=="B"
+    assert not initial["semantic"]["cache_hit"] and initial["count"]==176
+    second = ask("correct","incorrect")
+    assert second["semantic"]["cache_hit"] and second["compressed"]=="A"
+    assert not ask("correct","incorrect","other")["semantic"]["cache_hit"]
+    assert runner.semantic_encoder.encoded==16 and runner.calls==[4,4]
+
+
 def test_fast_only_skips_full_pass_and_preserves_cache_boundaries(monkeypatch):
     import time
     monkeypatch.setattr(torch.cuda,"reset_peak_memory_stats",lambda:None)

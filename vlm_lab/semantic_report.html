@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>复杂视频问答 · 实验 24 与 25</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f5;color:#15333a;font:16px/1.75 "Microsoft YaHei",sans-serif}
+main{margin:auto;max-width:1120px;padding:44px 30px 70px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #bdd0cd;padding-bottom:16px}small{color:#486269}header b,.tag{font:700 13px/1.6 Consolas,monospace;letter-spacing:.09em;color:#006456}h1{font-size:clamp(30px,4.6vw,50px);line-height:1.24;margin:32px 0 12px;letter-spacing:-.035em}p{margin:8px 0 16px;max-width:900px;color:#36545a}
+h2{font-size:21px;margin:0 0 12px}button,select{font:inherit;padding:9px 14px;border-radius:10px;border:1px solid #b6c9c6;background:white;color:#15333a;max-width:100%;cursor:pointer}button.on{color:white;background:#006b5e;border-color:#006b5e}
+button:hover{border-color:#006b5e}button:focus-visible,select:focus-visible{outline:3px solid #d59b45}nav,.line,.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}section{background:white;border:1px solid #dce6e4;border-radius:20px;padding:26px;margin:18px 0}
+.line{margin:0 0 20px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.stats div{padding:17px 21px;background:#e0efeb;border-radius:15px}.stats b{display:block;font:700 clamp(24px,4vw,38px)/1.55 Consolas,monospace;color:#005547}.stats div:last-child{background:#e9e9f9}.stats div:last-child b{color:#494092}
+.bar{display:grid;align-items:center;grid-template-columns:168px 1fr 96px;gap:14px;margin:8px 0}.bar span{text-align:right;font:16px Consolas,monospace}.bar i{background:#eaf0ef;height:12px;border-radius:8px;overflow:hidden}.bar i b{display:block;height:100%;background:#168777;border-radius:8px}.bar.active i b{background:#6555b6}.bar.active{font-weight:bold;color:#494092}
+#answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(123px,1fr));gap:9px;margin:17px 0}#answers div{background:#ecf7f3;border-radius:10px;padding:10px;text-align:center;color:#076151;font-size:14px}#answers b{display:block;font:700 24px/1.5 Consolas,monospace}#answers .bad{color:#954320;background:#fcf0e8}.frames{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}.frames span{border-radius:8px;background:#edf0f0;text-align:center;font:15px/2.4 Consolas,monospace}.frames .keep{background:#d4ece7;color:#00594d;font-weight:bold}
+details{margin:18px 0}summary{font-weight:700;cursor:pointer}#case{overflow-wrap:anywhere}#badge{margin-left:auto;font-size:14px}.note{border-left:3px solid #c6a14e;padding:0 15px;color:#605438}
+@media(max-width:700px){main{padding:20px 14px}header{flex-wrap:wrap}section{padding:16px}.stats{grid-template-columns:1fr;gap:7px}.stats div{padding:10px 15px;display:flex;align-items:center;justify-content:space-between}.bar{grid-template-columns:115px 1fr 62px;gap:6px;font-size:14px}.bar span{font-size:14px}button,select{font-size:14px;padding:8px}#badge{margin-left:0}.frames{grid-template-columns:repeat(4,1fr)}}
+</style>
+<main>
+<header><b>VLM TOKEN LAB　/　25</b><small>MVBench　·　视频选择题　·　逐题复核</small></header>
+<h1>画面看得更多，回答会更准吗？</h1>
+<p>先看四帧初答，再给每个选项寻找画面证据。两轮实验分别检验跨帧融合和选项换序，样本、题型与方法都不同，准确率分开计算。</p>
+<nav><button id="first" class="on">R24　复杂场景 · 542 题</button><button id="second">R25　状态变化 · 200 题</button></nav>
+<section>
+<div class="line"><select id="task" aria-label="任务"></select><select id="ref" aria-label="对照"></select><span>对比</span><select id="target" aria-label="方法"></select></div>
+<div class="stats"><div><small id="refName"></small><b id="before"></b></div><div><small id="newName"></small><b id="after"></b></div><div><small>准确率差 · 百分点</small><b id="diff"></b></div></div>
+<p id="changes"></p><div id="bars"></div><p class="note" id="finding"></p>
+</section>
+<section>
+<h2>逐题查看改对和改错的情况</h2>
+<div class="row"><select id="filter" aria-label="筛选"><option>全部</option><option>改对</option><option>改错</option><option>都答错</option><option>都答对</option></select><select id="pick" aria-label="原始题号"></select><button id="next">下一题 →</button><small id="badge"></small></div>
+<div id="detail"><p id="case"></p><div id="answers"></div><div id="frames" class="frames"></div><p id="why"></p><small>时间单位为秒，绿色为主模型选择的四帧。编号从原始标注的第 0 条开始，字母按原选项顺序显示。这里只提供数值，不包含原视频和题面。</small></div>
+</section>
+<details open><summary>如何解释结果</summary>
+<p>R24 的主模型从 4 × 64 个位置中保留 176 个。核对选项时，SigLIP 2 还要单独处理八帧。对每个选项而言，均值看整段，峰值找最匹配的一帧。加权方案让相似帧分摊权重，并在选项明确给出起止状态时比较正反顺序。</p>
+<p>四帧初答到加权方案多答对 99 题，按来源组重采样的准确率差为 +18.27 个百分点，95% 区间为 [13.41, 23.19]。加权相对均值只多答对 2 题，区间为 [−2.16, 3.02]。同样选区去掉局部格子融合，初答净变化为零。匹配模型和跨帧加权的贡献要分开看。</p>
+<p>16 段视频轮换计时，各段先取四轮中位数，再取跨段中位数。初答约 165 毫秒，加权约 394 毫秒。两者均已预热，不含视频解码。顺序校准还需要多次回答，不能直接套用这里的耗时。</p>
+<p id="stateNote"></p>
+<p class="note">按答案文字复核后发现，49 道水温相关题中，校准与核对每次都选中同一句话，只答对 9 题。倒排选项能检验字母偏好，却无法排除模型对某段答案文字的固定偏好。实验台将顺序校准保留为对照。</p></details>
+<small>本地报告　·　无需联网和模型权重　·　数据与复算方式见源码包 docs/25-results.md</small>
+</main>
+<script>
+const rows=/*ROWS*/[], $=id=>document.getElementById(id), text=(k,v)=>$(k).textContent=v;
+const names={four:'四帧初答',full:'八帧全量',single8:'问题匹配单帧',mean8:'八帧均值',best:'逐项峰值',fused:'跨帧加权',reverse:'反转证据顺序',fused_drop:'加权去局部融合',plain_average:'八帧均值',plain_peak:'逐项峰值',r24:'R24 跨帧加权',balanced:'只做顺序校准',final:'校准与证据核对'};
+let study,keys,selected,subset;
+const ok=(r,k)=>r.predictions[k]===r.gold;
+const count=k=>selected.filter(r=>ok(r,k)).length;
+const kind=r=>ok(r,$('ref').value)?(ok(r,$('target').value)?'都答对':'改错'):(ok(r,$('target').value)?'改对':'都答错');
+function start(version){
+ study=rows.filter(r=>r.stage===version);keys=Object.keys(study[0].predictions);
+ $('first').classList.toggle('on',version==='R24');$('second').classList.toggle('on',version==='R25');
+ $('task').replaceChildren(...['全部任务',...new Set(study.map(r=>r.task))].map(t=>new Option(t,t)));
+ for(const id of ['ref','target'])$(id).replaceChildren(...keys.map(k=>new Option(names[k],k)));
+ $('target').value=version==='R24'?'fused':'final';$('ref').value=version==='R24'?'four':'r24';$('filter').selectedIndex=0;update()
+}
+function update(){
+ selected=study.filter(r=>!$('task').selectedIndex||$('task').value===r.task);
+ const n=selected.length,a=$('ref').value,b=$('target').value,pct=k=>(100*count(k)/n).toFixed(2)+'%';
+ text('refName',names[a]);text('newName',names[b]);text('before',pct(a));text('after',pct(b));
+ text('diff',(count(b)>count(a)?'+':'')+(100*(count(b)-count(a))/n).toFixed(2));
+ text('changes',n+' 题中，改对 '+selected.filter(r=>kind(r)==='改对').length+' 题，改错 '+selected.filter(r=>kind(r)==='改错').length+' 题。下图显示每种方法答对的题数。');
+ $('bars').replaceChildren(...keys.map(k=>{
+ const d=document.createElement('div'),t=document.createElement('i'),s=document.createElement('b'),v=document.createElement('span');
+ d.className='bar'+(k===b?' active':'');s.style.width=pct(k);t.append(s);v.textContent=count(k)+'/'+n;
+ d.append(names[k],t,v);return d}));
+ text('finding',study[0].stage==='R24'?'本轮场景切换答对比例最高。可切换到动作先后或意外动作，单独查看各方法的表现。':'同一批状态变化题换一种选项顺序后，准确率和稳定性要分开看。这里展示原排列下的答案。');
+ filter()
+}
+function filter(){
+ subset=selected.filter(r=>!$('filter').selectedIndex||kind(r)===$('filter').value);
+ $('pick').replaceChildren(...subset.map((r,i)=>new Option(r.task+' · '+r.idx,i)));
+ $('detail').hidden=$('pick').disabled=$('next').disabled=!subset.length;
+ text('badge',subset.length+' 条记录');show()
+}
+function show(){
+ const r=subset[$('pick').selectedIndex];if(!r)return;
+ text('case','标准选项 '+r.gold+'　·　'+kind(r)+'　·　视频摘要 '+r.sha);
+ $('answers').replaceChildren(...keys.map(k=>{const d=document.createElement('div'),b=document.createElement('b');d.className=ok(r,k)?'':'bad';b.textContent=r.predictions[k]+(ok(r,k)?' ✓':' ×');d.append(names[k],b);return d}));
+ $('frames').replaceChildren(...r.times.map((t,i)=>{const f=document.createElement('span');f.textContent=t.toFixed(2);f.className=r.anchors.includes(i)?'keep':'';return f}));
+ text('why',r.stage==='R25'?(r.enabled?'轮换后按选项文字核对画面。':'简短判断题只用顺序校准。'):(r.cut?'在第 '+r.cut+' 帧后切分，分别核对变化前后。':'逐项汇总八帧的视觉匹配结果。'))
+}
+$('first').onclick=()=>start('R24');$('second').onclick=()=>start('R25');
+for(const id of ['task','ref','target'])$(id).onchange=update;
+$('filter').onchange=filter;$('pick').onchange=show;$('next').onclick=()=>{$('pick').selectedIndex=($('pick').selectedIndex+1)%subset.length;show()};
+text('stateNote','__STATE_NOTE__');start('R24')
+</script></html>

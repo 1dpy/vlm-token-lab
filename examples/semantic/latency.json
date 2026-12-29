@@ -1,0 +1,354 @@
+[
+  {
+    "idx": 1,
+    "rounds": [
+      {
+        "four": 143.569,
+        "semantic": 373.85
+      },
+      {
+        "four": 141.935,
+        "semantic": 357.745
+      },
+      {
+        "four": 140.243,
+        "semantic": 352.107
+      },
+      {
+        "four": 140.028,
+        "semantic": 351.915
+      }
+    ],
+    "task": "action_sequence"
+  },
+  {
+    "idx": 2,
+    "rounds": [
+      {
+        "four": 166.89,
+        "semantic": 384.747
+      },
+      {
+        "four": 156.188,
+        "semantic": 380.06
+      },
+      {
+        "four": 153.831,
+        "semantic": 375.562
+      },
+      {
+        "four": 140.344,
+        "semantic": 359.38
+      }
+    ],
+    "task": "action_sequence"
+  },
+  {
+    "idx": 3,
+    "rounds": [
+      {
+        "four": 170.735,
+        "semantic": 403.652
+      },
+      {
+        "four": 152.041,
+        "semantic": 408.53
+      },
+      {
+        "four": 153.267,
+        "semantic": 373.776
+      },
+      {
+        "four": 151.965,
+        "semantic": 371.035
+      }
+    ],
+    "task": "action_sequence"
+  },
+  {
+    "idx": 5,
+    "rounds": [
+      {
+        "four": 161.191,
+        "semantic": 386.803
+      },
+      {
+        "four": 158.288,
+        "semantic": 274.347
+      },
+      {
+        "four": 142.689,
+        "semantic": 331.863
+      },
+      {
+        "four": 141.973,
+        "semantic": 357.644
+      }
+    ],
+    "task": "action_sequence"
+  },
+  {
+    "idx": 0,
+    "rounds": [
+      {
+        "four": 169.086,
+        "semantic": 399.107
+      },
+      {
+        "four": 174.488,
+        "semantic": 395.131
+      },
+      {
+        "four": 171.97,
+        "semantic": 390.624
+      },
+      {
+        "four": 153.648,
+        "semantic": 372.734
+      }
+    ],
+    "task": "action_prediction"
+  },
+  {
+    "idx": 1,
+    "rounds": [
+      {
+        "four": 142.356,
+        "semantic": 366.225
+      },
+      {
+        "four": 143.298,
+        "semantic": 353.236
+      },
+      {
+        "four": 141.452,
+        "semantic": 364.312
+      },
+      {
+        "four": 139.337,
+        "semantic": 366.789
+      }
+    ],
+    "task": "action_prediction"
+  },
+  {
+    "idx": 2,
+    "rounds": [
+      {
+        "four": 148.543,
+        "semantic": 355.121
+      },
+      {
+        "four": 145.065,
+        "semantic": 362.152
+      },
+      {
+        "four": 139.12,
+        "semantic": 359.599
+      },
+      {
+        "four": 152.135,
+        "semantic": 348.075
+      }
+    ],
+    "task": "action_prediction"
+  },
+  {
+    "idx": 3,
+    "rounds": [
+      {
+        "four": 168.464,
+        "semantic": 392.159
+      },
+      {
+        "four": 161.093,
+        "semantic": 394.264
+      },
+      {
+        "four": 160.349,
+        "semantic": 392.641
+      },
+      {
+        "four": 156.816,
+        "semantic": 364.245
+      }
+    ],
+    "task": "action_prediction"
+  },
+  {
+    "idx": 0,
+    "rounds": [
+      {
+        "four": 262.476,
+        "semantic": 622.472
+      },
+      {
+        "four": 318.045,
+        "semantic": 615.996
+      },
+      {
+        "four": 312.733,
+        "semantic": 676.826
+      },
+      {
+        "four": 289.614,
+        "semantic": 654.354
+      }
+    ],
+    "task": "unexpected_action"
+  },
+  {
+    "idx": 1,
+    "rounds": [
+      {
+        "four": 278.399,
+        "semantic": 620.381
+      },
+      {
+        "four": 276.327,
+        "semantic": 639.319
+      },
+      {
+        "four": 333.5,
+        "semantic": 709.467
+      },
+      {
+        "four": 298.213,
+        "semantic": 627.621
+      }
+    ],
+    "task": "unexpected_action"
+  },
+  {
+    "idx": 2,
+    "rounds": [
+      {
+        "four": 221.874,
+        "semantic": 532.857
+      },
+      {
+        "four": 219.936,
+        "semantic": 530.252
+      },
+      {
+        "four": 201.15,
+        "semantic": 505.636
+      },
+      {
+        "four": 197.98,
+        "semantic": 514.492
+      }
+    ],
+    "task": "unexpected_action"
+  },
+  {
+    "idx": 3,
+    "rounds": [
+      {
+        "four": 257.807,
+        "semantic": 580.018
+      },
+      {
+        "four": 267.09,
+        "semantic": 584.563
+      },
+      {
+        "four": 234.264,
+        "semantic": 584.059
+      },
+      {
+        "four": 264.922,
+        "semantic": 581.483
+      }
+    ],
+    "task": "unexpected_action"
+  },
+  {
+    "idx": 0,
+    "rounds": [
+      {
+        "four": 187.973,
+        "semantic": 431.6
+      },
+      {
+        "four": 169.85,
+        "semantic": 414.244
+      },
+      {
+        "four": 170.617,
+        "semantic": 404.408
+      },
+      {
+        "four": 166.779,
+        "semantic": 416.014
+      }
+    ],
+    "task": "scene_transition"
+  },
+  {
+    "idx": 1,
+    "rounds": [
+      {
+        "four": 156.414,
+        "semantic": 392.507
+      },
+      {
+        "four": 155.955,
+        "semantic": 396.707
+      },
+      {
+        "four": 162.014,
+        "semantic": 395.069
+      },
+      {
+        "four": 178.672,
+        "semantic": 434.528
+      }
+    ],
+    "task": "scene_transition"
+  },
+  {
+    "idx": 2,
+    "rounds": [
+      {
+        "four": 172.447,
+        "semantic": 423.892
+      },
+      {
+        "four": 170.166,
+        "semantic": 421.417
+      },
+      {
+        "four": 162.371,
+        "semantic": 425.502
+      },
+      {
+        "four": 170.517,
+        "semantic": 408.411
+      }
+    ],
+    "task": "scene_transition"
+  },
+  {
+    "idx": 3,
+    "rounds": [
+      {
+        "four": 175.852,
+        "semantic": 433.759
+      },
+      {
+        "four": 182.895,
+        "semantic": 424.488
+      },
+      {
+        "four": 181.325,
+        "semantic": 421.788
+      },
+      {
+        "four": 179.872,
+        "semantic": 467.412
+      }
+    ],
+    "task": "scene_transition"
+  }
+]
