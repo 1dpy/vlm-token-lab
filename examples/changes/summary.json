@@ -1,0 +1,1347 @@
+{
+  "dev": {
+    "light": {
+      "n": 67,
+      "positive": 41,
+      "recall": [
+        0.7692307692307693,
+        0.7560975609756098
+      ],
+      "balanced": 0.7626641651031896,
+      "enabled": true
+    },
+    "device": {
+      "n": 61,
+      "positive": 39,
+      "recall": [
+        0.5,
+        0.46153846153846156
+      ],
+      "balanced": 0.4807692307692308,
+      "enabled": false
+    }
+  },
+  "all": {
+    "n": 379,
+    "clips": 256,
+    "correct": {
+      "full": 149,
+      "four": 146,
+      "legacy": 127,
+      "peak": 130,
+      "proposal": 183,
+      "no_track": 155,
+      "guarded": 172
+    },
+    "group_pct": {
+      "full": 43.359,
+      "four": 42.448,
+      "legacy": 35.547,
+      "peak": 36.784,
+      "proposal": 49.87,
+      "no_track": 45.964,
+      "guarded": 48.177
+    },
+    "fixed": {
+      "full": 8,
+      "four": 0,
+      "legacy": 55,
+      "peak": 60,
+      "proposal": 62,
+      "no_track": 16,
+      "guarded": 36
+    },
+    "lost": {
+      "full": 5,
+      "four": 0,
+      "legacy": 74,
+      "peak": 76,
+      "proposal": 25,
+      "no_track": 7,
+      "guarded": 10
+    },
+    "changed": {
+      "full": 18,
+      "four": 0,
+      "legacy": 200,
+      "peak": 202,
+      "proposal": 106,
+      "no_track": 25,
+      "guarded": 52
+    },
+    "guarded_delta": {
+      "full": {
+        "pp": 6.069,
+        "ci": [
+          1.956,
+          10.101
+        ]
+      },
+      "four": {
+        "pp": 6.86,
+        "ci": [
+          3.047,
+          10.656
+        ]
+      },
+      "legacy": {
+        "pp": 11.873,
+        "ci": [
+          6.219,
+          17.534
+        ]
+      },
+      "peak": {
+        "pp": 11.082,
+        "ci": [
+          5.163,
+          16.986
+        ]
+      },
+      "proposal": {
+        "pp": -2.902,
+        "ci": [
+          -6.667,
+          0.779
+        ]
+      },
+      "no_track": {
+        "pp": 4.485,
+        "ci": [
+          1.609,
+          7.519
+        ]
+      },
+      "guarded": {
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "avoided_per_100_ci": [
+      13.158,
+      20.802
+    ],
+    "reason": {
+      "change": 40,
+      "unsupported": 175,
+      "cause": 8,
+      "uncertain": 14,
+      "unreliable": 62,
+      "agreement": 57,
+      "conflict": 23
+    }
+  },
+  "state": {
+    "n": 251,
+    "clips": 128,
+    "correct": {
+      "full": 86,
+      "four": 83,
+      "legacy": 61,
+      "peak": 61,
+      "proposal": 110,
+      "no_track": 83,
+      "guarded": 100
+    },
+    "group_pct": {
+      "full": 37.5,
+      "four": 35.677,
+      "legacy": 19.531,
+      "peak": 19.661,
+      "proposal": 42.708,
+      "no_track": 35.677,
+      "guarded": 40.104
+    },
+    "fixed": {
+      "full": 6,
+      "four": 0,
+      "legacy": 30,
+      "peak": 33,
+      "proposal": 42,
+      "no_track": 0,
+      "guarded": 20
+    },
+    "lost": {
+      "full": 3,
+      "four": 0,
+      "legacy": 52,
+      "peak": 55,
+      "proposal": 15,
+      "no_track": 0,
+      "guarded": 3
+    },
+    "changed": {
+      "full": 11,
+      "four": 0,
+      "legacy": 141,
+      "peak": 144,
+      "proposal": 72,
+      "no_track": 0,
+      "guarded": 27
+    },
+    "guarded_delta": {
+      "full": {
+        "pp": 5.578,
+        "ci": [
+          0.781,
+          10.744
+        ]
+      },
+      "four": {
+        "pp": 6.773,
+        "ci": [
+          2.479,
+          11.305
+        ]
+      },
+      "legacy": {
+        "pp": 15.538,
+        "ci": [
+          7.752,
+          23.293
+        ]
+      },
+      "peak": {
+        "pp": 15.538,
+        "ci": [
+          7.317,
+          23.716
+        ]
+      },
+      "proposal": {
+        "pp": -3.984,
+        "ci": [
+          -9.127,
+          1.181
+        ]
+      },
+      "no_track": {
+        "pp": 6.773,
+        "ci": [
+          2.479,
+          11.305
+        ]
+      },
+      "guarded": {
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "avoided_per_100_ci": [
+      14.516,
+      24.79
+    ],
+    "reason": {
+      "change": 40,
+      "unsupported": 127,
+      "cause": 8,
+      "uncertain": 14,
+      "unreliable": 62
+    }
+  },
+  "transfer": {
+    "n": 128,
+    "clips": 128,
+    "correct": {
+      "full": 63,
+      "four": 63,
+      "legacy": 66,
+      "peak": 69,
+      "proposal": 73,
+      "no_track": 72,
+      "guarded": 72
+    },
+    "group_pct": {
+      "full": 49.219,
+      "four": 49.219,
+      "legacy": 51.562,
+      "peak": 53.906,
+      "proposal": 57.031,
+      "no_track": 56.25,
+      "guarded": 56.25
+    },
+    "fixed": {
+      "full": 2,
+      "four": 0,
+      "legacy": 25,
+      "peak": 27,
+      "proposal": 20,
+      "no_track": 16,
+      "guarded": 16
+    },
+    "lost": {
+      "full": 2,
+      "four": 0,
+      "legacy": 22,
+      "peak": 21,
+      "proposal": 10,
+      "no_track": 7,
+      "guarded": 7
+    },
+    "changed": {
+      "full": 7,
+      "four": 0,
+      "legacy": 59,
+      "peak": 58,
+      "proposal": 34,
+      "no_track": 25,
+      "guarded": 25
+    },
+    "guarded_delta": {
+      "full": {
+        "pp": 7.031,
+        "ci": [
+          0.0,
+          14.062
+        ]
+      },
+      "four": {
+        "pp": 7.031,
+        "ci": [
+          0.0,
+          14.062
+        ]
+      },
+      "legacy": {
+        "pp": 4.688,
+        "ci": [
+          -2.344,
+          11.719
+        ]
+      },
+      "peak": {
+        "pp": 2.344,
+        "ci": [
+          -5.469,
+          10.156
+        ]
+      },
+      "proposal": {
+        "pp": -0.781,
+        "ci": [
+          -4.688,
+          3.125
+        ]
+      },
+      "no_track": {
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "guarded": {
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "avoided_per_100_ci": [
+      6.25,
+      17.188
+    ],
+    "reason": {
+      "agreement": 57,
+      "unsupported": 48,
+      "conflict": 23
+    }
+  },
+  "speed": {
+    "ms": {
+      "four": 148.038,
+      "semantic": 360.16,
+      "guarded": 210.646
+    },
+    "per_video": [
+      [
+        152.419,
+        359.706,
+        205.319
+      ],
+      [
+        151.186,
+        378.707,
+        219.599
+      ],
+      [
+        150.454,
+        377.735,
+        214.45
+      ],
+      [
+        153.413,
+        369.582,
+        215.426
+      ],
+      [
+        148.115,
+        342.637,
+        149.228
+      ],
+      [
+        150.232,
+        359.022,
+        146.121
+      ],
+      [
+        147.961,
+        362.009,
+        149.639
+      ],
+      [
+        143.577,
+        354.805,
+        133.926
+      ],
+      [
+        144.502,
+        350.73,
+        306.441
+      ],
+      [
+        147.71,
+        362.261,
+        147.912
+      ],
+      [
+        147.467,
+        360.613,
+        157.323
+      ],
+      [
+        208.674,
+        413.426,
+        206.842
+      ],
+      [
+        145.238,
+        359.108,
+        289.804
+      ],
+      [
+        144.997,
+        362.729,
+        311.577
+      ],
+      [
+        149.095,
+        328.153,
+        302.988
+      ],
+      [
+        145.887,
+        338.337,
+        305.737
+      ]
+    ],
+    "paired_saving": 43.07,
+    "faster": 16
+  },
+  "lamp_diagnostic": {
+    "n": 32,
+    "always_on": 22,
+    "correct": {
+      "full": 9,
+      "four": 9,
+      "legacy": 11,
+      "peak": 11,
+      "proposal": 22,
+      "no_track": 9,
+      "guarded": 18
+    }
+  },
+  "posthoc": {
+    "constant_on": {
+      "correct": 108,
+      "lost": 7,
+      "fixed": 32
+    },
+    "shuffle": {
+      "actual": 41,
+      "mean": 36.7685,
+      "n": 10000,
+      "interval": [
+        30.0,
+        44.0
+      ],
+      "at_least": 1606
+    }
+  },
+  "groups": {
+    "lighting device": {
+      "n": 93,
+      "clips": 32,
+      "correct": {
+        "full": 25,
+        "four": 24,
+        "legacy": 29,
+        "peak": 29,
+        "proposal": 48,
+        "no_track": 24,
+        "guarded": 41
+      },
+      "group_pct": {
+        "full": 28.125,
+        "four": 27.083,
+        "legacy": 32.292,
+        "peak": 32.812,
+        "proposal": 52.083,
+        "no_track": 27.083,
+        "guarded": 44.792
+      },
+      "fixed": {
+        "full": 1,
+        "four": 0,
+        "legacy": 15,
+        "peak": 17,
+        "proposal": 29,
+        "no_track": 0,
+        "guarded": 20
+      },
+      "lost": {
+        "full": 0,
+        "four": 0,
+        "legacy": 10,
+        "peak": 12,
+        "proposal": 5,
+        "no_track": 0,
+        "guarded": 3
+      },
+      "changed": {
+        "full": 1,
+        "four": 0,
+        "legacy": 49,
+        "peak": 51,
+        "proposal": 40,
+        "no_track": 0,
+        "guarded": 27
+      },
+      "guarded_delta": {
+        "full": {
+          "pp": 17.204,
+          "ci": [
+            6.383,
+            28.261
+          ]
+        },
+        "four": {
+          "pp": 18.28,
+          "ci": [
+            7.778,
+            29.032
+          ]
+        },
+        "legacy": {
+          "pp": 12.903,
+          "ci": [
+            -2.105,
+            26.884
+          ]
+        },
+        "peak": {
+          "pp": 12.903,
+          "ci": [
+            -3.297,
+            28.421
+          ]
+        },
+        "proposal": {
+          "pp": -7.527,
+          "ci": [
+            -16.304,
+            0.0
+          ]
+        },
+        "no_track": {
+          "pp": 18.28,
+          "ci": [
+            7.778,
+            29.032
+          ]
+        },
+        "guarded": {
+          "pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "avoided_per_100_ci": [
+        1.075,
+        13.83
+      ],
+      "reason": {
+        "change": 40,
+        "unsupported": 31,
+        "cause": 8,
+        "uncertain": 14
+      }
+    },
+    "electric device": {
+      "n": 94,
+      "clips": 32,
+      "correct": {
+        "full": 33,
+        "four": 33,
+        "legacy": 26,
+        "peak": 26,
+        "proposal": 36,
+        "no_track": 33,
+        "guarded": 33
+      },
+      "group_pct": {
+        "full": 34.375,
+        "four": 34.375,
+        "legacy": 27.083,
+        "peak": 27.083,
+        "proposal": 37.5,
+        "no_track": 34.375,
+        "guarded": 34.375
+      },
+      "fixed": {
+        "full": 0,
+        "four": 0,
+        "legacy": 13,
+        "peak": 14,
+        "proposal": 13,
+        "no_track": 0,
+        "guarded": 0
+      },
+      "lost": {
+        "full": 0,
+        "four": 0,
+        "legacy": 20,
+        "peak": 21,
+        "proposal": 10,
+        "no_track": 0,
+        "guarded": 0
+      },
+      "changed": {
+        "full": 0,
+        "four": 0,
+        "legacy": 51,
+        "peak": 52,
+        "proposal": 32,
+        "no_track": 0,
+        "guarded": 0
+      },
+      "guarded_delta": {
+        "full": {
+          "pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "four": {
+          "pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "legacy": {
+          "pp": 7.447,
+          "ci": [
+            -3.261,
+            18.085
+          ]
+        },
+        "peak": {
+          "pp": 7.447,
+          "ci": [
+            -3.191,
+            18.085
+          ]
+        },
+        "proposal": {
+          "pp": -3.191,
+          "ci": [
+            -14.894,
+            7.609
+          ]
+        },
+        "no_track": {
+          "pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "guarded": {
+          "pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "avoided_per_100_ci": [
+        13.83,
+        28.723
+      ],
+      "reason": {
+        "unreliable": 62,
+        "unsupported": 32
+      }
+    },
+    "water": {
+      "n": 32,
+      "clips": 32,
+      "correct": {
+        "full": 16,
+        "four": 15,
+        "legacy": 6,
+        "peak": 6,
+        "proposal": 15,
+        "no_track": 15,
+        "guarded": 15
+      },
+      "group_pct": {
+        "full": 50.0,
+        "four": 46.875,
+        "legacy": 18.75,
+        "peak": 18.75,
+        "proposal": 46.875,
+        "no_track": 46.875,
+        "guarded": 46.875
+      },
+      "fixed": {
+        "full": 2,
+        "four": 0,
+        "legacy": 2,
+        "peak": 2,
+        "proposal": 0,
+        "no_track": 0,
+        "guarded": 0
+      },
+      "lost": {
+        "full": 1,
+        "four": 0,
+        "legacy": 11,
+        "peak": 11,
+        "proposal": 0,
+        "no_track": 0,
+        "guarded": 0
+      },
+      "changed": {
+        "full": 3,
+        "four": 0,
+        "legacy": 20,
+        "peak": 20,
+        "proposal": 0,
+        "no_track": 0,
+        "guarded": 0
+      },
+      "guarded_delta": {
+        "full": {
+          "pp": -3.125,
+          "ci": [
+            -15.625,
+            6.25
+          ]
+        },
+        "four": {
+          "pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "legacy": {
+          "pp": 28.125,
+          "ci": [
+            9.375,
+            46.875
+          ]
+        },
+        "peak": {
+          "pp": 28.125,
+          "ci": [
+            9.375,
+            46.875
+          ]
+        },
+        "proposal": {
+          "pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "no_track": {
+          "pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "guarded": {
+          "pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "avoided_per_100_ci": [
+        18.75,
+        50.0
+      ],
+      "reason": {
+        "unsupported": 32
+      }
+    },
+    "bag": {
+      "n": 32,
+      "clips": 32,
+      "correct": {
+        "full": 12,
+        "four": 11,
+        "legacy": 0,
+        "peak": 0,
+        "proposal": 11,
+        "no_track": 11,
+        "guarded": 11
+      },
+      "group_pct": {
+        "full": 37.5,
+        "four": 34.375,
+        "legacy": 0.0,
+        "peak": 0.0,
+        "proposal": 34.375,
+        "no_track": 34.375,
+        "guarded": 34.375
+      },
+      "fixed": {
+        "full": 3,
+        "four": 0,
+        "legacy": 0,
+        "peak": 0,
+        "proposal": 0,
+        "no_track": 0,
+        "guarded": 0
+      },
+      "lost": {
+        "full": 2,
+        "four": 0,
+        "legacy": 11,
+        "peak": 11,
+        "proposal": 0,
+        "no_track": 0,
+        "guarded": 0
+      },
+      "changed": {
+        "full": 7,
+        "four": 0,
+        "legacy": 21,
+        "peak": 21,
+        "proposal": 0,
+        "no_track": 0,
+        "guarded": 0
+      },
+      "guarded_delta": {
+        "full": {
+          "pp": -3.125,
+          "ci": [
+            -15.625,
+            9.375
+          ]
+        },
+        "four": {
+          "pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "legacy": {
+          "pp": 34.375,
+          "ci": [
+            18.75,
+            53.125
+          ]
+        },
+        "peak": {
+          "pp": 34.375,
+          "ci": [
+            18.75,
+            53.125
+          ]
+        },
+        "proposal": {
+          "pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "no_track": {
+          "pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "guarded": {
+          "pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "avoided_per_100_ci": [
+        18.75,
+        53.125
+      ],
+      "reason": {
+        "unsupported": 32
+      }
+    },
+    "change detection": {
+      "n": 32,
+      "clips": 32,
+      "correct": {
+        "full": 15,
+        "four": 16,
+        "legacy": 16,
+        "peak": 17,
+        "proposal": 17,
+        "no_track": 17,
+        "guarded": 17
+      },
+      "group_pct": {
+        "full": 46.875,
+        "four": 50.0,
+        "legacy": 50.0,
+        "peak": 53.125,
+        "proposal": 53.125,
+        "no_track": 53.125,
+        "guarded": 53.125
+      },
+      "fixed": {
+        "full": 0,
+        "four": 0,
+        "legacy": 7,
+        "peak": 9,
+        "proposal": 5,
+        "no_track": 3,
+        "guarded": 3
+      },
+      "lost": {
+        "full": 1,
+        "four": 0,
+        "legacy": 7,
+        "peak": 8,
+        "proposal": 4,
+        "no_track": 2,
+        "guarded": 2
+      },
+      "changed": {
+        "full": 1,
+        "four": 0,
+        "legacy": 16,
+        "peak": 19,
+        "proposal": 11,
+        "no_track": 6,
+        "guarded": 6
+      },
+      "guarded_delta": {
+        "full": {
+          "pp": 6.25,
+          "ci": [
+            -6.25,
+            18.75
+          ]
+        },
+        "four": {
+          "pp": 3.125,
+          "ci": [
+            -9.375,
+            15.625
+          ]
+        },
+        "legacy": {
+          "pp": 3.125,
+          "ci": [
+            -15.625,
+            21.875
+          ]
+        },
+        "peak": {
+          "pp": 0.0,
+          "ci": [
+            -21.875,
+            21.875
+          ]
+        },
+        "proposal": {
+          "pp": 0.0,
+          "ci": [
+            -12.5,
+            12.5
+          ]
+        },
+        "no_track": {
+          "pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "guarded": {
+          "pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "avoided_per_100_ci": [
+        3.125,
+        28.125
+      ],
+      "reason": {
+        "agreement": 10,
+        "unsupported": 15,
+        "conflict": 7
+      }
+    },
+    "task completion": {
+      "n": 32,
+      "clips": 32,
+      "correct": {
+        "full": 8,
+        "four": 9,
+        "legacy": 8,
+        "peak": 7,
+        "proposal": 9,
+        "no_track": 9,
+        "guarded": 9
+      },
+      "group_pct": {
+        "full": 25.0,
+        "four": 28.125,
+        "legacy": 25.0,
+        "peak": 21.875,
+        "proposal": 28.125,
+        "no_track": 28.125,
+        "guarded": 28.125
+      },
+      "fixed": {
+        "full": 0,
+        "four": 0,
+        "legacy": 4,
+        "peak": 3,
+        "proposal": 0,
+        "no_track": 0,
+        "guarded": 0
+      },
+      "lost": {
+        "full": 1,
+        "four": 0,
+        "legacy": 5,
+        "peak": 5,
+        "proposal": 0,
+        "no_track": 0,
+        "guarded": 0
+      },
+      "changed": {
+        "full": 2,
+        "four": 0,
+        "legacy": 16,
+        "peak": 14,
+        "proposal": 0,
+        "no_track": 0,
+        "guarded": 0
+      },
+      "guarded_delta": {
+        "full": {
+          "pp": 3.125,
+          "ci": [
+            0.0,
+            9.375
+          ]
+        },
+        "four": {
+          "pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "legacy": {
+          "pp": 3.125,
+          "ci": [
+            -15.625,
+            21.875
+          ]
+        },
+        "peak": {
+          "pp": 6.25,
+          "ci": [
+            -12.5,
+            25.0
+          ]
+        },
+        "proposal": {
+          "pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "no_track": {
+          "pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "guarded": {
+          "pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "avoided_per_100_ci": [
+        3.125,
+        28.125
+      ],
+      "reason": {
+        "unsupported": 26,
+        "agreement": 5,
+        "conflict": 1
+      }
+    },
+    "action recognition": {
+      "n": 32,
+      "clips": 32,
+      "correct": {
+        "full": 19,
+        "four": 17,
+        "legacy": 21,
+        "peak": 21,
+        "proposal": 23,
+        "no_track": 23,
+        "guarded": 23
+      },
+      "group_pct": {
+        "full": 59.375,
+        "four": 53.125,
+        "legacy": 65.625,
+        "peak": 65.625,
+        "proposal": 71.875,
+        "no_track": 71.875,
+        "guarded": 71.875
+      },
+      "fixed": {
+        "full": 2,
+        "four": 0,
+        "legacy": 7,
+        "peak": 7,
+        "proposal": 7,
+        "no_track": 6,
+        "guarded": 6
+      },
+      "lost": {
+        "full": 0,
+        "four": 0,
+        "legacy": 3,
+        "peak": 3,
+        "proposal": 1,
+        "no_track": 0,
+        "guarded": 0
+      },
+      "changed": {
+        "full": 3,
+        "four": 0,
+        "legacy": 11,
+        "peak": 11,
+        "proposal": 9,
+        "no_track": 6,
+        "guarded": 6
+      },
+      "guarded_delta": {
+        "full": {
+          "pp": 12.5,
+          "ci": [
+            3.125,
+            25.0
+          ]
+        },
+        "four": {
+          "pp": 18.75,
+          "ci": [
+            6.25,
+            34.375
+          ]
+        },
+        "legacy": {
+          "pp": 6.25,
+          "ci": [
+            -6.25,
+            18.75
+          ]
+        },
+        "peak": {
+          "pp": 6.25,
+          "ci": [
+            -6.25,
+            18.75
+          ]
+        },
+        "proposal": {
+          "pp": 0.0,
+          "ci": [
+            -9.375,
+            9.375
+          ]
+        },
+        "no_track": {
+          "pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "guarded": {
+          "pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "avoided_per_100_ci": [
+        0.0,
+        21.875
+      ],
+      "reason": {
+        "agreement": 18,
+        "conflict": 7,
+        "unsupported": 7
+      }
+    },
+    "place recognition": {
+      "n": 32,
+      "clips": 32,
+      "correct": {
+        "full": 21,
+        "four": 21,
+        "legacy": 21,
+        "peak": 24,
+        "proposal": 24,
+        "no_track": 23,
+        "guarded": 23
+      },
+      "group_pct": {
+        "full": 65.625,
+        "four": 65.625,
+        "legacy": 65.625,
+        "peak": 75.0,
+        "proposal": 75.0,
+        "no_track": 71.875,
+        "guarded": 71.875
+      },
+      "fixed": {
+        "full": 0,
+        "four": 0,
+        "legacy": 7,
+        "peak": 8,
+        "proposal": 8,
+        "no_track": 7,
+        "guarded": 7
+      },
+      "lost": {
+        "full": 0,
+        "four": 0,
+        "legacy": 7,
+        "peak": 5,
+        "proposal": 5,
+        "no_track": 5,
+        "guarded": 5
+      },
+      "changed": {
+        "full": 1,
+        "four": 0,
+        "legacy": 16,
+        "peak": 14,
+        "proposal": 14,
+        "no_track": 13,
+        "guarded": 13
+      },
+      "guarded_delta": {
+        "full": {
+          "pp": 6.25,
+          "ci": [
+            -15.625,
+            28.125
+          ]
+        },
+        "four": {
+          "pp": 6.25,
+          "ci": [
+            -15.625,
+            28.125
+          ]
+        },
+        "legacy": {
+          "pp": 6.25,
+          "ci": [
+            0.0,
+            15.625
+          ]
+        },
+        "peak": {
+          "pp": -3.125,
+          "ci": [
+            -9.375,
+            0.0
+          ]
+        },
+        "proposal": {
+          "pp": -3.125,
+          "ci": [
+            -9.375,
+            0.0
+          ]
+        },
+        "no_track": {
+          "pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "guarded": {
+          "pp": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "avoided_per_100_ci": [
+        0.0,
+        15.625
+      ],
+      "reason": {
+        "agreement": 24,
+        "conflict": 8
+      }
+    }
+  }
+}

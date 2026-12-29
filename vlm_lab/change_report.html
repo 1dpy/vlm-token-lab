@@ -1,0 +1,123 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>状态判断与误改复核 · R26</title>
+<style>
+*{box-sizing:border-box}body{background:#f2f6f5;color:#17383e;margin:0;font:16px/1.75 "Microsoft YaHei",sans-serif}
+main{max-width:1100px;margin:auto;padding:38px 30px 64px}header,nav,.line{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+header{justify-content:space-between;border-bottom:1px solid #bfd4d0;padding-bottom:14px}
+header b,.kicker{font:bold 14px/1.5 Consolas,monospace;color:#007166;letter-spacing:.08em}
+h1{font-size:clamp(28px,4.3vw,46px);letter-spacing:-.04em;margin:28px 0 12px;line-height:1.3}
+h2{font-size:21px;margin:0 0 13px}p{margin:8px 0 14px;color:#35565a;text-wrap:pretty}small{color:#466468}
+button,select{font:inherit;color:#19393d;background:white;cursor:pointer;padding:8px 15px;border:1px solid #bccfcf;border-radius:10px;max-width:100%}
+button[aria-pressed=true]{background:#05695d;color:white;border-color:#05695d}button:disabled{opacity:.55}
+section{padding:24px 26px;margin-top:16px;border:1px solid #d2e2df;border-radius:18px;background:white}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.stats div{background:#e2f1ec;padding:16px 20px;border-radius:12px}.stats div:last-child{background:#eeebfc}
+.stats b{display:block;color:#006559;font:700 clamp(27px,3.2vw,36px)/1.5 Consolas,monospace}
+.stats div:last-child b{color:#534397}
+table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}
+td,th{padding:10px 12px;border-bottom:1px solid #dfe9e7}th{font-weight:500;color:#456367}
+td:first-child,th:first-child{text-align:left}
+tr.new td{color:#006759;font-weight:700;background:#edf7f3}
+#note,.caution{border-left:3px solid #d29d43;padding-left:14px;color:#665132;margin:17px 0 0}
+.line small{margin-left:auto}#answers,#signal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+#answers span{font-size:14px;background:#edf8f3;color:#006c58;padding:8px 4px;text-align:center;border-radius:9px}
+#answers span.bad{background:#fbefe7;color:#8b4026}#answers b{display:block;font:700 24px/1.5 Consolas,monospace}
+#signal{margin:14px 0;grid-template-columns:repeat(8,1fr)}
+#signal span{font:14px/2 Consolas,monospace;text-align:center}
+#signal i{display:block;background:#e8eeef;border-radius:8px;height:9px;overflow:hidden}
+#signal b{display:block;height:100%;background:#6373bf}
+#signal span.on{font-weight:700;color:#00695e}#signal .on b{background:#038173}
+#identity{overflow-wrap:anywhere}#summary{margin-left:auto}
+@media(max-width:730px){main{padding:20px 12px}section{padding:16px 12px}.stats{grid-template-columns:1fr;gap:6px}.stats div{padding:9px 14px;display:flex;align-items:center;justify-content:space-between}.stats b{font-size:24px}button,select{padding:7px 9px;font-size:14px}#answers,#signal{grid-template-columns:repeat(4,1fr)}td,th{padding:8px 3px;font-size:13px}#answers span{font-size:12px}.line small,#summary{margin-left:0}}
+</style>
+<main>
+<header><b>VLM TOKEN LAB　/　26</b><small>Perception Test　·　256 段视频　·　379 道三选一</small></header>
+<h1>追加视觉证据，哪些题值得改答？</h1>
+<p>以四帧初答为起点，比较每种方法改对和改错的题数。状态题和其他场景分开统计，避免把同一视频上的多次回答当作独立视频。</p>
+<p class="caution">状态题多答对的 17 题集中在灯具组。普通电器、水温和袋中物品沿用初答。直接采纳候选能多答对一些题，也会把更多正确初答改错。</p>
+<nav><button data-mode="state">物体状态</button><button data-mode="transfer">其他题型</button><button data-mode="all">全部</button><select id="group" aria-label="视频分组"></select></nav>
+<section>
+<div class="line"><h2>答题结果</h2><small id="summary"></small></div>
+<div class="stats"><div><small>四帧初答</small><b id="a"></b></div><div><small>R24 加权</small><b id="b"></b></div><div><small>R26 按证据核对</small><b id="c"></b></div></div>
+<table><thead><tr><th>方法</th><th>答对</th><th>改对</th><th>改错</th><th>净变化</th></tr></thead><tbody id="methods"></tbody></table>
+<p id="risk"></p><p id="interval"></p>
+<p id="note">“改错”只统计初答正确、后续方法答错的题。少改答案也能降低误改数，所以要同时看改对数和总准确率。直接采纳候选会跳过置信度与一致性检查。</p>
+</section>
+<section>
+<h2>回看一题</h2>
+<div class="line"><select id="filter" aria-label="结果类型"><option>所有记录</option><option>R26 改对</option><option>R26 改错</option><option>避免 R24 误改</option><option>错过 R24 改对</option><option>初答和核对都错</option></select><select id="pick" aria-label="题号"></select><button id="next">下一题 →</button><small id="count"></small></div>
+<div id="detail"><p id="identity"></p><div id="answers"></div><p id="decision"></p><div id="signal"></div><small id="caption"></small></div>
+</section>
+<section>
+<h2>额外核对要花多久？</h2>
+<p id="speed"></p><p>在同一张 RTX 4060 Laptop GPU 上，每组取两个视频，各取第一题。每种方法预热一次，随后轮换顺序测三轮。计时包括实际模型推理与决策，排除文件读取、解码和加载。每段先取三轮中位数。</p>
+<details><summary>逐段耗时，单位为毫秒</summary><table><thead><tr><th>视频</th><th>初答</th><th>R24</th><th>R26</th></tr></thead><tbody id="times"></tbody></table></details>
+</section>
+<section>
+<h2>适用范围</h2><p id="training"></p>
+<p id="majority"></p>
+<p id="control"></p>
+<p>算法沿着相机位移追踪亮度变化区域。反光、遮挡和自动曝光都可能影响判断。水温、通电原因等无法直接从局部亮度判断的问题，沿用初答。描述性选项由四帧匹配模型分两组核对。</p>
+<p class="caution">本轮视频按来源编号排除了 200 个旧样本。新旧样本共享数据来源和部分问法。结果仅覆盖这批英文选择题，不能直接外推到中文自由问答或陌生设备。</p>
+</section>
+<p><small>离线数值报告　·　不含原视频与题面　·　复算命令见源码包 docs/26-results.md</small></p>
+</main>
+<script>
+const data=/*DATA*/null,rows=data.rows,S=data.stats;
+const groups=['灯具','普通电器','水温','袋中物品','变化检测','任务完成','动作识别','地点识别'];
+const modes=['八帧全量','四帧初答','R24 加权','逐项峰值','直接采纳候选','去掉状态核对','R26 核对'];
+const reasons={agreement:'两个时段支持同一选项，采用四帧匹配结果。',conflict:'两个时段未给出足够一致的证据，沿用初答。',unsupported:'缺少直接视觉证据，沿用初答。',cause:'局部变化不能确定原因，沿用初答。',uncertain:'变化信号不足，沿用初答。',unreliable:'开发集验证未通过，该分支停用。',change:'局部变化达到核对要求，采用状态分支的建议。'};
+const $=id=>document.getElementById(id),set=(k,v)=>$(k).textContent=v;
+const pct=(n,t)=>t?(100*n/t).toFixed(2)+'%':'—',signed=v=>(v>0?'+':'')+Number(v).toFixed(2);
+let current,source,view,items;
+const good=(r,i)=>r.values[i]===r.answer;
+function row(parent,cells,cls=''){
+ const tr=document.createElement('tr');tr.className=cls;
+ for(const v of cells){const td=document.createElement('td');td.textContent=v;tr.append(td)}$(parent).append(tr)
+}
+function select(mode){
+ current=mode;source=rows.filter(r=>mode==='all'||(mode==='state')===(r.group<4));
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+ $('group').replaceChildren(new Option('所有分组',''),...[...new Set(source.map(r=>r.group))].map(i=>new Option(groups[i],i)));
+ $('filter').selectedIndex=0;update()
+}
+function update(){
+ const g=$('group').value;
+ view=source.filter(r=>g===''||+g===r.group);
+ const s=g===''?S[current]:Object.values(S.groups)[+g],n=view.length,c=i=>view.filter(r=>good(r,i)).length;
+ set('summary',s.clips+' 段 · '+n+' 题');set('a',pct(c(1),n));set('b',pct(c(2),n));set('c',pct(c(6),n));
+ $('methods').replaceChildren();
+ for(const i of [1,0,2,3,4,5,6]){
+  const gain=view.filter(r=>!good(r,1)&&good(r,i)).length,loss=view.filter(r=>good(r,1)&&!good(r,i)).length;
+  row('methods',[modes[i],c(i),i===1?'—':gain,i===1?'—':loss,i===1?'—':(gain>loss?'+':'')+(gain-loss)],i===6?'new':'')
+ }
+ const d=s.guarded_delta.four,e=s.guarded_delta.legacy;
+ set('risk','初答正确的 '+c(1)+' 题中，R24 改错 '+s.lost.legacy+' 题，R26 改错 '+s.lost.guarded+' 题。');
+ set('interval','R26 相对初答 '+signed(d.pp)+' 个百分点，95% 区间 ['+d.ci.map(signed).join(', ')+']。相对 R24 '+signed(e.pp)+' 个百分点，区间 ['+e.ci.map(signed).join(', ')+']。');
+ filter()
+}
+function filter(){
+ const f=$('filter').selectedIndex;
+ items=view.filter(r=>[true,!good(r,1)&&good(r,6),good(r,1)&&!good(r,6),good(r,1)&&!good(r,2)&&good(r,6),!good(r,1)&&good(r,2)&&!good(r,6),!good(r,1)&&!good(r,6)][f]);
+ $('pick').replaceChildren(...items.map((r,i)=>new Option(groups[r.group]+' · '+(r.idx+1)+' / '+r.qid,i)));
+ $('pick').disabled=$('next').disabled=$('detail').hidden=!items.length;
+ set('count',items.length+' 条');show()
+}
+function show(){
+ const r=items[$('pick').selectedIndex];if(!r)return;
+ set('identity','标准答案 '+ 'ABC'[r.answer]+'　·　本批视频 '+(r.idx+1)+'　·　原题号 '+r.qid+'　·　摘要 '+r.key);
+ $('answers').replaceChildren(...modes.map((m,i)=>{const v=document.createElement('span'),b=document.createElement('b');if(!good(r,i))v.className='bad';b.textContent='ABC'[r.values[i]]+(good(r,i)?' ✓':' ×');v.append(m,b);return v}));
+ set('decision',reasons[r.reason]+(r.curve?' 激活分数 '+r.activation.toFixed(2)+'。':''));
+ $('signal').replaceChildren(...r.times.map((t,i)=>{const v=document.createElement('span');if(r.anchors.includes(i))v.className='on';v.append(t.toFixed(1)+'s');if(r.curve){const a=document.createElement('i'),b=document.createElement('b');b.style.width=100*r.curve[i]+'%';a.append(b);v.append(a,Math.round(100*r.curve[i])+'%')}return v}));
+ set('caption','绿色时间为主模型选中的四帧。'+(r.curve?'条长表示局部亮度，激活分数不等于回答正确的概率。':''))
+}
+const T=S.speed,L=S.lamp_diagnostic,D=S.posthoc;
+set('control','事后对照中，灯具题能找到肯定选项时固定选它，其余沿用初答，能答对 '+D.constant_on.correct+'/251，误改 '+D.constant_on.lost+' 题。把局部观测在灯具视频间随机互换一万次，有 '+D.shuffle.at_least+' 次达到实际的 '+D.shuffle.actual+' 题或更高。还无法把收益归因于准确识别了灯具变化。');
+set('majority','在 '+L.n+' 道直接询问灯是否亮过的问题中，始终猜亮过会答对 '+L.always_on+' 题，初答、直接采纳候选和 R26 分别答对 '+L.correct.four+'、'+L.correct.proposal+'、'+L.correct.guarded+' 题。这组结果仍未超过多数选项基线。');
+set('speed','跨视频中位数为四帧初答 '+T.ms.four.toFixed(1)+' ms、R24 '+T.ms.semantic.toFixed(1)+' ms、R26 '+T.ms.guarded.toFixed(1)+' ms。相对 R24，16 段中有 '+T.faster+' 段更快，配对耗时降幅中位数为 '+T.paired_saving+'%。');
+T.per_video.forEach((v,j)=>row('times',[groups[Math.floor(j/2)]+' '+(j%2+1),...v.map(x=>x.toFixed(1))]));
+set('training','旧样本上，灯具分支五折平衡准确率为 '+pct(S.dev.light.balanced,1)+'，普通电器为 '+pct(S.dev.device.balanced,1)+'。只启用灯具分支。');
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>select(b.dataset.mode));
+$('group').onchange=update;$('filter').onchange=filter;$('pick').onchange=show;
+$('next').onclick=()=>{$('pick').selectedIndex=($('pick').selectedIndex+1)%items.length;show()};select('state')
+</script></html>

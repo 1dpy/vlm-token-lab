@@ -1,0 +1,322 @@
+[
+  {
+    "index": 0,
+    "rounds": [
+      {
+        "four": 152.846,
+        "guarded": 192.691,
+        "semantic": 359.706
+      },
+      {
+        "four": 149.646,
+        "guarded": 205.319,
+        "semantic": 355.304
+      },
+      {
+        "four": 152.419,
+        "guarded": 240.75,
+        "semantic": 365.772
+      }
+    ]
+  },
+  {
+    "index": 1,
+    "rounds": [
+      {
+        "four": 152.162,
+        "guarded": 184.339,
+        "semantic": 384.423
+      },
+      {
+        "four": 151.186,
+        "guarded": 222.562,
+        "semantic": 378.707
+      },
+      {
+        "four": 144.571,
+        "guarded": 219.599,
+        "semantic": 372.244
+      }
+    ]
+  },
+  {
+    "index": 32,
+    "rounds": [
+      {
+        "four": 154.406,
+        "guarded": 214.45,
+        "semantic": 376.884
+      },
+      {
+        "four": 150.454,
+        "guarded": 224.262,
+        "semantic": 390.469
+      },
+      {
+        "four": 144.59,
+        "guarded": 209.566,
+        "semantic": 377.735
+      }
+    ]
+  },
+  {
+    "index": 33,
+    "rounds": [
+      {
+        "four": 153.413,
+        "guarded": 217.799,
+        "semantic": 359.214
+      },
+      {
+        "four": 153.865,
+        "guarded": 215.426,
+        "semantic": 377.013
+      },
+      {
+        "four": 118.114,
+        "guarded": 206.365,
+        "semantic": 369.582
+      }
+    ]
+  },
+  {
+    "index": 64,
+    "rounds": [
+      {
+        "four": 148.198,
+        "guarded": 112.365,
+        "semantic": 339.718
+      },
+      {
+        "four": 148.115,
+        "guarded": 149.228,
+        "semantic": 342.637
+      },
+      {
+        "four": 147.674,
+        "guarded": 150.538,
+        "semantic": 358.881
+      }
+    ]
+  },
+  {
+    "index": 65,
+    "rounds": [
+      {
+        "four": 149.54,
+        "guarded": 146.121,
+        "semantic": 355.741
+      },
+      {
+        "four": 150.232,
+        "guarded": 148.855,
+        "semantic": 359.022
+      },
+      {
+        "four": 155.284,
+        "guarded": 145.096,
+        "semantic": 366.231
+      }
+    ]
+  },
+  {
+    "index": 96,
+    "rounds": [
+      {
+        "four": 147.961,
+        "guarded": 152.39,
+        "semantic": 352.041
+      },
+      {
+        "four": 156.662,
+        "guarded": 149.639,
+        "semantic": 362.009
+      },
+      {
+        "four": 145.351,
+        "guarded": 144.188,
+        "semantic": 367.143
+      }
+    ]
+  },
+  {
+    "index": 97,
+    "rounds": [
+      {
+        "four": 139.816,
+        "guarded": 143.231,
+        "semantic": 358.43
+      },
+      {
+        "four": 143.577,
+        "guarded": 129.037,
+        "semantic": 350.667
+      },
+      {
+        "four": 144.109,
+        "guarded": 133.926,
+        "semantic": 354.805
+      }
+    ]
+  },
+  {
+    "index": 128,
+    "rounds": [
+      {
+        "four": 144.502,
+        "guarded": 310.191,
+        "semantic": 350.73
+      },
+      {
+        "four": 144.316,
+        "guarded": 306.441,
+        "semantic": 362.178
+      },
+      {
+        "four": 144.709,
+        "guarded": 301.754,
+        "semantic": 349.347
+      }
+    ]
+  },
+  {
+    "index": 129,
+    "rounds": [
+      {
+        "four": 144.046,
+        "guarded": 147.912,
+        "semantic": 354.803
+      },
+      {
+        "four": 155.66,
+        "guarded": 149.622,
+        "semantic": 370.118
+      },
+      {
+        "four": 147.71,
+        "guarded": 143.016,
+        "semantic": 362.261
+      }
+    ]
+  },
+  {
+    "index": 160,
+    "rounds": [
+      {
+        "four": 145.646,
+        "guarded": 209.801,
+        "semantic": 357.643
+      },
+      {
+        "four": 147.467,
+        "guarded": 145.626,
+        "semantic": 360.613
+      },
+      {
+        "four": 152.983,
+        "guarded": 157.323,
+        "semantic": 369.365
+      }
+    ]
+  },
+  {
+    "index": 161,
+    "rounds": [
+      {
+        "four": 208.321,
+        "guarded": 206.842,
+        "semantic": 418.497
+      },
+      {
+        "four": 213.685,
+        "guarded": 223.145,
+        "semantic": 413.426
+      },
+      {
+        "four": 208.674,
+        "guarded": 205.546,
+        "semantic": 398.633
+      }
+    ]
+  },
+  {
+    "index": 192,
+    "rounds": [
+      {
+        "four": 145.238,
+        "guarded": 289.094,
+        "semantic": 353.674
+      },
+      {
+        "four": 150.437,
+        "guarded": 314.401,
+        "semantic": 359.108
+      },
+      {
+        "four": 140.157,
+        "guarded": 289.804,
+        "semantic": 369.14
+      }
+    ]
+  },
+  {
+    "index": 193,
+    "rounds": [
+      {
+        "four": 144.965,
+        "guarded": 319.152,
+        "semantic": 365.039
+      },
+      {
+        "four": 144.997,
+        "guarded": 311.577,
+        "semantic": 362.729
+      },
+      {
+        "four": 147.906,
+        "guarded": 309.441,
+        "semantic": 334.893
+      }
+    ]
+  },
+  {
+    "index": 224,
+    "rounds": [
+      {
+        "four": 147.703,
+        "guarded": 323.821,
+        "semantic": 328.153
+      },
+      {
+        "four": 149.095,
+        "guarded": 302.988,
+        "semantic": 293.134
+      },
+      {
+        "four": 150.557,
+        "guarded": 301.47,
+        "semantic": 360.615
+      }
+    ]
+  },
+  {
+    "index": 225,
+    "rounds": [
+      {
+        "four": 145.887,
+        "guarded": 292.589,
+        "semantic": 283.207
+      },
+      {
+        "four": 123.342,
+        "guarded": 305.737,
+        "semantic": 338.337
+      },
+      {
+        "four": 146.481,
+        "guarded": 308.057,
+        "semantic": 359.797
+      }
+    ]
+  }
+]

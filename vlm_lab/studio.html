@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>图像与视频问答 · 视觉标记压缩实验台 · VLM Token Lab R25</title>
+<title>图像与视频问答 · 视觉标记压缩实验台 · VLM Token Lab R26</title>
 <link rel="icon" href="data:,">
 <style>
 :root{--paper:#f4f6f8;--ink:#112d39;--muted:#586d78;--rule:#dce4e7;--green:#006c59;--tint:#e3f5ee;--dark:#0f2732}
@@ -151,7 +151,7 @@ details{padding:17px 22px}footer{font-size:12px;text-align:center}.guide b{color
 </head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg"><symbol id="up" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5"/></symbol></svg>
-<header><div class="bar"><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#5341ce"/><path d="M7 8h10v9H7zM7 20h10v8H7zM20 20h9v8h-9z" fill="#f4fffc"/><path d="m20 8 9-2 2 9-9 2z" fill="#ffcb76"/></svg>VLM Token Lab<small>视觉语言模型实验室 · R25</small></div>
+<header><div class="bar"><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#5341ce"/><path d="M7 8h10v9H7zM7 20h10v8H7zM20 20h9v8h-9z" fill="#f4fffc"/><path d="m20 8 9-2 2 9-9 2z" fill="#ffcb76"/></svg>VLM Token Lab<small>视觉语言模型实验室 · R26</small></div>
 <nav id="workspace" aria-label="使用模式"><button id="chatTab" aria-pressed="false">自由对话</button><button id="labTab" aria-pressed="true">压缩实验</button></nav>
 <div class="cluster"><span class="pill">仅本机</span><button class="quiet" id="clear">清空并释放显存</button></div></div></header>
 <main>
@@ -315,6 +315,7 @@ const opts={
  zip:['VisionZip 重实现','在投影前选择视觉显著区域并汇总上下文，185 个标记包含一个 CLS。'],
  uniform:['均匀采样','在投影前按规则网格选取 185 格，作为对照。']},
  video:{quick:['单次探测 · 跨帧投影','顺序读取八帧，只用当前问题探测一次。全片保留 176 格，每帧至少留一格，再投影跨帧残差。'],
+ guarded:['按证据核对 · 状态与场景','选择题。先回答，再按问题决定是否核对。开关状态检查局部变化，场景与动作检查两个时段是否一致。证据不足时沿用初答。'],
  semantic:['跨帧证据融合 · 选择题','输入 2 至 4 个选项。四帧模型先答题，SigLIP 2 另看八帧，核对各选项的画面证据。描述“从…到…”时分别看变化前后。首次使用需加载匹配模型。'],
  peak:['逐项峰值 · 选择题','每个选项各找一帧最支持它的画面，再结合四帧初答。适合核对短暂出现的内容。只看峰值会忽略先后顺序。'],
  balance:['顺序校准 · 实验对照','轮换每个答案的字母位置，按含义对齐。状态变化复测中，答案更稳定，准确率低于四帧初答。是非题和纯数字题只用校准分数。'],
@@ -444,7 +445,7 @@ function selectResult(i){
    if(!scores.length)return;
    const top=Math.max(...scores),tied=[...r.choices].filter((_,j)=>scores[j]===top);
    const line=document.createElement('p');
-   line.textContent=(i?(r.semantic?'融合后':'压缩后'):'未压缩')+'选项得分　'+scores.map((s,j)=>r.choices[j]+' '+s.toFixed(5)).join('　');
+   line.textContent=(i?(r.guarded?'核对后':r.semantic?'融合后':'压缩后'):'未压缩')+'选项得分　'+scores.map((s,j)=>r.choices[j]+' '+s.toFixed(5)).join('　');
    if(tied.length>1){
     line.className='tie';line.textContent+='　'+tied.join('、')+' 并列最高，'+(i&&r.semantic?.cycle?'按固定文字顺序选 '+r.compressed:'按选项顺序选 '+tied[0])+'。'
    }
@@ -452,7 +453,7 @@ function selectResult(i){
   })
  }
  showEvidence(r);
- txt('beforeMs',r.compressed_only?'取消单独运行可对照':'首标记 '+r.full_ms.toFixed(1)+' ms');txt('afterMs',(r.semantic?'含核对 ':'首标记 ')+r.compact_ms.toFixed(1)+' ms');
+ txt('beforeMs',r.compressed_only?'取消单独运行可对照':'首标记 '+r.full_ms.toFixed(1)+' ms');txt('afterMs',(r.semantic||r.guarded?'含核对 ':'首标记 ')+r.compact_ms.toFixed(1)+' ms');
  txt('amount',r.count+' / '+r.full_count);txt('rate','减少 '+(100-100*r.count/r.full_count).toFixed(1)+'% 视觉标记');$('fill').style.width=100*r.count/r.full_count+'%';
  const video=r.kind==='video';$('film').hidden=$('play').hidden=!video;
  const graph=r.replay;
@@ -467,7 +468,7 @@ function selectResult(i){
   if(r.bridge||r.four){
    const anchor=(r.bridge||r.four).anchors.includes(j);
    b.classList.add(anchor?'encoded':'estimated');
-   label.textContent=(!anchor&&r.four)?(r.semantic?'仅核对':'已跳过'):(anchor?'编码':'补全')+' · '+count+' 格'
+   label.textContent=(!anchor&&r.four)?(r.semantic||r.guarded?.signal?'仅核对':'已跳过'):(anchor?'编码':'补全')+' · '+count+' 格'
   }
   b.append(im,document.createTextNode(r.times[j].toFixed(2)+' s'),bar,label);return b
  }));
@@ -530,6 +531,25 @@ function showLink(offset=0){
 $('prevLink').onclick=()=>{stop();showLink(-1)};
 $('nextLink').onclick=()=>{stop();showLink(1)};
 function showEvidence(r){
+ if(r.guarded){
+   const u=r.guarded,s=u.signal;
+   $('verifyBox').hidden=false;
+   const reason={unsupported:'这个问题缺少能直接核对的视觉条件。',unreliable:'该类设备在开发集上的识别不够稳定。',uncertain:'亮度或画面位置变化不足以支持改答。',cause:'仅看亮度不能区分具体故障原因。',change:'局部变化达到核对要求。',conflict:'前后两个时段缺少一致的选项证据。',agreement:'前后两个时段都支持同一选项。'};
+   $('verdict').replaceChildren(...['四帧初答 '+u.base,'核对建议 '+(u.route==='keep'?'—':u.candidate),u.base===r.compressed?'保留初答':'改选 '+r.compressed,'最终 '+r.compressed].map(v=>{
+     const c=document.createElement('span');c.textContent=v;return c
+   }));
+   txt('voteNote',reason[u.reason]+(u.base!==r.compressed?' 初答和最终答案有差异，可逐帧复核。':''));
+   $('votes').hidden=!s;
+   if(s){
+     $('votes').replaceChildren(...s.curve.map((v,i)=>{
+       const cell=document.createElement('span'),track=document.createElement('i'),bar=document.createElement('b');
+       if(i===s.bright)cell.className='late';
+       bar.style.width=100*v+'%';track.append(bar);cell.append('#'+(i+1),track,Math.round(v*100)+'%');return cell
+     }));
+     txt('voteInfo','圆圈标出亮度变化区域。上图是局部亮度，紫色标记最亮时刻。激活分数 '+u.activation.toFixed(2)+'，只用于辅助裁决，不能证明设备通电。');
+   }else txt('voteInfo',u.route==='visual'?'只核对主模型选中的四帧。两个时段最优选项与次优选项的有向分差为 '+u.margins.map(m=>m.toFixed(2)).join('、')+'。'+(u.loaded?'耗时含首次匹配模型加载。':''):'已跳过额外匹配模型，仅运行四帧主模型。');
+   return
+ }
  const info=r.semantic;
  $('verifyBox').hidden=!info;
  if(!info)return;
@@ -562,6 +582,14 @@ function bridgeDetails(r){
  if(r.four){
   const a=r.four.anchors;
   grid.hidden=$('bridgeEnds').hidden=true;
+  if(r.guarded){
+   const s=r.guarded.signal;
+   txt('bridgeMode',s?'亮度变化核对':r.guarded.route==='visual'?'按时段核对':'保留主模型初答');
+   txt('bridgeTitle','第 '+(frame+1)+' 帧 · '+(a.includes(frame)?'主模型使用':s?'仅核对变化':'仅作预览'));
+   txt('bridgeHint',s?'圆圈跟随估计的画面位移，标记亮度变化区域。快速移动和遮挡可能使位置偏离目标。':'主模型选择了第 '+a.map(i=>i+1).join('、')+' 帧。');
+   txt('bridgeValue',s?'本帧局部亮度 '+Math.round(100*s.curve[frame])+'%':'主模型 256 格 → 176 格');
+   return
+  }
   if(r.semantic){
    txt('bridgeMode','跨帧证据融合　/　SmolVLM2 + SigLIP 2');
    txt('bridgeTitle','第 '+(frame+1)+' 帧 · '+(a.includes(frame)?'主模型和匹配模型共同使用':'仅匹配模型使用'));
@@ -636,6 +664,11 @@ function draw(){
      c.fillStyle='#1487ff';c.lineWidth=1.3;c.strokeStyle='#fff';c.fill();c.stroke()
     }
    }
+   if(!comparing&&target==='left'&&r.guarded?.signal){
+    const [u,v]=r.guarded.signal.points[frame],a=r.guarded.aspect[frame],w=720*Math.min(1,a),h=720*Math.min(1,1/a);
+    c.save();c.beginPath();c.arc(360+(u-.5)*w,360+(v-.5)*h,Math.max(9,w*.027),0,2*Math.PI);
+    c.strokeStyle='#15213d';c.lineWidth=7;c.stroke();c.strokeStyle='#ffdc71';c.lineWidth=4;c.stroke();c.restore()
+   }
    if(comparing||!$('marks').checked||target==='left')continue;
    for(const [a,b,d] of r.swaps)for(const [k,col] of [[a,'#1de7bc'],[b,'#ffbf33'],[d,'#ff5473']]){
     if(!inFrame(k))continue;c.lineWidth=n===8?5:3;c.strokeStyle=col;
@@ -672,8 +705,8 @@ for(const id of ['lines','shade','marks','guardMarks'])$(id).onchange=draw;
 $('q').oninput=meter;$('q').onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();predict()}};
 $('mode').onchange=()=>{
  const m=$('mode').value;
- $('onlyRow').hidden=!['bridge','four','semantic','peak','balance'].includes(m);
- $('onlyRow').lastChild.textContent=['semantic','peak','balance'].includes(m)?'只运行融合方案，跳过八帧全量对照':'只运行四帧编码，跳过全量对照';
+ $('onlyRow').hidden=!['bridge','four','semantic','peak','balance','guarded'].includes(m);
+ $('onlyRow').lastChild.textContent=['semantic','peak','balance','guarded'].includes(m)?'只运行核对方案，跳过八帧全量对照':'只运行四帧编码，跳过全量对照';
  txt('how',opts[kind][m][1]);
  $('reuse').parentElement.hidden=kind==='image'&&!['contrast','guard','content','pool','local'].includes(m);
 };

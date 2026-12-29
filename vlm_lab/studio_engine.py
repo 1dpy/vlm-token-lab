@@ -69,9 +69,10 @@ def run_video(runner, frames, times, question, choices, mode, memo):
     use_bridge = mode in ("bridge","bridge_only")
     method = mode.removesuffix("_only")
     semantic = method in ("semantic","balance","peak")
-    direct = mode in ("four","four_only") or semantic
+    guarded = method=="guarded"
+    direct = mode in ("four","four_only") or semantic or guarded
     single = mode.endswith("_only")
-    if semantic and not choices:
+    if (semantic or guarded) and not choices:
         raise InvalidMedia("跨帧证据融合需要 2 到 4 个选项。")
     if not direct or not single:
         ids, region = runner.prompt(text, times)
@@ -165,6 +166,39 @@ def run_video(runner, frames, times, question, choices, mode, memo):
             marks = (marks[:,::2]+marks[:,1::2])/2
         verification["peaks"] = marks.argmax(0).tolist()
         when = tick()
+    if guarded:
+        from .change_gate import decide, route, visual
+        stem,*options = question.splitlines()
+        options = [o[3:].strip() for o in options]
+        rule = route(stem,options)
+        evidence = None
+        hit,cold = False,False
+        if rule["path"]=="visual":
+            from .semantic_encoder import Encoder
+            owner = getattr(runner,"original",runner)
+            cold = getattr(owner,"semantic_encoder",None) is None
+            if cold:
+                owner.semantic_encoder = Encoder()
+            model = owner.semantic_encoder
+            hit = "match_four" in memo
+            if not hit:
+                memo["match_four"] = model.images([frames[i] for i in spec.anchors])
+            evidence = visual(model,memo["match_four"],options)
+        elif rule["path"] in ("device","light"):
+            from .change_track import track
+            hit = "motion_region" in memo
+            if not hit:
+                memo["motion_region"] = track(frames)
+            evidence = memo["motion_region"]
+        decision = decide(rule,compressed_logits,evidence)
+        verification = dict(decision,route=rule["path"],base=pred,base_scores=compressed_logits,
+                            candidate=choices[int(np.argmax(decision["proposal"]))],
+                            aspect=[f.width/f.height for f in frames],
+                            signal=evidence if isinstance(evidence,dict) else None,
+                            cache_hit=hit,loaded=cold)
+        compressed_logits = decision["final"]
+        pred = choices[int(np.argmax(compressed_logits))]
+        when = tick()
     compact_ms = shared + (when-start)*1000
     total = shared + ms(start)
     if direct:
@@ -181,6 +215,10 @@ def run_video(runner, frames, times, question, choices, mode, memo):
         result.update(four=dict(anchors=list(spec.anchors)),full_cache_hit=full_hit,compressed_only=single)
     if semantic:
         result.update(semantic=verification,model="SmolVLM2-256M + SigLIP 2 Base")
+    if guarded:
+        result.update(guarded=verification)
+        if rule["path"]=="visual":
+            result.update(model="SmolVLM2-256M + SigLIP 2 Base")
     return result
 
 

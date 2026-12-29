@@ -22,7 +22,7 @@ from .visual_help import crop_image
 from .get_qwen import available as chat_ready
 from .get_siglip import available as match_ready
 
-VERSION = "vlm-token-lab-chat-11"
+VERSION = "vlm-token-lab-chat-12"
 
 
 def preview(image,kind):
