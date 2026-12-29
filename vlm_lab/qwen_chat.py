@@ -161,6 +161,7 @@ class QwenChat:
         self.grounder = None
         self.second = None
         self.appearance = None
+        self.pose = None
         self.use_detector = detector_ready()
         if (len(self.lm.layers)!=36 or self.lm.has_sliding_layers
                 or self.lm.config._attn_implementation!="sdpa"
@@ -300,6 +301,28 @@ class QwenChat:
         boxes=resolve(zoom.candidates(pools),[],wanted,roi)
         return zoom.trace(boxes,pools["views"],roi)
 
+    def action_rank(self,image,desc,primary,local,roi,memo,emit):
+        from .get_pose import available
+        from .action_pose import Pose
+        from .person import observe_one,render
+        if not available() or self.appearance is None or self.grounder is None or "detail" not in memo:
+            return []
+        emit(dict(event="stage",stage="pose"))
+        if "body" not in memo:
+            if self.pose is None:
+                self.second=None
+                torch.cuda.empty_cache()
+                if torch.cuda.mem_get_info()[0]<950*2**20:
+                    return []
+                self.pose=Pose()
+            memo["body"]=self.pose(image)
+        pools,features=memo["detail"]
+        key=(memo["detail_key"],desc.phrase)
+        if memo.get("action_key")!=key:
+            evidence=observe_one(image,desc,memo["body"],pools,self.grounder,self.appearance,features)
+            memo["action_key"],memo["action_info"]=key,evidence
+        return render(primary,local,desc,memo["body"],memo["action_info"],roi)
+
     def assist(self,tool,image,visual,question,history,roi,notes,memo,emit,exhaustive=False):
         if tool=="read":
             emit(dict(event="stage",stage="read"))
@@ -433,27 +456,40 @@ class QwenChat:
                             "" if independent else notes)
         raw=self.answer(*args,156 if tool=="scene" else 90,False,progress)
         boxes=parse_boxes(raw["text"],visual.grid,roi)
+        if desc and desc.activity and not (desc.zone or desc.side or desc.clothing):
+            try:
+                ranked=self.action_rank(image,desc,boxes,local,roi,memo,emit)
+                if ranked:
+                    return ranked,""
+            except (RuntimeError,ImportError,OSError,ValueError) as exc:
+                print("Using full-view action result:",type(exc).__name__,flush=True)
+                self.pose=None
+                torch.cuda.empty_cache()
         if local:
             return check_pair(boxes,local),""
         return with_object(boxes),"" if boxes else "模型没有给出有效位置，可拖框指定区域。"
 
     @torch.inference_mode()
     def chat(self,kind,frames,times,question,history,limit,compare,memo,emit,
-             mode="auto",roi=None,reply=None,subject=None,parent_box=None,timing_signal=None):
+             mode="auto",roi=None,reply=None,subject=None,parent_box=None,timing_signal=None,story_mode=False):
         if kind=="video" and (self.grounder is not None or self.appearance is not None):
-            self.grounder = self.second = self.appearance = None
+            self.grounder = self.second = self.appearance = self.pose = None
             torch.cuda.empty_cache()
         torch.cuda.reset_peak_memory_stats()
         cached = "visual" in memo
         t = stamp()
+        model_kind,views,model_times,guide=kind,frames,times,""
+        if story_mode and kind=="video" and not compare:
+            from .story import prepare_views
+            model_kind,views,model_times,guide=prepare_views(frames,times,question,story_mode)
         if not cached:
-            memo["visual"] = self.encode(kind,frames)
+            memo["visual"] = self.encode(model_kind,views)
         visual = memo["visual"]
         vision_ms = (stamp()-t)*1000
         tool=choose_tool(mode,question,[reply] if reply else history) if kind=="image" else "plain"
         if tool=="zoom":
             tool="locate"
-        notes=[]
+        notes=[guide] if guide else []
         if roi:
             notes.append("本轮仅看用户框选的局部，位于原图"+place(roi)+"。此前回答可能来自其他区域。")
         if reply:
@@ -484,6 +520,8 @@ class QwenChat:
                    times=times,kind=kind,vision_ms=round(vision_ms,2),cache_hit=cached,
                    tool=tool,boxes=boxes,warning=warning,roi=roi,assist_ms=round(assist_ms,2),
                    used_hints=bool(boxes and not compare),relation=relation)
+        if guide:
+            out["video_guide"]=guide
         if not boxes and not compare and warning.startswith("候选物体不足"):
             emit(dict(event="text",target="full",text=warning))
             out.update(model="Grounding DINO", context=0, warning="",
@@ -493,7 +531,10 @@ class QwenChat:
             return out
         if boxes and boxes[0].get("detector") and not compare:
             text = describe(boxes)
-            if len(boxes)==2 and boxes[0].get("route"):
+            if boxes[0].get("action"):
+                if len(boxes)>1:
+                    text+=" 优先看 1 号。可点选其他人，继续核对动作。"
+            elif len(boxes)==2 and boxes[0].get("route"):
                 text+=" 两种方法给出的框不同，优先看 1 号（"+boxes[0]["route"]+"），2 号供核对。"
             emit(dict(event="text",target="full",text=text))
             name = "Grounding DINO Tiny + Base" if any(b.get("detector","").endswith("pair") for b in boxes) else "Grounding DINO Tiny"
@@ -501,6 +542,8 @@ class QwenChat:
                 name+=" + SigLIP 2"
             if any(b.get("detector")=="qwen-attribute" or "verification" in b for b in boxes):
                 name+=" + 千问"
+            if boxes[0].get("action"):
+                name="千问 + 人体姿态与动作匹配"
             out.update(model=name, context=0,
                        full=dict(text=text,source="coordinates",tokens=0,limited=False,
                                  first_ms=None,total_ms=None),
@@ -524,11 +567,14 @@ class QwenChat:
                        full=dict(probe,text=text,source="timeline",limited=False),
                        peak_mib=round(torch.cuda.max_memory_allocated()/2**20,1))
             return out
-        args,used=self.prepare(visual,kind,times,question,history,"\n".join(notes))
+        args,used=self.prepare(visual,model_kind,model_times,question,history,"\n".join(notes))
         out["context"]=used
         for short in ([False,True] if compare else [False]):
             key = "compact" if short else "full"
             emit(dict(event="stage",stage=key))
             out[key] = self.answer(*args,limit,short,emit)
+        if story_mode=="motion" and guide:
+            from .flow import camera_note
+            out["warning"]=camera_note(question,guide,out["full"]["text"])
         out["peak_mib"] = round(torch.cuda.max_memory_allocated()/2**20,1)
         return out

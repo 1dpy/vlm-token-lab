@@ -4,6 +4,7 @@
 
 | 问题 | 结果与数据 | 关键实现 | 复现 |
 | --- | --- | --- | --- |
+| 谁在做这个动作？中文提问能看懂前后变化吗？ | [人物定位与视频问答](20-results.md) | [人体姿态](../vlm_lab/person.py)、[按题型对照](../vlm_lab/story.py) | [逐组复算](20-results.md#复现) |
 | 局部放大后如何选框？动作发生在什么时候？ | [追加复测与消融](19-results.md) | [局部检测](../vlm_lab/zoom.py)、[时间参照](../vlm_lab/timeline.py)、[联合判时](../vlm_lab/time_vote.py) | [复算与重新推理](19-results.md#复现) |
 | 怎样按问题找动作，区分多个同类物体？ | [逐组对照](18-results.md) · [视频](../examples/moments/summary.json) · [定位](../examples/instances/hold-summary.json) | [问题选帧](../vlm_lab/question_frames.py)、[候选排序](../vlm_lab/instances.py) | [评测规则](18-protocol.md) |
 | 自适应取帧有多大收益？物体框能否更准？ | [扩大复测](17-results.md) · [数值汇总](../examples/chat/study-summary.json) | [选帧](../vlm_lab/keyframes.py)、[定位](../vlm_lab/grounding.py) | [评测规则](17-protocol.md) |

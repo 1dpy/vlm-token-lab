@@ -3,9 +3,9 @@ let talking=location.hash==='#chat'||(chatReady&&location.hash!=='#lab');
 let turns=[],chatAbort=null,inspection=null,viewFrame=0,viewToken=0;
 let roi=null,replyTo=null,boxing=false,dragBox=null,showMarks=true,support=null;
 const strips=new Map(),videoPhotos=new Map();
-const modesVideo={timeline:'问题匹配与时间参照',search:'按问题找画面',question:'按问题选帧原版',adaptive:'按内容自适应',fixed8:'固定 8 帧',matched:'等量均匀'};
+const modesVideo={story:'按时间对照',timeline:'问题匹配与时间参照',search:'按问题找画面',question:'按问题选帧原版',adaptive:'按内容自适应',fixed8:'固定 8 帧',matched:'等量均匀'};
 const matchReady=/*MATCH_READY*/false;
-const sampleKey=a=>['question','timeline'].includes(a.mode)?a.mode+':'+a.indices.join(','):a.mode;
+const sampleKey=a=>['question','timeline','story'].includes(a.mode)?a.mode+':'+a.indices.join(','):a.mode;
 if(!matchReady){
  for(const mode of ['question','search','timeline']){
   const opt=$('sampleMode').querySelector('[value="'+mode+'"]');
@@ -63,7 +63,10 @@ function chatButtons(){
 }
 function chatHints(example){
  const video=kind==='video';
- const qs=video?
+ const extra=example&&$('filetag').dataset.extra;
+ const qs=extra==='people'?[['找坐着的人','坐着的男人在哪里？'],['比较远近','近处的男人和远处的人各自在做什么？'],['看装备','离镜头最近的人戴着什么？']]:
+ extra==='leaves'?[['比较颜色','叶子的颜色是如何变化的？请用一句短话回答。'],['观察纹路','叶子上的纹路是什么样的？'],['描述变化','最开始和最后的画面有什么不同？']]:
+ video?
  (example?[['识别主体','画面中正在转动的是什么？'],['描述环境','描述一下这些装置周围的环境。'],['观察变化','从开头到结尾，哪些东西在动？']]:
  [['主要内容','这个视频主要拍了什么？'],['动作变化','按时间顺序，说说画面中的动作和变化。'],['一句话概括','请用一句话概括这个视频。']]):
  (example?[['识别食物','图里最主要的食物是什么？'],['找细节','这份食物上面能看到哪些配料？'],['看位置','叉子在这张图的哪个位置？']]:
@@ -201,7 +204,7 @@ async function sendChat(){
  $('movie').pause();stop();note('');lock(true);$('ask').value='';chatButtons();
  const fields=startTurn(q,compare),start=performance.now();
  let stage='decode',out=null;
- const states={decode:'读取本机素材',match:'正在匹配问题与候选画面',load:'正在加载千问，首次使用需要一些时间',encode:'读取画面和上文',read:'正在识别原图文字',locate:'正在定位物体',zoom:'正在放大候选区域并复查',appearance:'正在核对局部外观和动作',verify:'千问正在对比两个候选区域',scene:'正在核对场景中的物体',full:'千问正在回答',compact:'正在生成压缩后的回答'};
+ const states={decode:'读取本机素材',match:'正在匹配问题与候选画面',load:'正在加载千问，首次使用需要一些时间',encode:'读取画面和上文',read:'正在识别原图文字',locate:'正在定位物体',pose:'正在核对人物姿态和动作',zoom:'正在放大候选区域并复查',appearance:'正在核对局部外观和动作',verify:'千问正在对比两个候选区域',scene:'正在核对场景中的物体',full:'千问正在回答',compact:'正在生成压缩后的回答'};
  function update(){notifyChat((stopping?'正在停止，请稍候':states[stage]||'正在处理')+'　'+((performance.now()-start)/1000).toFixed(1)+' 秒')}
  update();const timer=setInterval(update,250);
  function consume(line){
@@ -325,6 +328,10 @@ $('sampleMode').onchange=()=>{quoteTurn(null);support=null;refreshTools()};
 $('backToAsk').onclick=()=>{$('ask').focus();$('composer').scrollIntoView({block:'center',behavior:'smooth'})};
 function refreshTools(){
  const enabled=talking&&adaptive,isImage=enabled&&kind==='image';
+ const extra=kind==='image'?'people':'leaves';
+ $('actionSample').hidden=!enabled||!chatReady||!samples[extra];
+ txt('actionSample',kind==='image'?'多人示例':'变色示例');
+ $('actionSample').disabled=busy;
  $('imageTools').hidden=!isImage||!chatReady;
  $('videoTools').hidden=!enabled||kind!=='video'||!chatReady;
  $('drawBox').disabled=busy||!blob;
@@ -342,7 +349,7 @@ function refreshTools(){
  txt('shape',!talking?(kind==='image'?'24 × 24 格':'8 帧 × 64 格'):
      kind==='image'?(roi?'局部放大':'动态分辨率'):!adaptive?'抽取 8 帧':
     support?.sampling?support.times.length+' 张关键帧':modesVideo[$('sampleMode').value]);
- if(kind==='video')txt('limit','MP4、MOV、WebM，最长 60 秒，最大 32 MB，'+(enabled&&['matched','adaptive'].includes($('sampleMode').value)?'4':'8')+' 至 2000 帧。仅分析画面。');
+ if(kind==='video')txt('limit','MP4、MOV、WebM，最长 60 秒，最大 32 MB，'+(enabled&&['matched','adaptive','story'].includes($('sampleMode').value)?'4':'8')+' 至 2000 帧。仅分析画面。');
  alignLayer();paintCrop(roi);$('zoomPanel').hidden=!roi||!isImage||boxing
 }
 function alignLayer(){
@@ -422,7 +429,14 @@ function showSupport(i,scroll){
   list.replaceChildren();
   const a=matched?r.sampling.matches:r.sampling,thumbs=strips.get(sampleKey(a));
   txt('evidenceTitle',(matched?'问题相关画面':a.mode==='search'?'模型作答画面':modesVideo[a.mode])+'　'+r.times.length+' / '+a.total+' 帧');
-  const reason=a.query?(a.bank_hit?'复用':'扫描')+a.candidates+' 张预览，按“'+a.query+'”匹配。':r.sample_hit?'本轮复用已选帧。':a.mode==='adaptive'?'按画面变化与时间覆盖选取。':'按时间均匀选取。';
+  let reason=a.query?(a.bank_hit?'复用':'扫描')+a.candidates+' 张预览，按“'+a.query+'”匹配。':r.sample_hit?'本轮复用已选帧。':a.mode==='adaptive'?'按画面变化与时间覆盖选取。':'按时间均匀选取。';
+  if(a.mode==='story'){
+   reason=a.story?'已按时间先后拼成分镜，模型对照各格作答。':r.compact?'压缩对比使用相同的自适应视频帧。':'本题直接读取自适应视频帧。';
+   if(a.method==='motion'){
+    const clue=r.video_guide?.match(/光流估计为“([^”]+)”/);
+    reason=clue?'跟踪结果显示'+clue[1]+'。请核对运动的是主体还是背景。':'已提示模型核对位置和大小变化。跟踪结果不足以判断方向。'
+   }
+  }
   const note=matched?'相关画面用于跳转，模型按等距八帧作答。':a.mode==='question'?'这八帧用于作答，判断先后顺序时建议核对等距结果。':'';
   txt('evidenceInfo','片段长约 '+a.duration.toFixed(2)+' 秒。'+reason+note+'点击缩略图可跳到相应时刻。');
   if(a.timing){
@@ -454,9 +468,34 @@ function showSupport(i,scroll){
   txt('evidenceTitle','第 '+(i+1)+' 轮 · '+(read?'文字识别':'物体定位')+'　'+r.boxes.length+(read?' 行':' 处'));
   const detector=r.boxes[0].detector?.startsWith('grounding-dino');
   const origin=read?'数字为识别引擎的评分。':detector?(r.boxes[0].route?(r.boxes.length===2?(r.boxes[0].verification!=null?'千问已分别核对两个区域，推荐 1 号。':'原图和局部判断不同，请对照两个框。'):'原图和局部检测框重叠。'):'Grounding DINO 定位。'+(r.boxes.length>1?'编号按匹配度排列。可追问“从左数第二个呢？”或“右上角那个呢？”':'')):'标记为千问估计的位置。';
-  txt('evidenceInfo',origin+(r.relation||'')+'点击条目可选中该区域继续提问。'+(r.compact?'这轮仅展示辅助结果，两组回答都未读取这些结果。':''));
+  const action=r.boxes[0].action;
+  const oldRank=r.boxes.findIndex(row=>row.action?.from_full);
+  const oldNote=oldRank>0?'原图首选是 '+(oldRank+1)+' 号，局部复查后改选 1 号。':r.boxes.length>1?'优先核对 1 号。':'';
+  const steps=action?'比较了 '+action.count+' 个候选框。'+(action.reason||'')+oldNote:'';
+  txt('evidenceInfo',(steps||origin)+(r.relation||'')+'点击条目可选中该区域继续提问。'+(r.compact?'这轮仅展示辅助结果，两组回答都未读取这些结果。':''));
   const detail=r.boxes[0].evidence,tiles=r.boxes[0].windows;
-  if(detail){
+  if(action)r.boxes.forEach((candidate,index)=>{
+   if(!candidate.action?.lines?.length)return;
+   const label='查看 '+(index+1)+' 号姿态';
+   const ns='http://www.w3.org/2000/svg',drawing=document.createElementNS(ns,'svg');
+   drawing.setAttribute('viewBox','0 0 1 1');drawing.setAttribute('preserveAspectRatio','none');
+   drawing.setAttribute('class','bodyOverlay');drawing.style.display='none';
+   for(const [x1,y1,x2,y2] of candidate.action.lines){
+    const line=document.createElementNS(ns,'line');
+    for(const [attr,v] of Object.entries({x1,y1,x2,y2}))line.setAttribute(attr,v);
+    line.setAttribute('vector-effect','non-scaling-stroke');drawing.append(line)
+   }
+   marks.append(drawing);
+   const toggle=button(label,()=>{
+    const on=drawing.style.display==='none';
+    drawing.style.display=on?'block':'none';toggle.textContent=on?'隐藏 '+(index+1)+' 号姿态':label;
+    toggle.setAttribute('aria-pressed',String(on));
+    showMarks=true;refreshTools()
+   });
+   toggle.setAttribute('aria-pressed','false');
+   toggle.className='quiet poseToggle';$('evidenceInfo').append(toggle)
+  });
+  if(detail&&!action){
    const cues=[detail.color&&'颜色',detail.clothing&&'穿着',detail.activity&&'动作'].filter(Boolean).join('、');
    $('evidenceInfo').append(node('span','traceHint','已对 '+detail.alternatives+' 个候选核对'+cues+'。'+(detail.close?'前两个候选得分接近，建议补充方位。':'')))
   }
@@ -489,7 +528,8 @@ function showSupport(i,scroll){
    const [x,y,u,v]=row.box,[w,h]=r.original_size;
    const pos=[Math.round(x*w),Math.round(y*h),Math.round(u*w),Math.round(v*h)];
    const b=button('',()=>focusMark(row)),n=String(j+1);
-   b.append(node('b','',n),node('span','',row.text+(row.route?' · '+row.route:'')),node('small','',read?(row.score*100).toFixed(1)+'%':pos[0]+', '+pos[1]+' → '+pos[2]+', '+pos[3]+' px'));
+   const detailLabel=j>0&&row.action?.from_full?'原图首选':row.route;
+   b.append(node('b','',n),node('span','',row.text+(detailLabel?' · '+detailLabel:'')),node('small','',read?(row.score*100).toFixed(1)+'%':pos[0]+', '+pos[1]+' → '+pos[2]+', '+pos[3]+' px'));
    b.title='原图像素范围 '+pos.join(', ');list.append(b);
    const mark=node('div','rect '+(read?'word':''));setRect(mark,row.box);
    mark.append(node('b','',n));marks.append(mark);

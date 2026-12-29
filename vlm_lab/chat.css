@@ -90,6 +90,9 @@
 .tileToggle{margin:8px 0 0 0}
 .tileBorder{position:absolute;pointer-events:none;border:2px dashed #f9c957;border-radius:4px;box-shadow:inset 0 0 0 1px #25201588}
 .tileBorder.relatedMark{border-color:#48ffec;box-shadow:0 0 0 1px #062b3dcc,inset 0 0 0 1px #062b3dcc}
+.bodyOverlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;stroke:#c4ff58;stroke-width:3px;stroke-linecap:round;filter:drop-shadow(0 1px 1px #11231e)}
+.upload .cluster{flex-wrap:wrap}.upload #actionSample{color:#3b518d;background:#eef1fc}
+@media(max-width:620px){.upload #actionSample{padding:6px 8px;font-size:12px}}
 #evidenceItems{display:grid;gap:9px}
 #evidenceItems.wordlist{grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));overflow-y:auto;max-height:290px}
 #evidenceItems button{border-radius:11px;padding:9px 11px;min-width:0;font-size:14px;display:flex;justify-content:start;gap:9px;text-align:left;background:#fafbff}

@@ -21,7 +21,7 @@ from .visual_help import crop_image
 from .get_qwen import available as chat_ready
 from .get_siglip import available as match_ready
 
-VERSION = "vlm-token-lab-chat-7"
+VERSION = "vlm-token-lab-chat-8"
 
 
 def preview(image,kind):
@@ -145,9 +145,24 @@ class Studio:
                 self.adaptive=None
                 def progress(n):
                     emit(dict(event="stage",stage="scan",frames=n))
-                frames,times,analysis=decode_video(data,sampling=selection,progress=progress)
+                mode="adaptive" if selection=="story" else selection
+                frames,times,analysis=decode_video(data,sampling=mode,progress=progress)
                 self.adaptive=digest,frames,times,analysis
             _,frames,times,analysis=self.adaptive
+            if selection=="story":
+                from .story import pick,policy
+                method="base" if turn["compare"] else policy(turn["question"])
+                analysis=dict(analysis,mode="story",story=method=="strip",method=method)
+                if method!="base":
+                    turn["story_mode"]=method
+                if method=="strip":
+                    subset=pick(times)
+                    for key in ("indices","reasons","changes"):
+                        if key in analysis:
+                            analysis[key]=[analysis[key][i] for i in subset]
+                    frames=[frames[i] for i in subset]
+                    times=[times[i] for i in subset]
+                    digest=("sheet",digest)
         else:
             self.bank=self.matcher=None
             self.adaptive=self.decoded=None
@@ -263,7 +278,7 @@ def server(port=8766, app=None):
                 return self.respond(403,{})
             if self.path=="/progress":
                 return self.respond(200,dict(stage=app.stage))
-            for key,mime in (("image","image/jpeg"),("video","video/mp4")):
+            for key,mime in (("image","image/jpeg"),("video","video/mp4"),("people","image/jpeg"),("leaves","video/mp4")):
                 if self.path=="/sample/"+key:
                     try:
                         return self.respond(200,sample(key),mime)

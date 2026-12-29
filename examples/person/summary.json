@@ -1,0 +1,274 @@
+{
+  "historical": {
+    "n": 58,
+    "images": 54,
+    "baseline": 39,
+    "hits": 44,
+    "oracle": 54,
+    "changed": 5,
+    "gain": 5,
+    "loss": 0,
+    "pp": 8.6207,
+    "ci": [
+      1.7857,
+      16.3934
+    ],
+    "first_round": {
+      "n": 58,
+      "images": 54,
+      "baseline": 39,
+      "hits": 44,
+      "oracle": 54,
+      "changed": 5,
+      "gain": 5,
+      "loss": 0,
+      "pp": 8.6207,
+      "ci": [
+        1.7857,
+        16.3934
+      ]
+    },
+    "unguarded": 43,
+    "displayed_hits": 50,
+    "multiple": 27,
+    "boxes_shown": 102
+  },
+  "revisit17": {
+    "n": 17,
+    "images": 16,
+    "baseline": 7,
+    "hits": 10,
+    "oracle": 16,
+    "changed": 3,
+    "gain": 3,
+    "loss": 0,
+    "pp": 17.6471,
+    "ci": [
+      0.0,
+      37.5
+    ],
+    "first_round": {
+      "n": 17,
+      "images": 16,
+      "baseline": 7,
+      "hits": 10,
+      "oracle": 16,
+      "changed": 3,
+      "gain": 3,
+      "loss": 0,
+      "pp": 17.6471,
+      "ci": [
+        0.0,
+        37.5
+      ]
+    },
+    "unguarded": 9,
+    "displayed_hits": 14,
+    "multiple": 11,
+    "boxes_shown": 34
+  },
+  "new": {
+    "n": 91,
+    "images": 80,
+    "baseline": 51,
+    "hits": 57,
+    "oracle": 86,
+    "changed": 12,
+    "gain": 6,
+    "loss": 0,
+    "pp": 6.5934,
+    "ci": [
+      2.1505,
+      12.3596
+    ],
+    "first_round": {
+      "n": 91,
+      "images": 80,
+      "baseline": 51,
+      "hits": 54,
+      "oracle": 86,
+      "changed": 18,
+      "gain": 6,
+      "loss": 3,
+      "pp": 3.2967,
+      "ci": [
+        -3.1915,
+        10.1124
+      ]
+    },
+    "unguarded": 54,
+    "displayed_hits": 69,
+    "multiple": 55,
+    "boxes_shown": 179
+  },
+  "check": {
+    "n": 74,
+    "images": 64,
+    "baseline": 44,
+    "hits": 46,
+    "oracle": 72,
+    "changed": 12,
+    "gain": 4,
+    "loss": 2,
+    "pp": 2.7027,
+    "ci": [
+      -4.0,
+      9.3333
+    ],
+    "first_round": {
+      "n": 74,
+      "images": 64,
+      "baseline": 44,
+      "hits": 45,
+      "oracle": 72,
+      "changed": 14,
+      "gain": 4,
+      "loss": 3,
+      "pp": 1.3514,
+      "ci": [
+        -5.5556,
+        8.2192
+      ]
+    },
+    "unguarded": 45,
+    "displayed_hits": 54,
+    "multiple": 40,
+    "boxes_shown": 141
+  },
+  "contact": {
+    "n": 36,
+    "images": 35,
+    "baseline": 22,
+    "hits": 25,
+    "oracle": 36,
+    "changed": 6,
+    "gain": 3,
+    "loss": 0,
+    "pp": 8.3333,
+    "ci": [
+      0.0,
+      18.9189
+    ],
+    "first_round": {
+      "n": 36,
+      "images": 35,
+      "baseline": 22,
+      "hits": 25,
+      "oracle": 36,
+      "changed": 6,
+      "gain": 3,
+      "loss": 0,
+      "pp": 8.3333,
+      "ci": [
+        0.0,
+        18.9189
+      ]
+    },
+    "unguarded": 25,
+    "displayed_hits": 28,
+    "multiple": 19,
+    "boxes_shown": 64
+  },
+  "posture": {
+    "n": 39,
+    "images": 36,
+    "baseline": 19,
+    "hits": 21,
+    "oracle": 35,
+    "changed": 4,
+    "gain": 2,
+    "loss": 0,
+    "pp": 5.1282,
+    "ci": [
+      0.0,
+      13.1579
+    ],
+    "first_round": {
+      "n": 39,
+      "images": 36,
+      "baseline": 19,
+      "hits": 20,
+      "oracle": 35,
+      "changed": 7,
+      "gain": 2,
+      "loss": 1,
+      "pp": 2.5641,
+      "ci": [
+        -5.2632,
+        12.1951
+      ]
+    },
+    "unguarded": 20,
+    "displayed_hits": 28,
+    "multiple": 26,
+    "boxes_shown": 82
+  },
+  "check_contact": {
+    "n": 30,
+    "images": 29,
+    "baseline": 19,
+    "hits": 20,
+    "oracle": 29,
+    "changed": 5,
+    "gain": 2,
+    "loss": 1,
+    "pp": 3.3333,
+    "ci": [
+      -6.8966,
+      13.7931
+    ],
+    "first_round": {
+      "n": 30,
+      "images": 29,
+      "baseline": 19,
+      "hits": 20,
+      "oracle": 29,
+      "changed": 5,
+      "gain": 2,
+      "loss": 1,
+      "pp": 3.3333,
+      "ci": [
+        -6.8966,
+        13.7931
+      ]
+    },
+    "unguarded": 20,
+    "displayed_hits": 23,
+    "multiple": 15,
+    "boxes_shown": 53
+  },
+  "check_posture": {
+    "n": 33,
+    "images": 31,
+    "baseline": 15,
+    "hits": 16,
+    "oracle": 32,
+    "changed": 7,
+    "gain": 2,
+    "loss": 1,
+    "pp": 3.0303,
+    "ci": [
+      -6.0606,
+      12.9032
+    ],
+    "first_round": {
+      "n": 33,
+      "images": 31,
+      "baseline": 15,
+      "hits": 15,
+      "oracle": 32,
+      "changed": 9,
+      "gain": 2,
+      "loss": 2,
+      "pp": 0.0,
+      "ci": [
+        -11.7647,
+        12.5
+      ]
+    },
+    "unguarded": 15,
+    "displayed_hits": 20,
+    "multiple": 21,
+    "boxes_shown": 71
+  }
+}

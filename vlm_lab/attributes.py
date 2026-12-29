@@ -14,17 +14,25 @@ CLOTHES.update({"上衣":"top","衣服":"top","衣":"top","T恤衫":"t-shirt","�
                 "长裤":"pants","眼镜":"glasses","墨镜":"sunglasses","鞋":"shoes","围巾":"scarf","背包":"backpack"})
 ACTIONS={v:k for k,v in ACT.items()}
 ACTIONS.update({"站立":"standing","站":"standing","坐":"sitting","奔跑":"running","跑着":"running",
+                "坐下":"sitting","坐在椅子上":"sitting on a chair","站起来":"standing up","站立着":"standing",
+                "在走":"walking","迈步":"walking","行走着":"walking","走":"walking","散步":"walking",
+                "笑着":"smiling","在笑":"smiling","笑":"smiling","蹲下":"squatting","半蹲":"squatting",
+                "跳着":"jumping","举着手":"raising a hand","挥着手":"waving","抬手":"raising a hand",
+                "推车":"pushing a cart","滑滑板":"skateboarding","踢球":"kicking a ball","打球":"playing ball",
+                "吃饭":"eating","喝东西":"drinking","拍照片":"taking a photo","玩手机":"using a phone",
                 "跑":"running","走着":"walking","行走":"walking","跳起来":"jumping","骑车":"riding a bike",
                 "打电话":"talking on a phone","打网球":"playing tennis","举手":"raising a hand","拍照":"taking a photo",
                 "看手机":"looking at a phone","挥手":"waving","蹲着":"squatting","打篮球":"playing basketball"})
 PROPS={v:k for k,v in HELD.items()}
-PROPS.update({"伞":"umbrella","网球拍":"tennis racket","篮球":"basketball","足球":"soccer ball","滑雪杖":"ski pole"})
+PROPS.update({"伞":"umbrella","网球拍":"tennis racket","篮球":"basketball","足球":"soccer ball","滑雪杖":"ski pole",
+              "袋子":"bag","水瓶":"water bottle","水杯":"cup","照相机":"camera","雨伞":"umbrella",
+              "行李":"luggage","羽毛球拍":"badminton racket","棍子":"stick","摩托":"motorcycle","单反":"camera"})
 COL=r"[红黄蓝绿紫黑白粉橙灰棕]"
 def alternatives(words):
     return "|".join(map(re.escape,sorted(words,key=len,reverse=True)))
 
 GARMENT=re.compile(r"(穿着?|戴着?|系着?|身穿|头戴|背着?)?(?:一[件顶条副双])?(?:深|浅)?("+COL+r")?色?(?:的)?("+alternatives(CLOTHES)+")",re.I)
-VERBS={"拿":"holding","手拿":"holding","手持":"holding","举":"holding up","握":"holding",
+VERBS={"拿":"holding","手拿":"holding","手持":"holding","手上拿":"holding","手里拿":"holding","举":"holding up","握":"holding",
        "撑":"holding","抱":"holding","提":"carrying","扛":"carrying","骑":"riding","带":"carrying","推":"pushing"}
 INTERACT=re.compile("("+alternatives(VERBS)+r")(?:着|了)?(?:一[个把只辆匹部支])?("+COL+r")?色?的?("+alternatives(PROPS)+")")
 MOVING=re.compile("("+alternatives(ACTIONS)+")")

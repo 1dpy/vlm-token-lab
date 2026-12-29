@@ -4,7 +4,7 @@ from .grounding import Target
 from .instances import distinct,area
 from .visual_help import absolute_box
 
-PROP=re.compile(r"^(holding(?: up)?|carrying|riding|pushing) an? (.+)$")
+PROP=re.compile(r"^(holding(?: up)?|carrying|riding|pushing|using|kicking) an? (.+)$")
 
 
 def request(desc):

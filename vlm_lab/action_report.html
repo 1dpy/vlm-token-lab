@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动作定位与中文视频问答 · VLM Token Lab</title><style>/*THEME*/
+#media{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#f0f4f6;border-radius:10px;padding:8px}
+figure{margin:0;text-align:center;position:relative;display:flex;justify-content:center;background:#233744;border-radius:5px;overflow:hidden}
+figure img{max-width:100%;max-height:154px;object-fit:contain}
+figcaption{position:absolute;bottom:3px;right:4px;color:white;font-size:12px;background:#132c40cc;border-radius:4px;padding:1px 6px}
+.answer{padding:15px 17px;background:#f3f6f8;border-radius:9px;overflow-wrap:anywhere}.answer p{margin:9px 0 0}.answer b{font-size:14px}
+.answer small{float:right;color:#995028}.answer small.correct{color:#007162}.reply{font-size:14px;color:#486478}
+.photo img{max-height:410px}svg{position:absolute;inset:0;width:100%;height:100%;stroke:#b3ff65;stroke-width:3;filter:drop-shadow(0 1px 1px #11231e)}
+.scene{padding:8px}.box.chosen{border-color:#67f9ed}.compare p{font-size:14px}.compare{margin:14px 0}
+#status{font-size:13px;color:#486478;margin:3px 0 16px}.bar strong{min-width:60px}
+#reviewBar{font-size:14px;padding-top:10px;border-top:1px solid #e1e8eb}
+#reviewBar button{padding:5px 10px;font-size:13px}.answer select{font-size:14px;margin-top:12px}
+@media(max-width:680px){#media{grid-template-columns:repeat(2,1fr)}figure img{max-height:100px}.answer small{float:none;margin-left:8px}.answer{padding:12px}}
+</style></head><body><main>
+<header><div class="logo"><i></i> VLM TOKEN LAB　 /　20</div><nav><button id="photo">动作定位</button><button id="movie">中文视频问答</button></nav></header>
+<h1 id="title"></h1><p id="intro"></p><div id="metrics"></div>
+<section class="sheet">
+<div class="bar">
+<select id="set" aria-label="图片分组"><option value="check">独立复测 · 64 张</option><option value="new">规则调整 · 80 张</option><option value="confirm">旧题回看 · 16 张</option></select>
+<select id="group" aria-label="视频题型"><option value="check">独立复测 · 36 段</option><option value="all">首轮 · 100 段</option><option value="action">首轮 · 动作识别</option><option value="direction">首轮 · 运动方向</option><option value="attribute_change">首轮 · 状态变化</option><option value="order">首轮 · 动作顺序</option><option value="scene">场景追问</option></select>
+<select id="filter" aria-label="筛选结果"></select>
+<select id="pick" aria-label="样本"></select><strong id="number"></strong><button id="prev">上一条</button><button id="next">下一条</button></div>
+<div id="reviewBar" class="bar" hidden><label><input type="checkbox" id="manual"> 隐藏方法与评分，自己复核</label>
+<span id="checked" class="muted"></span><button id="download">导出我的评分</button></div>
+<div class="case" id="case"><div class="tag" id="source"></div><h2 id="q"></h2>
+<div id="status"></div>
+<div class="bar" id="opts"><select id="which" aria-label="查看候选"></select>
+<label><input type="checkbox" id="pose" checked> 显示姿态</label><label><input type="checkbox" id="truth" checked> 显示标注</label></div>
+<div id="view"></div></div><p id="empty" hidden>没有符合条件的记录，请切换筛选项。</p></section>
+<div class="foot"><span id="note"></span><a href="00 实验总览.html">返回实验总览 ↗</a></div>
+</main><script>
+const data=/*DATA*/null,$=id=>document.getElementById(id)
+let video=false,rows=[],pos=0
+const marks=new Map()
+function progress(){
+ txt('checked','本页已评 '+marks.size+' 条，关闭前请导出。')
+ $('download').disabled=!marks.size
+}
+$('download').onclick=()=>{
+ const file=new Blob([...marks.values()].map(row=>JSON.stringify(row)+'\n'),{type:'application/x-ndjson'})
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='视频问答复核.jsonl'
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+$('manual').onchange=()=>load()
+const txt=(id,s)=>$(id).textContent=s,percent=(n,d)=>(100*n/d).toFixed(2)+'%'
+const counts=(arr,p)=>arr.filter(p).length, grades=['未答对','部分正确','完整正确']
+const groupNames={action:'动作识别',direction:'运动方向',order:'动作顺序',scene:'场景追问',attribute_change:'状态变化'}
+const good=r=>(r.scores[0]||0)>=.5,ok=r=>r.base.grade===2
+const chosenAnswer=r=>r[r.method]||r.base,correct=r=>chosenAnswer(r).grade===2
+const sets={new:'用于调整规则',confirm:'参与开发的旧图',check:'固定规则后复测'}
+function metric(name,value,detail){return '<div class="metric"><span>'+name+'</span><strong>'+value+'</strong><small class="muted">'+detail+'</small></div>'}
+function load(){
+ for(const id of ['photo','movie'])$(id).setAttribute('aria-pressed',video===(id==='movie'))
+ for(const id of ['set','opts'])$(id).hidden=video
+ $('group').hidden=!video
+ const manual=video&&$('manual').checked
+ $('reviewBar').hidden=!video
+ $('filter').hidden=$('metrics').hidden=manual
+ progress()
+ txt('title',video?'视频里的事，能用中文说清吗？':'动作线索能找对人吗？')
+ const g=$('group').value,scene=g==='scene'
+ txt('intro',video?(scene?'模型读入自己上轮的回答，再回答颜色、物体等简单场景问题。追问单独评分。':'先用 100 段视频对照三种方法，再用另 36 段视频测试定下的规则。方向题保留视频并核对运动，先后和状态变化题按时间拼成分镜。'):'左图为原方案，右图为按姿态和局部特征重新排序后的候选。白色虚线为标注，绿色线段为可见的身体关节连接。')
+ const all=video?data.answers.filter(r=>g==='check'?r.split==='check':r.split!=='check'&&(g==='all'?r.group!=='scene':r.group===g)):data.people.filter(r=>r.split===$('set').value)
+ const n=all.length,h=counts(all,video?correct:good),a=counts(all,r=>video?ok(r):r.before>=.5)
+ const b=counts(all,r=>video?chosenAnswer(r).grade===1:!good(r)&&r.scores.some(v=>v>=.5))
+ $('metrics').innerHTML=video?metric(scene?'追问 · 完整正确':'按时间对照 · 完整正确',percent(h,n),h+' / '+n+' 题')+(scene?metric('部分正确',b+' 题','缺少部分必要事实'):metric('原自适应 · 完整正确',percent(a,n),a+' / '+n+' 题'))+metric(scene?'未答对':'按时间对照 · 其他',scene?(n-h-b)+' 题':b+' 部分正确',scene?'事实有误或未回答':(n-h-b)+' 题未答对'):
+ metric('新首框',percent(h,n),h+' / '+n+' 题')+metric('原首框',percent(a,n),a+' / '+n+' 题')+metric('仅备选命中',b+' 题','不计入首框成绩')
+ txt('note',video?'TempCompass 自编中文题 · 由 AI 按要点逐条评分，可对照原回答复核。':'GQA · 首框与标注交并比达到 0.5 算命中。切换备选不影响统计。')
+ const criteria=video?{'全部结果':()=>true,'完整正确':correct,'部分正确':r=>chosenAnswer(r).grade===1,'未答对':r=>chosenAnswer(r).grade===0,'改对':r=>correct(r)&&!ok(r),'改错':r=>!correct(r)&&ok(r)}:
+ {'全部结果':()=>true,'改对':r=>r.before<.5&&good(r),'改错':r=>r.before>=.5&&!good(r),'两种都对':r=>r.before>=.5&&good(r),'两种都错':r=>r.before<.5&&!good(r),'仅备选命中':r=>!good(r)&&r.scores.some(v=>v>=.5)}
+ $('filter').replaceChildren(...Object.keys(criteria).map(s=>new Option(s+' · '+counts(all,criteria[s]),s)))
+ $('filter').onchange=()=>{
+  rows=all.filter(criteria[$('filter').value])
+  $('pick').replaceChildren(...rows.map((r,i)=>new Option(r.id+(video?'':' · '+r.q),i)))
+  show(0)
+ }
+ $('filter').onchange()
+}
+function box(b,c){
+ if(!b)return ''
+ const s=[b[0],b[1],b[2]-b[0],b[3]-b[1]].map(v=>v*100+'%')
+ return '<div class="box '+c+'" style="left:'+s[0]+';top:'+s[1]+';width:'+s[2]+';height:'+s[3]+'"></div>'
+}
+function paint(r){
+ const k=+$('which').value,chosen=r.choices[k]
+ const skeleton=!$('pose').checked||!chosen?'':'<svg viewBox="0 0 1 1" preserveAspectRatio="none">'+chosen.action.lines.map(v=>'<line x1="'+v[0]+'" y1="'+v[1]+'" x2="'+v[2]+'" y2="'+v[3]+'" vector-effect="non-scaling-stroke"/>').join('')+'</svg>'
+ function view(b,value,label,lines){
+  return '<div><div class="scene"><div class="photo"><img alt="人物对照" src="'+data.images[r.id]+'">'+box(b,'')+($('truth').checked?box(r.ref,'ref'):'')+lines+'</div></div><p>'+label+'　<span class="'+(value>=.5?'correct':'error')+'">'+(b?'IoU '+value.toFixed(3)+(value>=.5?'　命中':'　未命中'):'未检出')+'</span></p></div>'
+ }
+ const note=!chosen?'没有可用的人物候选。':'共比较 '+chosen.action.count+' 个候选框。'+(chosen.action.reason||'')+(chosen.action.lines.length?'可以切换查看人物姿态。':'当前候选缺少可靠的可见关节点。')+(chosen.related?'青色框为附近检出的动作相关物品。':'')
+ $('view').innerHTML='<div class="compare">'+view(r.old,r.before,'原方案','')+view(chosen?.box,r.scores[k],k?'备选 '+k:'新首框',skeleton+box(chosen?.related,'chosen'))+'</div><div class="flash">'+note+'</div>'
+}
+function dialogue(r){
+ $('view').innerHTML='<div class="reply"></div><div id="media">'+data.previews[r.key].map(t=>'<figure><img src="'+t.url+'" alt="预览帧"><figcaption>'+t.at.toFixed(2)+' s</figcaption></figure>').join('')+'</div><div class="compare"></div><div class="flash"></div>'
+ if(r.history)document.querySelector('.reply').textContent='上轮　'+r.history.join('　')
+ const container=document.querySelector('.compare')
+ function showAnswer(label,x){
+  const a=document.createElement('div');a.className='answer'
+  a.innerHTML='<b>'+label+'</b><small class="'+(x.grade===2?'correct':'')+'">'+grades[x.grade]+'</small><p></p>'
+  a.querySelector('p').textContent=x.a+(x.limited?'（达到长度上限）':'')
+  if(x.note){
+   const note=document.createElement('p');note.className='reply';note.textContent=x.note+'（辅助提示不计分）';a.append(note)
+  }
+  container.append(a)
+ }
+ const label=(name,s)=>r.method===name?'本轮采用 · '+s:s
+ showAnswer(label('base','自适应视频 · '+r.count+' 帧'),r.base)
+ if(r.strip)showAnswer(label('strip','时序分镜 · '+data.previews[r.key].length+' 格'),r.strip)
+ if(r.motion)showAnswer(label('motion','视频与核对提示'),r.motion)
+ if(!r.strip&&!r.motion)container.style.gridTemplateColumns='1fr'
+ document.querySelector('.flash').textContent='核对要点　'+r.ref
+ if($('manual').checked){
+  container.replaceChildren()
+  const unique=new Map([r.base,r.motion,r.strip].filter(Boolean).map(a=>[a.sha,a]))
+  const answers=[...unique.values()].sort((a,b)=>a.sha.localeCompare(b.sha))
+  container.style.gridTemplateColumns=answers.length===1?'1fr':''
+  answers.forEach(({a,sha,code},j)=>{
+   const el=document.createElement('div'),title=document.createElement('b')
+   const answer=document.createElement('p'),input=document.createElement('select'),key=code+'-'+sha
+   el.className='answer';title.textContent='回答 '+(j+1);answer.textContent=a
+   input.setAttribute('aria-label',title.textContent+' 的评分')
+   input.add(new Option('选择评分',''))
+   grades.forEach((s,k)=>input.add(new Option(s,k)))
+   input.value=marks.has(key)?String(marks.get(key).grade):''
+   input.onchange=()=>{
+    if(input.value==='')marks.delete(key)
+    else marks.set(key,{code,sha,grade:Number(input.value)})
+    progress()
+   }
+   el.append(title,answer,input);container.append(el)
+  })
+ }
+}
+function show(i){
+ const n=rows.length
+ for(const id of ['prev','next','pick'])$(id).disabled=n<2
+ $('case').hidden=!n;$('empty').hidden=!!n
+ if(!n){txt('number','0 / 0');return}
+ pos=(i+n)%n;$('pick').value=pos;txt('number',(pos+1)+' / '+n)
+ const r=rows[pos]
+ txt('source',(video?groupNames[r.group]:sets[r.split])+'　/　'+r.id)
+ txt('q',r.q)
+ if(video){
+  txt('status',$('manual').checked?'相同回答只展示一次。请核对下方预览和要点，证据不足可跳过。':'下方为按时间排列的预览帧。自适应视频使用 '+r.count+' 帧。'+(r.strip?'分镜对照只使用下方画面。':''))
+  dialogue(r)
+ }else{
+  txt('status',r.split==='check'?'此图未参与排序规则选择。':'这组图用于开发，请同时查看独立复测。')
+  $('which').replaceChildren(...r.choices.map((v,j)=>new Option(j?'第 '+(j+1)+' 框'+(v.action.from_full?' · 原图首选':' · 备选'):'第 1 框 · 首选',j)))
+  $('which').disabled=r.choices.length<2
+  paint(r)
+ }
+}
+$('photo').onclick=()=>{video=false;load()};$('movie').onclick=()=>{video=true;load()}
+for(const id of ['set','group'])$(id).onchange=()=>load()
+for(const id of ['which','truth','pose'])$(id).onchange=()=>paint(rows[pos])
+$('pick').onchange=()=>show(+$('pick').value);$('prev').onclick=()=>show(pos-1);$('next').onclick=()=>show(pos+1)
+load()
+</script></body></html>

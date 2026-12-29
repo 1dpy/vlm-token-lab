@@ -12,7 +12,9 @@ MAX_FRAMES = 2000
 MODES = {"image": ("late", "late_drop", "contrast", "guard", "pool", "local", "content", "adaptive", "fusion", "fixed", "zip", "uniform"),
          "video": ("quick", "dual", "project", "joint", "single", "frame")}
 SAMPLES = {"image": ("data/gqa/2341884.jpg", None),
-           "video": ("data/tempcompass/tempcompass_videos.zip","videos/1067268403.mp4")}
+           "video": ("data/tempcompass/tempcompass_videos.zip","videos/1067268403.mp4"),
+           "people": ("data/gqa/attribute-confirm/1159696.jpg",None),
+           "leaves": ("data/tempcompass/tempcompass_videos.zip","videos/1081734740.mp4")}
 
 
 class InvalidMedia(ValueError):

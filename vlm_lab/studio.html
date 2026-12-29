@@ -135,13 +135,13 @@ details{padding:17px 22px}footer{font-size:12px;text-align:center}.guide b{color
 <div class="layout">
 <section class="card upload">
 <div class="row"><h2><span class="step">01</span>输入画面</h2><div class="cluster">
-<button id="sample" class="quiet">载入示例</button><button id="choose"><svg><use href="#up"/></svg><span>选择文件</span></button></div>
+<button id="sample" class="quiet">载入示例</button><button id="actionSample" class="quiet" hidden>多人示例</button><button id="choose"><svg><use href="#up"/></svg><span>选择文件</span></button></div>
 <input type="file" hidden id="file"></div>
 <div id="preview" class="preview"><img id="photo" hidden alt="已选图片"><video controls muted playsinline preload="metadata" hidden id="movie"></video>
 <button id="blank"><svg><use href="#up"/></svg>选择或拖入文件</button><span id="filetag" hidden></span>
 <div id="regionLayer" hidden><div id="detected"></div><div id="cropRect" hidden></div></div></div>
 <div id="videoTools" class="row" hidden>
-<select id="sampleMode" aria-label="视频抽帧方式"><option value="timeline">按问题选帧 · 保留时间参照</option><option value="search">按问题找画面 · 等距作答</option><option value="adaptive" selected>按内容自适应</option><option value="fixed8">固定 8 帧 · 均匀</option><option value="matched">与自适应等量 · 均匀</option><option value="question">按问题选帧 · 原版对照</option></select>
+<select id="sampleMode" aria-label="视频抽帧方式"><option value="timeline">按问题选帧 · 保留时间参照</option><option value="story">按时间对照 · 中文问答</option><option value="search">按问题找画面 · 等距作答</option><option value="adaptive" selected>按内容自适应</option><option value="fixed8">固定 8 帧 · 均匀</option><option value="matched">与自适应等量 · 均匀</option><option value="question">按问题选帧 · 原版对照</option></select>
 <small>各方式单独记忆上文</small>
 </div>
 <div id="imageTools" class="row" hidden>
@@ -311,7 +311,7 @@ function reset(){
  for(const id of ['currentQ','beforeText','afterText','explain','timing','cache','options'])txt(id,'');
  $('run').disabled=true;note('');
 }
-function install(file,example=false){
+function install(file,example=false,extra=''){
  if(busy)return;
  const max=kind==='image'?8:32;
  if(!file||!file.size||file.size>max*1024*1024){note('文件为空或超过 '+max+' MB。',true);return}
@@ -322,10 +322,16 @@ function install(file,example=false){
  el.onerror=()=>{if(session===asset)note('浏览器无法预览此文件。可尝试运行推理，或换用其他格式。',true)};
  el.src=url;el.hidden=false;$('filetag').hidden=false;$('blank').hidden=true;
  txt('filetag',example?'本机示例':'本次上传');
- txt('name',example?(kind==='image'?'桌上的披萨 · GQA':'海上风机 · TempCompass'):file.name);
+ $('filetag').dataset.extra=extra;
+ txt('name',extra?(kind==='image'?'雪场上的人 · GQA':'树叶变色 · TempCompass'):example?(kind==='image'?'桌上的披萨 · GQA':'海上风机 · TempCompass'):file.name);
  txt('size',(file.size/1048576).toFixed(2)+' MB');
- $('q').value=example?questions[kind][0][1]:'';
- setQuestions(example);meter();$('run').disabled=false;
+ $('q').value=example&&!extra?questions[kind][0][1]:'';
+ setQuestions(example&&!extra);meter();$('run').disabled=false;
+ if(extra){
+  $('pairChat').checked=false;
+  if(kind==='video')$('sampleMode').value='story';
+  $('ask').value=kind==='image'?'坐着的男人在哪里？':'叶子的颜色是如何变化的？请用一句短话回答。'
+ }
  chatHints(example);chatButtons();
  if(typeof refreshTools==='function')refreshTools()
 }
@@ -334,12 +340,13 @@ function setQuestions(example){
  [['动作','What happens in this video?'],['场景','Where does the action take place?'],['选择题模板','Which way is the object moving?\nA. Left\nB. Right\nC. Standing still']];
  $('exampleQuestions').replaceChildren(...list.map(([label,q])=>button(label,()=>{$('q').value=q;meter();$('q').focus()})))
 }
-async function loadSample(){
- if(!samples[kind]||busy)return;
+async function loadSample(extra=''){
+ const source=extra||kind;
+ if(!samples[source]||busy)return;
  const stamp=++asset;
  try{
-  const res=await fetch('/sample/'+kind,{headers});if(!res.ok)throw Error();
-  const data=await res.blob();if(stamp===asset&&!busy)install(data,true)
+  const res=await fetch('/sample/'+source,{headers});if(!res.ok)throw Error();
+  const data=await res.blob();if(stamp===asset&&!busy)install(data,true,extra)
  }catch{if(stamp===asset)note('本机示例暂不可用，请选择自己的文件。',true)}
 }
 function meter(){txt('length',$('q').value.length+' / 400');[...$('exampleQuestions').children].forEach((b,i)=>{const current=$('filetag').textContent==='本机示例'&&questions[kind][i]?.[1]===$('q').value;b.classList.toggle('active',current);b.setAttribute('aria-pressed',String(current))})}
@@ -544,7 +551,9 @@ $('mode').onchange=()=>{
  txt('how',opts[kind][m][1]);
  $('reuse').parentElement.hidden=kind==='image'&&!['contrast','guard','content','pool','local'].includes(m);
 };
-$('sample').onclick=loadSample;$('choose').onclick=$('blank').onclick=()=>{$('file').value='';$('file').click()};
+$('sample').onclick=()=>loadSample();
+$('actionSample').onclick=()=>loadSample(kind==='image'?'people':'leaves');
+$('choose').onclick=$('blank').onclick=()=>{$('file').value='';$('file').click()};
 $('file').onchange=()=>{if($('file').files.length)install($('file').files[0])};
 for(const id of ['image','video'])$(id).onclick=()=>{if(kind!==id)change(id)};
 for(const event of ['dragover','drop'])window.addEventListener(event,e=>e.preventDefault());
