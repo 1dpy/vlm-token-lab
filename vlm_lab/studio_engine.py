@@ -70,7 +70,7 @@ def run_video(runner, frames, times, question, choices, mode, memo):
     method = mode.removesuffix("_only")
     semantic = method in ("semantic","balance","peak")
     guarded = method=="guarded"
-    retention = method in ("retain","reuse5","correct")
+    retention = method in ("retain","reuse5","correct","motion31")
     if (retention or method=="drop176") and not choices:
         raise InvalidMedia("证据保留对照需要 2 到 4 个选项。")
     direct = mode in ("four","four_only") or semantic or guarded
@@ -104,7 +104,11 @@ def run_video(runner, frames, times, question, choices, mode, memo):
                 memo["features"]=runner.encode(frames)[0]
             v=memo["features"]
         extra={}
-        if method=="correct":
+        if method=="motion31":
+            from .studio_motion import motion
+            prep=ms(start)
+            kept,pred,compressed_logits,extra["motion31"]=motion(runner,ids,region,v,question,choices,frames)
+        elif method=="correct":
             from .studio_correctness import rescore
             prep=ms(start)
             kept,pred,compressed_logits,extra["rescore"]=rescore(runner,v,times,question,choices)

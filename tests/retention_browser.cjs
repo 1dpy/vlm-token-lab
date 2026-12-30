@@ -10,7 +10,7 @@ const url=process.argv[2]||"http://127.0.0.1:8767/"
  const ready=()=>page.waitForFunction(()=>!document.querySelector("#run").disabled)
  try{
   await page.goto(url+"#lab")
-  assert.match(await page.title(),/R30/)
+  assert.match(await page.title(),/R31/)
   await ready()
   await page.click("#video")
   await ready()
@@ -20,9 +20,10 @@ const url=process.argv[2]||"http://127.0.0.1:8767/"
   const q="Where is this?\nA. A field\nB. A classroom\nC. A library"
   async function run(mode,only=false,pair=""){
    await page.selectOption("#mode",mode)
-   if(mode==="retain"||mode==="correct")await page.setChecked("#onlyBridge",only)
-   if(['correct','retain','drop176'].includes(mode))await page.selectOption("#pairMode",pair)
-   await page.fill("#q",pair?"Where is the main subject in the first frame?\nA. Left\nB. Center\nC. Right":q)
+   if(mode==="retain"||mode==="correct"||mode==="motion31")await page.setChecked("#onlyBridge",only)
+   if(['correct','retain','drop176','motion31'].includes(mode))await page.selectOption("#pairMode",pair)
+   if(mode==="motion31")await page.click("#fillMotion")
+   else await page.fill("#q",pair?"Where is the main subject in the first frame?\nA. Left\nB. Center\nC. Right":q)
    const req=page.waitForResponse(r=>r.url()===url+"predict")
    await page.click("#run")
    const response=await req
@@ -77,10 +78,18 @@ const url=process.argv[2]||"http://127.0.0.1:8767/"
   const back=await run('correct',true,'move')
   assert.deepEqual(mirror.scores[1],back.scores[1])
   assert.deepEqual(mirror.kept,back.kept)
+  const direction=await run("motion31",false,"move")
+  assert(Math.abs(direction.motion31.delta-direction.motion31.end+direction.motion31.start)<1e-6)
+  assert.match(await page.innerText('#motionReadout'),/净位移/)
+  await page.locator('#options').screenshot({path:'runs/r31-live.png'})
+  await page.check('#replay')
+  const repeat=await run("motion31",true)
+  assert.deepEqual(repeat.kept,direction.kept)
+  assert.deepEqual(repeat.scores[1],direction.scores[1])
   await page.setViewportSize({width:390,height:844})
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   assert.deepEqual(errors,[])
-  console.log("R30 live OK",c.revision,"mirror + reversal, export without media, 3 controls, graph and eager parity, 176 positions, mobile")
+  console.log("R31 live OK",c.revision,"mirror + reversal, export without media, 3 controls, graph and eager parity, 176 positions, mobile")
  }finally{
   await page.click("#clear",{timeout:4000}).catch(()=>{})
   await browser.close()

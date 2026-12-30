@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>图像与视频问答 · 视觉标记压缩实验台 · VLM Token Lab R30 · __LAB_REVISION__</title>
+<title>图像与视频问答 · 视觉标记压缩实验台 · VLM Token Lab R31 · __LAB_REVISION__</title>
 <link rel="icon" href="data:,">
 <style>
 :root{--paper:#f4f6f8;--ink:#112d39;--muted:#586d78;--rule:#dce4e7;--green:#006c59;--tint:#e3f5ee;--dark:#0f2732}
@@ -152,7 +152,7 @@ details{padding:17px 22px}footer{font-size:12px;text-align:center}.guide b{color
 </head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg"><symbol id="up" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5"/></symbol></svg>
-<header><div class="bar"><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#5341ce"/><path d="M7 8h10v9H7zM7 20h10v8H7zM20 20h9v8h-9z" fill="#f4fffc"/><path d="m20 8 9-2 2 9-9 2z" fill="#ffcb76"/></svg>VLM Token Lab<small>视觉语言模型实验室 · R30 · __LAB_REVISION__</small></div>
+<header><div class="bar"><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#5341ce"/><path d="M7 8h10v9H7zM7 20h10v8H7zM20 20h9v8h-9z" fill="#f4fffc"/><path d="m20 8 9-2 2 9-9 2z" fill="#ffcb76"/></svg>VLM Token Lab<small>视觉语言模型实验室 · R31 · __LAB_REVISION__</small></div>
 <nav id="workspace" aria-label="使用模式"><button id="chatTab" aria-pressed="false">自由对话</button><button id="labTab" aria-pressed="true">压缩实验</button></nav>
 <div class="cluster"><span class="pill">仅本机</span><button class="quiet" id="clear">清空并释放显存</button></div></div></header>
 <main>
@@ -211,6 +211,7 @@ details{padding:17px 22px}footer{font-size:12px;text-align:center}.guide b{color
 <textarea id="q" maxlength="400" placeholder="用英文提出一个简短问题" rows="3" spellcheck="false"></textarea>
 <div id="exampleQuestions"></div></div>
 <div class="control"><label for="mode">压缩方法</label><select id="mode"></select><small id="how"></small></div>
+<button type="button" hidden id="fillMotion">填入示例问题 · 人物水平位移</button>
 <div class="control" id="pairRow" hidden><label for="pairMode">反事实配对 · R30</label><select id="pairMode"><option value="">关闭</option><option value="move">倒放八帧 · 比较净位移</option><option value="side">水平镜像 · 比较左右位置</option></select><small>使用三选一。两次提问完全相同，时间提示统一为 0 至 7。请先判断正确答案是否应改变。</small></div>
 <label class="check" id="onlyRow" hidden><input id="onlyBridge" type="checkbox" checked>只运行四帧编码，跳过全量对照</label>
 <div class="push"><label class="check"><input type="checkbox" id="reuse" checked>重复提问时复用当前素材的特征</label>
@@ -317,6 +318,7 @@ const opts={
  zip:['VisionZip 重实现','在投影前选择视觉显著区域并汇总上下文，185 个标记包含一个 CLS。'],
  uniform:['均匀采样','在投影前按规则网格选取 185 格，作为对照。']},
  video:{quick:['单次探测 · 跨帧投影','顺序读取八帧，只用当前问题探测一次。全片保留 176 格，每帧至少留一格，再投影跨帧残差。'],
+ motion31:['水平位移判断 · R31','固定镜头、单个目标。根据首尾位置估计左移、右移或水平基本不变。仅适用于方向三选一，物品共用同一组参数。'],
  correct:['候选答案重评分 · R29','英文三选一。沿用 R28 的 176 个位置，读出选项上下文和两区统计，再按原始分差调整分数。仅在 Perception Test 三选一上验证。'],
  retain:['区域保留与复用 · R28','选择题。每帧的 16 个区域各留一格，再按题干补足 48 格。复用前五层，从第六层起保留 176 格。可与原删除、原选区复用分别比较。'],
  reuse5:['原选区复用 · 对照','选择题。沿用原选区，前五层保留全部位置，从第六层继续计算。与区域保留相比只改变选区。'],
@@ -457,6 +459,12 @@ function selectResult(i){
    }
    $('options').append(line)
   })
+ }
+ if(r.motion31){
+  const x=r.motion31,line=document.createElement('p');
+  line.id='motionReadout';
+  line.textContent='估计横坐标　首帧 '+(100*x.start).toFixed(1)+'% → 末帧 '+(100*x.end).toFixed(1)+'%　净位移 '+(x.delta>0?'+':'')+(100*x.delta).toFixed(1)+'% 画宽';
+  $('options').append(line)
  }
  if(r.rescore){
   const line=document.createElement('p'),a=r.rescore;
@@ -706,6 +714,7 @@ function draw(){
   const added=r.kept.filter(k=>inFrame(k)&&!prior.has(k)).length,removed=reference.kept.filter(k=>inFrame(k)&&!selected.has(k)).length;
   txt('explain',(r.kind==='video'?'当前帧':'当前图像')+'新增 '+added+' 格，移除 '+removed+' 格。交并比基于全部空间位置计算。选区变化不代表回答更准确。');return
  }
+ if(r.motion31){txt('explain','首尾帧的目标响应合并到同帧保留位置上，再比较左右重心。坐标为估计值。多人、多个相似物品或镜头移动时，结果可能不可靠。');return}
  if(r.rescore){txt('explain','前五层读取 512 格，第六层起保留 176 格。三项原分越接近，修正越强。遮罩表示移除的位置，分数调整还使用选项文字与上下文。');return}
  if(r.retention){txt('explain','前五层读入全部 512 格，随后保留 176 格，覆盖 '+r.retention.regions+' / 128 个区域。画面上的遮罩表示第六层起移除的位置。');return}
  txt('explain',r.cls?'预算中另含 1 个无空间位置的 CLS 标记。':((r.reserved?.length?'已在 '+r.count+' 个位置内预留 '+r.reserved.length+' 格，可能与原选区重叠。':'')+'最终选区保留 '+r.swaps.length+' 组成对替换，参与融合的来源共 '+r.fused+' 格。'+
@@ -728,12 +737,15 @@ $('again').onclick=()=>{stop();$('q').focus();$('q').select()};
 $('play').onclick=()=>{if(clock){stop();return}txt('play','暂停');clock=setInterval(()=>{frame=(frame+1)%8;draw()},700)};
 for(const id of ['lines','shade','marks','guardMarks'])$(id).onchange=draw;
 $('q').oninput=meter;$('q').onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();predict()}};
+$('fillMotion').onclick=()=>{$('q').value='Where has the person moved horizontally from start to finish?\nA. To the left\nB. To the right\nC. Almost unchanged';meter()};
 $('mode').onchange=()=>{
  const m=$('mode').value;
- $('pairRow').hidden=kind!=='video'||!['correct','retain','drop176'].includes(m);
+ $('pairRow').hidden=kind!=='video'||!['correct','retain','drop176','motion31'].includes(m);
  if($('pairRow').hidden)$('pairMode').value='';
- $('onlyRow').hidden=!['bridge','four','semantic','peak','balance','guarded','retain','correct'].includes(m);
+ $('onlyRow').hidden=!['bridge','four','semantic','peak','balance','guarded','retain','correct','motion31'].includes(m);
  $('onlyRow').lastChild.textContent=['semantic','peak','balance','guarded'].includes(m)?'只运行核对方案，跳过八帧全量对照':'只运行四帧编码，跳过全量对照';
+ $('fillMotion').hidden=m!=='motion31';
+ if(m==='motion31')$('onlyRow').lastChild.textContent='只运行方向判断，跳过全量对照';
  if(m==='correct')$('onlyRow').lastChild.textContent='只运行候选重评分，跳过全量对照';
  if(m==='retain')$('onlyRow').lastChild.textContent='只运行区域保留，跳过全量对照';
  txt('how',opts[kind][m][1]);

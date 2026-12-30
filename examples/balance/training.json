@@ -1,0 +1,1 @@
+{"digest": "aef6b53dc9b1f4821eb303b8755288b0ca1eec312e321fc07df7789bd159a3f8", "fit": "81d9fd7b24b205d51190125d9ccbf97f52a352b50e33619d73b7f3c4c50d29f3", "full": "093e9dad92bdeb1f5a65d0257d5603de8adcc38e8d69864e8d787051fd3d360f", "loss": {"fused": [3.910621, 3.541707], "kept": [2.600344, 2.411085], "plain": [3.536567, 3.213441]}, "sources": [48, 24], "steps": 96}

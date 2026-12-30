@@ -1,0 +1,66 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>R31 · 同场景水平位移</title><style>__STYLE__
+.clips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.clip{background:white;border-radius:10px;padding:12px}
+.scene{grid-template-columns:1fr 1fr}.scene img{width:100%}.bar{display:flex;gap:3px;margin:8px 0;height:12px}.bar i{border-radius:3px;background:var(--teal)}
+@media(max-width:850px){.clips{grid-template-columns:1fr}.scene{grid-template-columns:repeat(4,1fr)}}
+</style><main><header><small>VLM TOKEN LAB　 /　 R31　 /　 PERCEPTION TEST</small>
+<h1>同一个目标，三段视频都答对了吗？</h1>
+<p>每组取自同一条实拍视频，问题与选项保持一致。三段分别向左、向右或横向位置基本不变。</p><div id="headline"></div></header>
+<section><div id="groups" class="controls"><button data-g="all">全部</button><button data-g="person">人物</button><button data-g="items">全部物品</button><button data-g="familiar">书与瓶子</button><button data-g="novel">球、杯子与箱子</button></div>
+<div class="wide"><table><thead><tr><th>方法</th><th>单题</th><th>左右都对</th><th>三题全对</th><th>全对率</th><th>95% 区间</th><th>三种顺序都对</th></tr></thead><tbody id="methods"></tbody></table></div>
+<p id="decision"></p><small>主比较按完整来源重抽一万次。灰图固定选一个答案，单题恰好答对三分之一，全对为零。零次成功时重抽区间也为零，不能据此确定总体概率。</small></section>
+<section><h2>逐组看预测</h2><div class="controls"><select aria-label="方法" id="method"></select><select aria-label="筛选" id="filter"><option value="any">全部</option><option value="ok">三段都对</option><option value="bad">有错题</option><option value="same">三段同答</option></select>
+<select id="pick" aria-label="视频组"></select><button id="next">下一组 →</button><span id="count"></span></div>
+<div id="pair"></div><small id="privacy"></small></section>
+<section class="duo"><div><h2>哪些方向容易混淆？</h2>
+<p>每行是真实方向，每列是模型判断，单位为题。</p><table><thead><tr><th>真实 / 预测</th><th>左移</th><th>右移</th><th>基本不变</th></tr></thead><tbody id="matrix"></tbody></table><p id="orders"></p></div>
+<div><h2>推理耗时</h2><p>三类各取四组，重新编码，预热后三轮。全量和全量方向读出均用 512 格，其余表内方法后段保留 176 格。</p>
+<table><thead><tr><th>方法</th><th>中位数 / ms</th><th>相对区域复用</th></tr></thead><tbody id="time"></tbody></table></div></section>
+<footer>R31　·　__SHA__　·　冻结方案 6167281，评估实现 b33736d。只判断指定片段的屏幕水平净位移。</footer></main>
+<script>
+const data=/*DATA*/null,$=id=>document.getElementById(id)
+const names={full:'原全量',drop:'原删除',retain:'R28 区域复用',correct:'R29 重评分',flow:'光流基线',dense:'全量方向读出',kept:'仅保留区学习',plain:'去掉组内排序',fused:'R31 方向融合'}
+const D=['左移','右移','基本不变'],G=['人物','书或瓶子','新物品'],fmt=v=>v.toFixed(2),ci=a=>'['+a.map(fmt).join(', ')+']'
+let g='all',list=[]
+const best=v=>v.indexOf(Math.max(...v)),pred=(r,k)=>r.values.map(a=>r.order[best(a[0][k])])
+const add=(e,t,s)=>{const a=document.createElement(t);a.textContent=s;e.append(a);return a}
+$('method').replaceChildren(...Object.entries(names).map(([k,v])=>new Option(v,k)))
+$('method').value='fused'
+$('time').innerHTML=Object.entries(data.stats.speed).map(([k,t])=>'<tr><td>'+names[k]+'</td><td>'+fmt(t.ms.median)+'</td><td>'+fmt(t.retain.median)+'%</td></tr>').join('')
+$('privacy').textContent=data.rows[0].images?'本机画面仅供研究复核，展示第 1、4、6、8 帧。请勿转发媒体。':'此版仅含数值。画面、题目与模型参数保存在本机。'
+function render(){
+ const t=data.stats[g],n=t.n,k=$('method').value,x=t.stats[k],d=t.delta.retain.triple
+ document.querySelectorAll('[data-g]').forEach(b=>b.classList.toggle('on',b.dataset.g===g))
+ $('headline').innerHTML=[['独立来源',n],['单题',3*n],['原全量 · 全对',t.stats.full.triples+' / '+n],['R31 · 全对',t.stats.fused.triples+' / '+n]].map(([l,v])=>'<div>'+l+'<b>'+v+'</b></div>').join('')
+ $('methods').innerHTML=Object.entries(names).map(([m,l])=>{let a=t.stats[m];return '<tr class="'+(k===m?'on':'')+'"><td>'+[l,a.hits,a.pairs,a.triples,fmt(a.triple.pct)+'%',ci(a.triple.ci),a.robust].join('</td><td>')+'</td></tr>'}).join('')
+ $('decision').textContent='R31 相对 R28 全对率差为 '+fmt(d.pct)+' 个百分点，95% 区间 '+ci(d.ci)+'。'
+ $('matrix').innerHTML=x.matrix.map((a,i)=>'<tr><td>'+[D[i],...a].join('</td><td>')+'</td></tr>').join('')
+ $('orders').textContent='当前方法在三种选项顺序下分别有 '+x.orders.join('、')+' 组全对。共 '+x.stable+' 道题三次都选了同一含义。'
+ const f=$('filter').value
+ list=data.rows.filter(r=>{
+  const p=pred(r,k),ok=p.every((v,i)=>v===r.y[i])
+  return ({all:[0,1,2],person:[0],items:[1,2],familiar:[1],novel:[2]})[g].includes(r.g)&&({any:true,ok,bad:!ok,same:new Set(p).size===1})[f]
+ })
+ $('count').textContent='共 '+list.length+' 组'
+ $('pick').replaceChildren(...list.map((r,i)=>new Option(G[r.g]+' · '+r.id,i)))
+ $('next').disabled=list.length<2;show()
+}
+function show(){
+ let r=list[$('pick').selectedIndex],k=$('method').value,b=$('pair');b.replaceChildren()
+ if(!r){add(b,'p','该条件下没有匹配的视频。');return}
+ if(r.question){add(b,'b',r.question);add(b,'p',r.options.map((x,i)=>'ABC'[i]+'. '+x).join('　'))}
+ let row=add(b,'div','');row.className='clips'
+ pred(r,k).forEach((z,i)=>{
+  let c=add(row,'div','');c.className='clip'
+  add(c,'b','参考 '+D[r.y[i]]+' · 预测 '+D[z]).className=z===r.y[i]?'ok':'bad'
+  if(r.images){const a=add(c,'div','');a.className='scene';for(const src of r.images[i]){const im=new Image();im.src=src;im.alt='片段 '+(i+1);a.append(im)}}
+  add(c,'p','标注净位移 '+fmt(100*r.delta[i])+'% 画宽')
+  if(k==='fused')add(c,'p','估计横坐标 '+r.x[i].map(v=>fmt(100*v)+'%').join(' → '))
+  add(c,'small','三轮选择　'+r.values[i].map((v,t)=>D[r.order[(best(v[k])+t)%3]]).join(' · '))
+ })
+}
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{g=b.dataset.g;render()})
+$('method').onchange=$('filter').onchange=render;$('pick').onchange=show
+$('next').onclick=()=>{$('pick').selectedIndex=($('pick').selectedIndex+1)%list.length;show()}
+render()
+</script></html>

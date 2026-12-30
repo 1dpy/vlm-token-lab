@@ -24,7 +24,7 @@ from .get_siglip import available as match_ready
 
 from .revision import REVISION
 
-VERSION = "vlm-token-lab-r30-"+REVISION
+VERSION = "vlm-token-lab-r31-"+REVISION
 
 
 def contrast_frames(frames,action):
@@ -244,7 +244,7 @@ class Studio:
         self.adaptive=None
         text,choices = validate(kind,mode,question)
         if contrast and (kind!="video" or choices!="ABC" or contrast not in ("move","side")
-                         or mode.removesuffix("_only") not in ("correct","retain","drop176")):
+                         or mode.removesuffix("_only") not in ("correct","retain","drop176","motion31")):
             raise InvalidMedia("配对演示请使用视频三选一和支持的压缩方法。")
         self.stage = "decode"
         digest = hashlib.sha256(data).hexdigest()
@@ -275,7 +275,10 @@ class Studio:
             result["contrast_photos"]=[chat_preview(changed[j],196) for j in (0,-1)]
             result["times"]=times
         else:
-            result = self.engine.predict(kind,frames,times,text,choices,mode,digest,reuse,**extra)
+            clock=list(range(8)) if mode.removesuffix("_only")=="motion31" else times
+            result = self.engine.predict(kind,frames,clock,text,choices,mode,digest,reuse,**extra)
+            if mode.removesuffix("_only")=="motion31":
+                result["times"]=times
         self.stage = "render"
         if not hit:
             photos = [preview(f,kind) for f in frames]
