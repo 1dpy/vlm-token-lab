@@ -1,0 +1,98 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同题换图 · R33</title>
+<style>
+:root{color-scheme:light;--ink:#172f43;--sub:#496277;--fog:#f2f5f6;--line:#dbe3e7;--green:#03675a}
+*{box-sizing:border-box}body{margin:0;background:var(--fog);font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+main{margin:32px auto 64px;width:min(1120px,94%)}header{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:28px 34px;background:#112f41;border-radius:18px;color:white}
+header small{color:#9ae8cc;font-weight:650;letter-spacing:.08em}h1{font-size:clamp(24px,3vw,36px);line-height:1.2;margin:.32em 0}h2{font-size:21px;margin:.25em 0}
+p{margin:.35em 0}header p{color:#e1eaf0}header strong{color:#c8f6e0;display:block;font-size:32px}
+section{background:#fff;margin:16px 0;border-radius:16px;border:1px solid var(--line);padding:23px}
+.choices,.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.row{justify-content:space-between}
+button,select{cursor:pointer;font:inherit;border-radius:10px;border:1px solid #c4d2db;background:#fff;color:inherit;padding:8px 12px;max-width:100%}
+button[aria-pressed=true]{background:#113d50;color:white}button:disabled{opacity:.4;cursor:default}
+.wrap{overflow:auto}table{width:100%;text-align:right;white-space:nowrap;border-collapse:collapse;margin:12px 0}
+th,td{padding:8px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:500;font-size:14px;color:var(--sub)}td:first-child,th:first-child{text-align:left}
+tr.active{background:#e3f6ef;font-weight:700;color:#025648}tr:last-child td{border-bottom:0}
+.note,footer{font-size:14px;color:var(--sub);overflow-wrap:anywhere}.evidence{display:grid;grid-template-columns:1fr 1fr 1.12fr;gap:19px}
+figure{margin:0;min-width:0}canvas{width:100%;display:block;aspect-ratio:1;border-radius:10px;background:#182f44}figcaption{font-size:15px;padding:9px 0}
+aside{background:#f3f6f7;border-radius:12px;padding:16px;min-width:0}aside b{font-size:20px}aside p{margin-top:10px}
+#question{margin:18px 0;font-size:19px;font-weight:600}#decision{color:var(--green);font-weight:600}
+@media(max-width:800px){header{display:block;padding:20px}header div+div{margin-top:16px}header strong{display:inline;margin-right:10px;font-size:22px}main{margin:14px auto}section{padding:15px}td,th{padding:7px 9px;font-size:14px}.evidence{grid-template-columns:1fr 1fr;gap:10px}aside{grid-column:1/-1}.row{gap:6px}button,select{font-size:14px;padding:8px}}
+</style>
+<main>
+<header><div><small>VLM TOKEN LAB　/　R33</small><h1>同一道题，换张图能答对吗？</h1><p>每对图使用相同问题，标准答案一是、一否。模型每次只看一张图。</p></div>
+<div><strong>32 / 256</strong>千问后 32 层保留位置</div></header>
+<!--LIVE-->
+<section><div class="row"><h2>独立确认</h2><div class="choices" id="groups"><button data-g="confirm" aria-pressed="true">全部</button><button data-g="attr">属性</button><button data-g="obj">物体</button><button data-g="rel">关系</button></div></div>
+<p id="scope"></p><div class="wrap"><table><thead><tr><th>方法</th><th>单题答对</th><th>整对全对</th><th>整对全错</th><th>两图同答</th><th>回答“是”</th><th>耗时 / ms</th></tr></thead><tbody id="summary"></tbody></table></div>
+<p id="decision"></p><p class="note">同预算下对比选择性融合与问题删除，区间按整对重抽。耗时始终取前 12 对，每图独立编码，三轮中位数再取图间中位数。纯灰图与小模型未计时。</p></section>
+<section><div class="row"><h2>逐对复核</h2><select id="method" aria-label="方法"></select></div>
+<div class="choices"><select id="filter" aria-label="筛选"><option value="all">全部</option><option value="both">两图都答对</option><option value="same">两图同答</option><option value="error">两图都答错</option><option value="fixed">相对删除有改对</option><option value="lost">相对删除有误改</option></select>
+<select id="pick" aria-label="样本对"></select><button id="prev">上一对</button><button id="next">下一对</button><small id="count"></small></div>
+<div id="question"></div><div class="evidence"><figure><canvas width="448" height="448"></canvas><figcaption></figcaption></figure><figure><canvas width="448" height="448"></canvas><figcaption></figcaption></figure>
+<aside><b id="pair"></b><p id="explain"></p><p class="note">分差为“是”的分数减去“否”的分数。大于零选“是”。正负号反映选择，数值不是概率。</p>
+<label><input type="checkbox" id="overlay" checked> 显示保留位置</label></aside></div>
+<p class="note" id="privacy"></p></section>
+<footer>GQA 原始是非题。每对取自两张不同的真实图片，背景和其他物体也可能有变化。两图都对表示回答与两份标注相符，无法据此确定模型看到了哪个具体物体。<p>版本　__SHA__</p></footer></main>
+<script>
+const {stats,rows,methods}=/*DATA*/null,$=id=>document.getElementById(id)
+const label=['SmolVLM2 全量','千问 · 灰图','千问 · 全量','均匀取样','问题删除','固定均值','选择性融合'],kind=['属性','物体','关系'],word=['否','是']
+let g='confirm',chosen=[],serial=0
+const j=()=>methods.indexOf($('method').value)
+const ok=(r,i,k)=>Number(r.items[i].margin[k]>0)===r.y[i]
+label.forEach((s,i)=>$('method').add(new Option(s,methods[i])))
+$('method').value='selective'
+function update(){
+ const k=j(),a=g==='confirm'?stats.confirm:stats.groups[g],b=a.delta['selective-drop'],f=$('filter').value
+ $('scope').textContent=a.pairs+' 对 · '+(2*a.pairs)+' 张图片 · 始终答“是”或始终答“否”均只能答对一半，整对全对数为 0。'
+ $('summary').innerHTML=methods.map((m,i)=>{const t=a.stats[m];return '<tr class="'+(k===i?'active':'')+'">'+[label[i],t.hits+' / '+(a.pairs*2),t.both,t.opposite,t.same,t.yes,stats.speed.ms[m]?.toFixed(2)??'—'].map(x=>'<td>'+x+'</td>').join('')+'</tr>'}).join('')
+ $('decision').textContent='选择性融合相对问题删除，改对 '+b.fixed+' 题，误改 '+b.broken+' 题。正确率差 '+b.single.pp.toFixed(2)+' 个百分点，95% 区间 ['+b.single.ci.map(x=>x.toFixed(2)).join(', ')+']。'
+ chosen=rows.filter(r=>{
+  if(g!=='confirm'&&['attr','obj','rel'][r.g]!==g)return false
+  const x=ok(r,0,k),y=ok(r,1,k)
+  return {all:true,both:x&&y,same:x!==y,error:!x&&!y,fixed:[0,1].some(i=>ok(r,i,k)&&!ok(r,i,4)),lost:[0,1].some(i=>!ok(r,i,k)&&ok(r,i,4))}[f]
+ })
+ $('pick').replaceChildren(...chosen.map((r,i)=>new Option('第 '+r.id+' 对 · '+kind[r.g],i)))
+ $('count').textContent='共 '+chosen.length+' 对'
+ draw()
+}
+function draw(){
+ const k=j(),r=chosen[$('pick').selectedIndex],ticket=++serial
+ $('prev').disabled=$('next').disabled=chosen.length<2
+ $('question').textContent=r?(r.question||'第 '+r.id+' 对　·　'+kind[r.g]+'题'):'当前条件下没有样本'
+ document.querySelector('.evidence').hidden=!r
+ document.querySelector('.evidence').style.display=r?'grid':'none'
+ if(!r)return
+ $('overlay').disabled=k<3
+ $('pair').textContent=ok(r,0,k)&&ok(r,1,k)?'两图都答对':!ok(r,0,k)&&!ok(r,1,k)?'两图都答错':'两图同答'
+ $('explain').textContent=k===6?'两张图分别有 '+r.items.map(x=>x.counts[0]).join('、')+' 个被删位置参与融合。保留位置与问题删除完全相同。':k===5?'同一组选区，224 个被删位置全部参与均值汇总。':k===1?'灰图不含原图内容，同题只能给出相同分数。':k===2?'千问全量使用全部 256 个视觉位置。':k===0?'SmolVLM2 使用自己的 64 个视觉位置。':'后 32 层每张图传入 32 个位置，不补入其他位置的内容。'
+ $('privacy').textContent=r.question?'原图仅供本机核查。方框表示所选位置，不是人工目标标注。':'公开版只显示数值与位置示意，原图和原题仅在本机报告中显示。'
+ document.querySelectorAll('figure').forEach((fig,i)=>{
+  const t=r.items[i],m=t.margin[k],cv=fig.querySelector('canvas'),ctx=cv.getContext('2d')
+  fig.querySelector('figcaption').textContent='标准 '+word[r.y[i]]+'　预测 '+word[Number(m>0)]+'　分差 '+m.toFixed(2)
+  function paint(img){
+   if(ticket!==serial)return
+   ctx.fillStyle=k===1?'#808080':'#18364a';ctx.fillRect(0,0,448,448)
+   if(img)ctx.drawImage(img,0,0,448,448)
+   if(k===1)return
+   if(k>=3&&!$('overlay').checked&&img)return
+   if(k>=3&&!$('overlay').checked&&!img){ctx.fillStyle='white';ctx.font='24px system-ui';ctx.fillText('已隐藏保留位置',130,224);return}
+   if(k<3&&img)return
+   const n=k===0?8:16,w=448/n,sel=k===3?t.uniform:t.kept
+   for(let u=0;u<n*n;u++){
+    const x=u%n*w,y=Math.floor(u/n)*w
+    ctx.strokeStyle='#ffffff30';ctx.lineWidth=1;ctx.strokeRect(x,y,w,w)
+    if(k<3||sel.includes(u)){ctx.fillStyle=img?'#08ebbc38':'#6ee2c6aa';ctx.fillRect(x+1,y+1,w-2,w-2);ctx.strokeStyle=img?'#ffdc5f':'#b1ffe8';ctx.lineWidth=2;ctx.strokeRect(x+2,y+2,w-4,w-4)}
+   }
+  }
+  paint(null)
+  if(t.image&&k!==1){const img=new Image();img.onload=()=>paint(img);img.src=t.image}
+ })
+}
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{g=b.dataset.g;document.querySelectorAll('[data-g]').forEach(x=>x.setAttribute('aria-pressed',x===b));update()})
+for(const name of ['method','filter'])$(name).onchange=update
+for(const name of ['pick','overlay'])$(name).onchange=draw
+for(const n of ['prev','next'])$(n).onclick=()=>{$('pick').selectedIndex=($('pick').selectedIndex+chosen.length+(n==='next'?1:-1))%chosen.length;draw()}
+update()
+</script></html>

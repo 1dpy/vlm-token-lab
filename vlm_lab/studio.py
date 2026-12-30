@@ -24,7 +24,7 @@ from .get_siglip import available as match_ready
 
 from .revision import REVISION
 
-VERSION = "vlm-token-lab-r32-"+REVISION
+VERSION = "vlm-token-lab-r33-"+REVISION
 
 
 def contrast_frames(frames,action):
@@ -81,6 +81,29 @@ class Studio:
         page=page.replace("/*ADAPTIVE*/false","true")
         page=page.replace("/*MATCH_READY*/false",json.dumps(match_ready()))
         return page.replace("/*CHAT_READY*/false",json.dumps(chat_ready())).encode()
+
+    def evidence(self,data,kind,question,compare):
+        from .studio_io import decode_image
+        q=question.strip()
+        if kind!="image" or not 1<=len(q)<=300 or not q.isascii() or not q.isprintable() or not any(c.isalpha() for c in q) or "<" in q:
+            raise InvalidMedia("请选择静态图片，并输入一行英文是非题，最多 300 个字符。")
+        frame=decode_image(data)
+        import torch
+        from .r33_base import encode,full
+        from .selective_evidence import forward
+        if self.engine is None:
+            from .studio_engine import Engine
+            self.engine=Engine()
+        self.stage="load"
+        self.engine.switch("chat")
+        self.stage="predict"
+        model=self.engine.runner
+        with torch.inference_mode():
+            visual=encode(model,frame)
+            result=forward(model,visual,q,("drop","selective") if compare else ("selective",))
+            if compare:
+                result["full"]={"z":full(model,visual,q)}
+        return dict(methods=result,revision=REVISION)
 
     def question_video(self, data, digest, turn, emit, mode="question"):
         from .question_frames import Bank, Matcher, phrase, movement
@@ -334,6 +357,9 @@ def server(port=8766, app=None):
                 return self.respond(403,{})
             if self.path=="/":
                 return self.respond(200,app.home(),"text/html; charset=utf-8")
+            if self.path=="/r33":
+                from .r33_report import render
+                return self.respond(200,render(token=app.token).encode('utf8'),"text/html; charset=utf-8")
             if self.path=="/version":
                 return self.respond(200,{"studio":VERSION})
             if self.headers.get("X-Lab") != app.token:
@@ -430,7 +456,7 @@ def server(port=8766, app=None):
                 if self.path=="/clear":
                     app.clear()
                     return self.respond(200,{"ok":True})
-                if self.path not in ("/predict","/chat"):
+                if self.path not in ("/predict","/chat","/evidence"):
                     return self.respond(404,{})
                 kind = self.headers.get("X-Kind","")
                 if kind not in MODES:
@@ -452,6 +478,8 @@ def server(port=8766, app=None):
                     media, turn = unpack(data,meta_size,kind)
                     return self.send_chat(media,kind,turn)
                 question = unquote(self.headers.get("X-Question",""))
+                if self.path=="/evidence":
+                    return self.respond(200,app.evidence(data,kind,question,self.headers.get("X-Compare")=="1"))
                 contrast=self.headers.get("X-Contrast","")
                 out = app.predict(data,kind,self.headers.get("X-Mode",""),question,
                                   self.headers.get("X-Reuse")=="1",self.headers.get("X-Replay")=="1",
@@ -516,7 +544,7 @@ def main():
         print(f"OK | {torch.cuda.get_device_name()} | PyTorch {torch.__version__} | PyAV {av.__version__}")
         print("Qwen chat:","ready" if chat_ready() else "optional model missing")
         return
-    ports = [8766,8767,8768,8769,8770] if args.open and args.port==8766 else [args.port]
+    ports = [8766,8767,8768,8769,8770,8771] if args.open and args.port==8766 else [args.port]
     if args.open:
         for port in ports:
             if port and running(port):

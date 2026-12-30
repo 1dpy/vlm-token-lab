@@ -10,7 +10,7 @@ const url=process.argv[2]||"http://127.0.0.1:8767/"
  const ready=()=>page.waitForFunction(()=>!document.querySelector("#run").disabled)
  try{
   await page.goto(url+"#lab")
-  assert.match(await page.title(),/R32/)
+  assert.match(await page.title(),/R33/)
   await ready()
   await page.click("#video")
   await ready()
@@ -81,7 +81,7 @@ const url=process.argv[2]||"http://127.0.0.1:8767/"
   const direction=await run("motion31",false,"move")
   assert(Math.abs(direction.motion31.delta-direction.motion31.end+direction.motion31.start)<1e-6)
   assert.match(await page.innerText('#motionReadout'),/净位移/)
-  await page.locator('#options').screenshot({path:'runs/r32-live.png'})
+  await page.locator('#options').screenshot({path:'runs/r33-live.png'})
   await page.check('#replay')
   const repeat=await run("motion31",true)
   assert.deepEqual(repeat.kept,direction.kept)
@@ -89,7 +89,7 @@ const url=process.argv[2]||"http://127.0.0.1:8767/"
   await page.setViewportSize({width:390,height:844})
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   assert.deepEqual(errors,[])
-  console.log("R32 live OK",c.revision,"mirror + reversal, export without media, 3 controls, graph and eager parity, 176 positions, mobile")
+  console.log("R33 live OK",c.revision,"mirror + reversal, export without media, 3 controls, graph and eager parity, 176 positions, mobile")
  }finally{
   await page.click("#clear",{timeout:4000}).catch(()=>{})
   await browser.close()

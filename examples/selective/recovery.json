@@ -1,0 +1,1 @@
+{"both_correct": {"mean": 262, "n": 291, "selective": 288, "uniform": 245}, "both_wrong": {"mean": 7, "n": 45, "selective": 1, "uniform": 11}, "gained_on_drop": {"mean": 6, "n": 13, "selective": 13, "uniform": 4}, "lost_on_drop": {"mean": 20, "n": 35, "selective": 15, "uniform": 18}}
