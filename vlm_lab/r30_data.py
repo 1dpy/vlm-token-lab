@@ -188,13 +188,19 @@ def select(pool):
     return parts
 
 
-def sample(blob,span):
+def bounds(span,count):
+    check(0<=span[0]<span[1]<=count,"Unexpected media span")
+    return [span[0],min(span[1],count-1)]
+
+
+def sample(blob,span,return_span=False):
     import av
     from io import BytesIO
-    ids=np.linspace(*span,8).round().astype(int).tolist()
     with av.open(BytesIO(blob)) as container:
         stream=container.streams.video[0]
         stream.thread_count=2
+        actual=bounds(span,stream.frames)
+        ids=np.linspace(*actual,8).round().astype(int).tolist()
         check(0<=ids[0]<ids[-1]<stream.frames and len(set(ids))==8,"Bad frame bounds")
         factor=min(1.,448/max(stream.width,stream.height))
         w,h=[max(2,round(k*factor/2)*2) for k in (stream.width,stream.height)]
@@ -205,7 +211,7 @@ def sample(blob,span):
             if i==ids[-1]:
                 break
     check(len(images)==8,"Missing sampled frames")
-    return np.stack(images)
+    return (np.stack(images),actual) if return_span else np.stack(images)
 
 
 def change(x,group):
