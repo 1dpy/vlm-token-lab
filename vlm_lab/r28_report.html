@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>R28 · 同样保留 176 格</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#11364a;background:#eef3f5;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1060px,94%);margin:auto;padding:4.2vw 0}header{color:#00685b;font-size:14px;letter-spacing:.08em}
+h1{font-size:clamp(24px,4vw,38px);line-height:1.28;margin:18px 0 9px}h2{font-size:21px;margin:0 0 12px}
+p{margin:8px 0 14px}section{padding:26px 30px;background:white;border:1px solid #dbe4e9;border-radius:14px;margin-top:20px}
+nav,.controls,.legend,.stats{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+button,select{cursor:pointer;font:inherit;background:white;color:#10374b;border:1px solid #adbfca;max-width:100%;border-radius:8px;padding:9px 13px}
+button:hover,select:hover{border-color:#007761}button[aria-pressed=true]{background:#075c55;color:white}button:disabled{opacity:.45}
+.stats{margin:18px 0}.stats div{background:#eff5f7;flex:1 1 150px;border-radius:9px;padding:12px 18px}.stats div:nth-child(2){background:#e2f6ee;color:#006451}
+strong{display:block;font-size:27px}small,.muted{color:#466071;font-size:14px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:15px}td,th{padding:9px 12px;text-align:right;border-bottom:1px solid #e0e8ed}td:first-child,th:first-child{text-align:left}tr.on{color:#065b4d;background:#ebf8f4;font-weight:bold}
+#frames{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin:13px 0}
+.frame{font-size:13px;text-align:center;color:#4c606f}.grid{display:grid;gap:1px;grid-template-columns:repeat(8,1fr);margin:4px 0}
+i{display:inline-block;background:#e4ebef;aspect-ratio:1;border-radius:1px}
+.legend i{width:13px;vertical-align:middle;margin-right:5px}.a{background:#243f61}.b{background:#009579}.c{background:#dc8c3c}
+#answer{font-weight:600}#route{border-left:3px solid #cf8b3e;padding-left:14px}#pick{flex:1 1 220px}#credit{margin-top:23px}
+@media(max-width:750px){section{padding:18px 14px}#frames{grid-template-columns:repeat(4,1fr);gap:7px}
+.stats div{flex:1 1 110px;padding:10px}strong{font-size:23px}body{font-size:15px}button,select{padding:8px}main{padding-top:25px}td,th{padding:8px}nav button{flex:auto}}
+</style><body><main>
+<header>VLM TOKEN LAB　 /　 R28　 ·　 证据保留实验</header>
+<h1>同样保留 176 格，哪些回答变了？</h1>
+<p>先读完整八帧，再从每帧的 16 个小区域各选一格，用剩下的 48 个位置补充问题线索。语言模型从第六层开始只处理这些视觉格子。</p>
+<nav><button data-group="video">新视频 · 710 题</button><button data-group="objects">跨任务 · 176 题</button><button data-group="development">旧题诊断 · 470 题</button></nav>
+<section>
+<h2 id="title"></h2>
+<div class="controls"><label for="base">新方法对比</label><select id="base"></select></div>
+<div class="stats"><div><small id="oldName"></small><strong id="before"></strong></div><div><small>区域保留并复用</small><strong id="after"></strong></div><div><small>差值 / 百分点</small><strong id="diff"></strong></div><div><small>改对 / 误改</small><strong id="flips"></strong></div></div>
+<p id="route"></p><p class="muted" id="scope"></p>
+<div class="scroll"><table><thead><tr><th>方法</th><th>答对</th><th>正确率</th><th>与全量同答</th><th>挽回旧删除错题</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="muted">末列只看全量答对、原删除答错的题目。与全量同答包括两者都答错的情况。对比时只改变上方参照，表格末列的分母保持不变。</p></section>
+<section><h2>逐题查看保留位置</h2>
+<div class="controls"><select id="filter" aria-label="选择案例"><option>全量对、原删除错</option><option>其中新方法挽回</option><option>其中仍未挽回</option><option>相对所选参照改对</option><option>相对所选参照误改</option><option>全部题目</option></select>
+<select id="pick" aria-label="选择题目"></select><button id="next">下一题</button></div>
+<p class="muted" id="count"></p><div id="detail"><p id="answer"></p><div id="gridPanel">
+<div class="legend"><span><i class="a"></i>共同保留</span><span><i class="b"></i>新选区补入</span><span><i class="c"></i>仅原选区保留</span><span><i></i>均未保留</span></div>
+<div id="frames"></div></div>
+<p id="gridNote" class="muted"></p></div></section>
+<section><h2>怎样区分选区和上下文的作用？</h2>
+<p id="selection"></p><p id="swap"></p><p id="loss"></p>
+<p class="muted">原删除和旧投影都先在完整输入上探测 5 层，再从头处理 30 层短序列。复用方案保留前 5 层原有上下文和位置编号，后 25 层每层保留 176 格。等距对照同样复用，紧凑编号对照则在压缩后重新排列位置编号。</p></section>
+<section><h2>新视频上的预热推理耗时</h2><div class="scroll"><table><thead><tr><th>方法</th><th>中位数 / ms</th><th>新方法相对耗时变化</th></tr></thead><tbody id="times"></tbody></table></div>
+<p class="muted">仅取新视频组前 20 段的第一题。各路径先预热，再按轮换顺序测三次，计入视觉编码和问题探测等实际计算。排除文件解码、模型加载和首次建图。变化取逐段相对耗时的中位数，负数表示新方法更快。</p></section>
+<p id="credit" class="muted">数值与位置取自 examples/retention，按视频重抽 10000 次。两批新题分别统计。该报告不包含原视频、题干或模型权重。</p>
+</main><script>
+const D=/*DATA*/null,S=D.summary,$=id=>document.getElementById(id),set=(id,x)=>$(id).textContent=x
+const names={full:'全量 512 格',drop:'原删除',legacy:'旧投影',early:'仅换选区',compact:'复用并重编号',reuse:'原选区复用',uniform:'等距选区复用',swap:'同片换题选区',retain:'区域保留并复用'}
+const fmt=x=>x.toFixed(2),signed=x=>(x>0?'+':'')+fmt(x)
+function row(id,items,on=false){
+ const r=document.createElement('tr');if(on)r.className='on'
+ for(const x of items){const c=document.createElement('td');c.textContent=x;r.append(c)}
+ $(id).append(r)
+}
+let group,data,metric,dev,shown,ref
+const hit=(a,k)=>a.p[k]===a.label
+function choose(g){
+ group=g;data=D[g];dev=g==='development';metric=dev?S.development.metrics:S[g].scores
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.group===g)))
+ set('title',g==='video'?'Perception Test · 192 段新视频':dev?'R27 开发组 · 128 段旧视频':'MVBench · 176 段物体存在判断视频')
+ set('scope',dev?'这些题用于开发和诊断，不计入独立结果。':'视频文件与历史记录未发现完全重复。'+(g==='video'?'710 题有 702 道沿用开发组题干，检验的是换视频后的表现。':'任务转到合成视频，98 种题干均未在开发组出现。'))
+ const available=Object.keys(names).filter(k=>k!=='retain'&&k in data[0].p)
+ $('base').replaceChildren(...available.map(k=>new Option(names[k],k)))
+ $('base').value='drop';$('filter').selectedIndex=0;update()
+}
+function update(){
+ ref=$('base').value
+ const m=k=>metric[dev&&k==='retain'?'region':dev&&k==='early'?'region_early':k]
+ const n=data.length,ratio=k=>fmt(m(k).correct*100/n)+'%'
+ set('before',ratio(ref));set('after',ratio('retain'));set('oldName',names[ref])
+ set('diff',signed((m('retain').correct-m(ref).correct)*100/n))
+ const gain=data.filter(a=>hit(a,'retain')&&!hit(a,ref)).length,loss=data.filter(a=>!hit(a,'retain')&&hit(a,ref)).length
+ set('flips',gain+' / '+loss)
+ const missed=S[group].missed
+ const ci=dev?'':S[group].paired['retain-'+ref].ci.map(fmt).join(', ')
+ set('route','全量答对而原删除答错的 '+missed+' 题中，新方法挽回 '+m('retain').restored+' 题。'+(dev?'旧组用于选择候选。':'相对所选参照，正确率差的 95% 区间为 ['+ci+'] 个百分点。'))
+ $('rows').replaceChildren()
+ for(const k of Object.keys(names).filter(k=>k in data[0].p)){
+  const x=m(k);row('rows',[names[k],x.correct+'/'+n,ratio(k),x.agree+'/'+n,x.restored+'/'+missed],k==='retain')
+ }
+ set('selection','直接删除答对 '+m('drop').correct+' 题。只换选区答对 '+m('early').correct+' 题。原选区复用前五层答对 '+m('reuse').correct+' 题。换选区并复用答对 '+m('retain').correct+' 题。')
+ set('swap',group==='video'?'同片换题后平均仍保留 '+fmt(S.video.same_video_overlap)+' 个相同位置，答对 '+m('swap').correct+' 题。题目与回答过程不变，只替换保留位置。':dev?'候选按全量模型与压缩输出间的平均分布差异选择，开发阶段不以恢复的题数选方法。':'每段只有一道题，无法做同片问题互换。')
+ const a=S[group].audit
+ set('loss',dev?'':'事后核查发现，原删除答对、新方法答错的 '+S[group].paired['retain-drop'].loss+' 题里，有 '+a.loss_full_wrong+' 题全量也答错了。其中 '+a.loss_repeats_full+' 题新方法和全量选了同一错误选项。')
+ filter()
+}
+function filter(){
+ const f=$('filter').selectedIndex
+ shown=data.filter(a=>{const e=hit(a,'full')&&!hit(a,'drop'),h=hit(a,'retain');return [e,e&&h,e&&!h,!hit(a,ref)&&h,hit(a,ref)&&!h,true][f]})
+ $('pick').replaceChildren(...shown.map((a,i)=>new Option('视频 '+a.clip+'　题号 '+a.q,i)))
+ $('detail').hidden=$('pick').disabled=$('next').disabled=!shown.length
+ set('count','共 '+shown.length+' 题');show()
+}
+function show(){
+ const a=shown[$('pick').selectedIndex];if(!a)return
+ const ans=m=>'ABC'[a.p[m]]+(hit(a,m)?' ✓':' ×')
+ set('answer','参考 '+'ABC'[a.label]+'　'+names[ref]+' '+ans(ref)+'　新方法 '+ans('retain')+'　全量 '+ans('full'))
+ $('gridPanel').hidden=dev;$('frames').replaceChildren()
+ if(dev){set('gridNote','开发组仅存输出和选区统计。可在两批新题中查看逐帧位置。');return}
+ const old=new Set(a.old),now=new Set(a.new),common=a.new.filter(v=>old.has(v)).length
+ for(let t=0;t<8;t++){
+  const box=document.createElement('div'),grid=document.createElement('div');box.className='frame';grid.className='grid'
+  const count=s=>s.filter(i=>Math.floor(i/64)===t).length
+  box.textContent='帧 '+(t+1)
+  for(let n=t*64;n<(t+1)*64;n++){
+   const mark=document.createElement('i');mark.className=old.has(n)?(now.has(n)?'a':'c'):(now.has(n)?'b':'');grid.append(mark)
+  }
+  box.append(grid,document.createTextNode(count(a.old)+' → '+count(a.new)));$('frames').append(box)
+ }
+ set('gridNote','图中始终对比原选区与新选区，各 176 格。共有 '+common+' 格重合，替换 '+(176-common)+' 格。帧下方显示原数量 → 新数量。位置图无法直接说明物体内容。文件摘要 '+a.sha+'。')
+}
+for(const k of ['full','drop','legacy','reuse','retain']){
+ const c=S.speed.paired_change_pct[k]
+ row('times',[names[k],S.speed.ms[k].toFixed(3),c===undefined?'—':signed(c)+'%'],k==='retain')
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>choose(b.dataset.group))
+$('base').onchange=update;$('filter').onchange=filter;$('pick').onchange=show
+$('next').onclick=()=>{$('pick').selectedIndex=($('pick').selectedIndex+1)%shown.length;show()}
+choose('video')
+</script></body></html>

@@ -11,7 +11,7 @@ MAX_SECONDS = 60
 MAX_FRAMES = 2000
 MODES = {"image": ("late", "late_drop", "contrast", "guard", "pool", "local", "content", "adaptive", "fusion", "fixed", "zip", "uniform"),
          "video": ("quick", "four", "four_only", "guarded", "guarded_only", "semantic", "semantic_only", "balance", "balance_only",
-                   "peak", "peak_only", "bridge", "bridge_only",
+                   "peak", "peak_only", "bridge", "bridge_only", "retain", "retain_only", "reuse5", "drop176",
                    "dual", "project", "joint", "single", "frame")}
 SAMPLES = {"image": ("data/gqa/2341884.jpg", None),
            "video": ("data/tempcompass/tempcompass_videos.zip","videos/1067268403.mp4"),
@@ -54,9 +54,9 @@ def validate(kind, mode, question):
             if choices != "ABCD"[:len(tail)] or not all(m.group(2).strip() for m in tail):
                 raise InvalidMedia("选项请按 A.、B.、C.、D. 排列，字母后的点和空格不能省。")
             text = "\n".join([lines[0].strip()]+[m[1]+". "+m[2].strip() for m in tail])
-        if mode.removesuffix("_only") in ("semantic","balance","peak","guarded"):
+        if mode.removesuffix("_only") in ("semantic","balance","peak","guarded","retain","reuse5","drop176"):
             if not choices:
-                raise InvalidMedia("跨帧证据融合需要选择题。题干后另起行，逐行填写 A. 和 B. 等选项。")
+                raise InvalidMedia("此方法需要选择题。题干后另起行，逐行填写 A. 和 B. 等选项。")
             if len({s[3:].strip().casefold() for s in text.splitlines()[1:]})!=len(choices):
                 raise InvalidMedia("请为每个选项填写不同的内容。")
     return text, choices

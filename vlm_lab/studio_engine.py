@@ -70,6 +70,9 @@ def run_video(runner, frames, times, question, choices, mode, memo):
     method = mode.removesuffix("_only")
     semantic = method in ("semantic","balance","peak")
     guarded = method=="guarded"
+    retention = method in ("retain","reuse5")
+    if (retention or method=="drop176") and not choices:
+        raise InvalidMedia("证据保留对照需要 2 到 4 个选项。")
     direct = mode in ("four","four_only") or semantic or guarded
     single = mode.endswith("_only")
     if (semantic or guarded) and not choices:
@@ -94,6 +97,23 @@ def run_video(runner, frames, times, question, choices, mode, memo):
         full_ms = prompt_ms + (when-start)*1000
         full_total = prompt_ms + ms(start)
     start = tick()
+    if retention:
+        from .studio_retention import prepare
+        if single:
+            if not cached:
+                memo["features"]=runner.encode(frames)[0]
+            v=memo["features"]
+        kept,predict=prepare(runner,ids,region,v,question,method)
+        prep=ms(start)
+        pred,compressed_logits=predict(choices)
+        elapsed=shared+ms(start)
+        return dict(grid=8,model="SmolVLM2-256M",original=base,compressed=pred,full_count=512,
+                    kept=kept,swaps=[],links=[],fused=0,full_ms=None if single else round(full_ms,2),
+                    compact_ms=round(elapsed,2),full_total_ms=None if single else round(full_total,2),
+                    compact_total_ms=round(elapsed,2),shared_ms=shared,prep_ms=prep,cache_hit=cached,
+                    temporal_scales=[],scores=[original_logits,compressed_logits],
+                    peak_mib=round(torch.cuda.max_memory_allocated()/2**20,1),compressed_only=single,
+                    retention=dict(depth=5,regions=len({(k//64,k%64//16,k%8//2) for k in kept})))
     if use_bridge:
         from .bridge import encode
         if not cached:
@@ -108,7 +128,7 @@ def run_video(runner, frames, times, question, choices, mode, memo):
         v,spec = memo["four"]
         ids,region = runner.prompt(text,[times[i] for i in spec.anchors])
         chosen,padded = select(runner,ids,region,v)
-    elif mode == "quick" or use_bridge:
+    elif mode in ("quick","drop176") or use_bridge:
         from .local_probe import choose
         chosen = choose(v, runner.score(ids, region, v))
     else:
@@ -117,7 +137,10 @@ def run_video(runner, frames, times, question, choices, mode, memo):
         reverse = frame_probe(runner,ids,region,v,neutral,memo,True) if mode in ("dual","project") else None
         chosen = plan("dual" if mode=="project" else mode,v,forward,reverse)
     scales=[]
-    if mode in ("project","quick") or use_bridge:
+    if mode=="drop176":
+        compressed=v[chosen.kept]
+        chosen.links=[]
+    elif mode in ("project","quick") or use_bridge:
         from .temporal import mix
         compressed,scales=mix(v,chosen,"project",diagnostic=True)
     else:

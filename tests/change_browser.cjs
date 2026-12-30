@@ -12,7 +12,7 @@ const url=process.argv[2]||"http://127.0.0.1:8767/"
  fs.mkdirSync(folder,{recursive:true})
  try{
   await page.goto(url+"#lab")
-  assert.match(await page.title(),/R26/)
+  assert.match(await page.title(),/R28/)
   const ready=()=>page.waitForFunction(()=>!document.querySelector("#run").disabled)
   await ready()
   await page.click("#video")
