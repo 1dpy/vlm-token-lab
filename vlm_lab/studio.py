@@ -24,7 +24,7 @@ from .get_siglip import available as match_ready
 
 from .revision import REVISION
 
-VERSION = "vlm-token-lab-r31-"+REVISION
+VERSION = "vlm-token-lab-r32-"+REVISION
 
 
 def contrast_frames(frames,action):
@@ -516,7 +516,7 @@ def main():
         print(f"OK | {torch.cuda.get_device_name()} | PyTorch {torch.__version__} | PyAV {av.__version__}")
         print("Qwen chat:","ready" if chat_ready() else "optional model missing")
         return
-    ports = [8766,8767,8768,8769] if args.open and args.port==8766 else [args.port]
+    ports = [8766,8767,8768,8769,8770] if args.open and args.port==8766 else [args.port]
     if args.open:
         for port in ports:
             if port and running(port):

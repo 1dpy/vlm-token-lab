@@ -44,7 +44,10 @@ def verify():
             ("28","r28_results",None),
             ("29","r29_results",None),
             ("30","r30_probe",None),
-            ("31","r31_results",None)]
+            ("31","r31_results",None),
+            ("32","r32_results",None),
+            ("32","r32_contrasts",None),
+            ("32","r32_attribution",None)]
         for number,module,source in jobs:
             args=[sys.executable,"-m","vlm_lab."+module]
             if source:

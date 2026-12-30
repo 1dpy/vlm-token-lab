@@ -1,0 +1,85 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>R32 · 图像与视频问答对照</title>
+<style>
+*{box-sizing:border-box}
+:root{--forest:#153b3b;--teal:#006b5a;--paper:#f3f5f2;--muted:#4a6364;--line:#d7e2dc}
+body{font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;background:var(--paper);color:var(--forest);margin:0}
+main{margin:3vw auto;width:min(1100px,94vw)}
+h1{font-size:clamp(23px,4vw,36px);line-height:1.25;margin:.4em 0}h2{font-size:20px;margin:0 0 .3em}p{margin:.5em 0}
+header{color:white;background:var(--forest);padding:clamp(18px,3vw,35px);border-radius:20px}
+header small{letter-spacing:.1em;color:#b0f7cf}
+section{background:white;border:1px solid var(--line);border-radius:16px;margin:14px 0;padding:clamp(14px,2vw,26px)}
+.controls, .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,select{border:1px solid #a8bdb6;background:white;font:inherit;cursor:pointer;border-radius:9px;color:var(--forest);padding:8px 13px;max-width:100%}
+button[aria-pressed=true]{background:#bbf2cd;border-color:#bbf2cd}
+.top{margin-top:22px}
+select{font-size:15px}table{width:100%;border-collapse:collapse;text-align:right;font-size:15px}
+td,th{white-space:nowrap;padding:10px;border-bottom:1px solid var(--line)}tr:last-child td{border:0}
+th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:500}
+tr.focus{background:#e3f5ea;color:#064e40;font-weight:650}
+.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:16px;align-items:start}.grid>*{min-width:0}
+aside{background:var(--paper);border-radius:12px;padding:18px}
+.wrap{overflow:auto}footer,small{color:var(--muted);overflow-wrap:anywhere}
+#balance{font-size:24px;font-weight:700}#pics{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}img{max-width:100%;height:auto;max-height:145px}
+#pics img:not(:only-child){width:calc(25% - 6px);object-fit:contain;background:#f2f5f2}
+.good{color:var(--teal)}.bad{color:#a0462c}
+@media(max-width:740px){.grid{display:block}aside{margin-top:15px}td,th{font-size:13px;padding:7px 5px}#pics img:not(:only-child){width:calc(50% - 4px)}}
+</style>
+<main><header><small>VLM TOKEN LAB　/　R32</small>
+<h1>删掉的视觉信息，能帮模型答对吗？</h1>
+<p id="intro"></p><div class="top"><button data-m="image" aria-pressed="true">图像 · GQA</button><button data-m="video" aria-pressed="false">视频 · Perception Test</button></div></header>
+<section><div class="controls"><h2>独立来源对照</h2>
+<select id="group" aria-label="题干分组"><option value="all">全部题干</option><option value="fresh">拟合和开发未见</option><option value="repeat">拟合或开发见过</option></select><small id="count"></small></div>
+<div class="grid"><div class="wrap"><table><thead><tr><th>方法</th><th>答对</th><th>正确率</th><th>耗时 / ms</th></tr></thead><tbody id="rows"></tbody></table></div>
+<aside><label>融合对比　<select id="base"></select></label><p id="balance"></p><div id="detail"></div></aside></div>
+<small>耗时使用每类前 24 个来源首题的三轮中位数，再取来源间中位数。含独立编码、选区与读出，不含解码、加载和建图。切换题干时耗时仍指原计时样本。</small></section>
+<section><h2>逐题复核</h2>
+<div class="controls"><select aria-label="变化" id="filter"><option value="all">全部问题</option><option value="fixed">融合改对</option><option value="broken">融合误改</option><option value="wrong">都答错</option><option value="right">都答对</option></select>
+<select aria-label="问题" id="pick"></select><button id="prev">上一题</button><button id="next">下一题</button><small id="total"></small></div>
+<div id="pics"></div><p id="question"></p><p id="menu"></p>
+<div class="wrap"><table><thead id="head"></thead><tbody id="values"></tbody></table></div>
+<small>各列是模型给选项的分数，最高分为预测答案。分数只在同一行内比较。公开版保留编号、答案与数值，本机版另显示问题和原画面。</small></section>
+<footer>问题相关性决定保留位置。各压缩组共用前五层上下文，后 25 层预算相同。“仅保留区”限定新增读出的信息来源。区间按原始图片或视频整组重抽一万次。<p>R32　__SHA__</p></footer></main>
+<script>
+const {stats,content,methods}=/*DATA*/null, $=id=>document.getElementById(id)
+const labels=['原始全量','直接删除','注意力统计','仅保留区','再加删区统计','内容残差融合'],areas=['属性','关系','物体','全局','物理','语义','抽象','记忆']
+const hit=z=>z.indexOf(Math.max(...z)),opt=(t,v)=>new Option(t,v)
+let m='image',chosen=[],pics={}
+methods.slice(0,5).forEach((k,i)=>$('base').add(opt(labels[i],k)))
+$('base').value='kept'
+function render(){
+ const r=stats[m],scope=$('group').value,a=r[scope],b=$('base').value,idx=methods.indexOf(b)
+ $('intro').textContent=(m==='image'?'单图保留 22 / 64 格，回答原始是非题。':'八帧保留 176 / 512 格，回答原始三选一题。')+'后段视觉标记均减少 65.625%。'
+ $('count').textContent=a.sources+' 个来源 · '+a.n+' 题'
+ $('rows').innerHTML=!a.n?'':methods.map((k,i)=>'<tr class="'+(i===5?'focus':'')+'"><td>'+labels[i]+'</td><td>'+a.hits[k]+'</td><td>'+(a.hits[k]*100/a.n).toFixed(2)+'%</td><td>'+r.speed.ms[k].toFixed(2)+'</td></tr>').join('')
+ const d=a.delta?.[b]
+ $('balance').textContent=d?(d.pp>0?'+':'')+d.pp.toFixed(2)+' 个百分点':'没有相应问题'
+ $('detail').textContent=d?'改对 '+a.fixed[b]+' 题，误改 '+a.broken[b]+' 题。95% 区间为 ['+d.ci.map(x=>x.toFixed(2)).join(', ')+'] 个百分点。'+(d.ci[0]<=0&&d.ci[1]>=0?'区间包含零。':''):''
+ const f=$('filter').value
+ pics={}
+ chosen=content[m].filter(t=>{
+   if(t.pictures)pics[t.source]=t.pictures
+   const u=hit(t.z[idx])===t.y,v=hit(t.z[5])===t.y
+   return (scope==='all'||t.fresh===(scope==='fresh'))&&({all:true,fixed:!u&&v,broken:u&&!v,wrong:!u&&!v,right:u&&v})[f]
+ })
+ $('pick').replaceChildren(...chosen.map((t,i)=>opt('来源 '+t.source+' · 第 '+t.num+' 题',i)))
+ $('total').textContent=chosen.length+' 题'
+ show()
+}
+function show(){
+ const t=chosen[$('pick').selectedIndex]
+ for(const k of ['head','values','menu','pics','question'])$(k).replaceChildren()
+ $('prev').disabled=$('next').disabled=chosen.length<2
+ if(!t){$('question').textContent='当前条件下没有问题。';return}
+ for(const src of pics[t.source]||[]){const img=new Image();img.alt='输入画面';img.src=src;$('pics').append(img)}
+ $('question').textContent=areas[t.group]+'　·　'+(t.fresh?'未见题干':'重复题干')+'　·　正确答案 '+ 'ABC'[t.y]+'　 '+(t.question||'')
+ $('menu').textContent=(t.options||[]).map((v,i)=>'ABC'[i]+'. '+v).join('　')
+ $('head').innerHTML='<tr><th>方法</th>'+t.z[0].map((_,i)=>'<th>'+'ABC'[i]+'</th>').join('')+'<th>预测</th></tr>'
+ $('values').innerHTML=t.z.map((z,i)=>'<tr><td>'+labels[i]+'</td>'+z.map(x=>'<td>'+x.toFixed(3)+'</td>').join('')+'<td class="'+(t.y===hit(z)?'good':'bad')+'">'+'ABC'[hit(z)]+(t.y===hit(z)?' ✓':' ×')+'</td></tr>').join('')
+}
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{m=b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()})
+for(const k of ['group','base','filter'])$(k).onchange=render
+$('pick').onchange=show
+for(const k of ['prev','next'])$(k).onclick=()=>{$('pick').selectedIndex=($('pick').selectedIndex+(k==='next'?1:-1)+chosen.length)%chosen.length;show()}
+render()
+</script></html>
