@@ -32,7 +32,7 @@ def select(r):
 def uniform(device):
     # Centers of 4 by 2 blocks, alternating the center rounding along the grid.
     k=torch.arange(K,device=device)
-    return (4*(k//8)+1+k%2)*16+2*(k%8)+(k//8)%2
+    return ((4*(k//8)+1+k%2)*16+2*(k%8)+(k//8)%2).sort().values
 
 
 def fuse(h,v,kept,r,selective):

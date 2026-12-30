@@ -67,13 +67,43 @@ def measure(m,rows,results,tag):
     lock(PUBLIC/'times.json',records)
 
 
+def repair_development_order(model):
+    # One-time archive migration, only for the already scored development
+    # cohort. Clean independent runs use the normal four-arm path below.
+    previous=load(PUBLIC/'order_audit.json')
+    tag=freeze('dev')
+    current=load(PUBLIC/'dev_plan.json')
+    check(all(previous['plan'][k]==v for k,v in current.items() if k!='code'),'Input drift')
+    updated=[]
+    for i,(row,old) in enumerate(zip(read('dev'),previous['records'],strict=True)):
+        p=OUT/'dev'/'compressed'/f'{i}.json'
+        if not p.exists():
+            items=[]
+            for im,item in zip(row['images'],old['items'],strict=True):
+                v=encode(model,open_image(im))
+                result=forward(model,v,row['question'],('uniform',))
+                check(result['uniform']['idx']==sorted(item['uniform']['idx']),'Changed grid')
+                items.append(item|result)
+            lock(p,dict(tag=tag,items=items))
+        rec=load(p)
+        check(rec['tag']==tag,'Order audit cache')
+        updated.append(rec)
+    lock(PUBLIC/'dev_compressed.json',updated)
+    print('Checked uniform order on development only',len(updated),flush=True)
+
+
 @torch.inference_mode()
 def run(phase):
     torch.set_num_threads(3)
     rows=read(phase)
+    model=None
+    if phase=='confirm' and not (PUBLIC/'dev_compressed.json').exists() and (PUBLIC/'order_audit.json').exists():
+        model=QwenChat()
+        repair_development_order(model)
     tag=freeze(phase)
     print('Locked',phase,tag,flush=True)
-    model=QwenChat()
+    if model is None:
+        model=QwenChat()
     results=[]
     for i,r in enumerate(rows):
         p=OUT/phase/'compressed'/f'{i}.json'
