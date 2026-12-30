@@ -13,12 +13,23 @@ const url=process.argv[2]||'http://127.0.0.1:8771/'
   await p.goto(url+'#lab')
   assert.equal(await p.locator('a[href="/r33"]').count(),1)
   await p.goto(url+'r33')
+  // Capture the response as consumed by the page. An initial GPU load can
+  // outlive the browser inspector's response-body cache.
+  await p.evaluate(()=>{
+   const call=window.fetch.bind(window)
+   window.fetch=async(...args)=>{
+    const response=await call(...args)
+    if(args[0]==='/evidence')window.proof=await response.clone().json()
+    return response
+   }
+  })
   await p.setInputFiles('#livePic','data/r33/'+item.images[0].name+'.jpg')
   await p.fill('#liveQ',item.question)
   for(const compare of [false,true]){
    await p.setChecked('#liveCompare',compare)
    const [response]=await Promise.all([p.waitForResponse(url+'evidence'),p.click('#liveRun')])
-   const r=await response.json()
+   await p.waitForFunction(()=>!!window.proof)
+   const r=await p.evaluate(()=>{const v=window.proof;delete window.proof;return v})
    assert.equal(response.status(),200,r.error)
    assert.deepEqual(r.methods.selective,ref.selective)
    if(compare){

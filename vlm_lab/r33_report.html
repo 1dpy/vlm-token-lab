@@ -26,7 +26,7 @@ aside{background:#f3f6f7;border-radius:12px;padding:16px;min-width:0}aside b{fon
 <!--LIVE-->
 <section><div class="row"><h2>独立确认</h2><div class="choices" id="groups"><button data-g="confirm" aria-pressed="true">全部</button><button data-g="attr">属性</button><button data-g="obj">物体</button><button data-g="rel">关系</button></div></div>
 <p id="scope"></p><div class="wrap"><table><thead><tr><th>方法</th><th>单题答对</th><th>整对全对</th><th>整对全错</th><th>两图同答</th><th>回答“是”</th><th>耗时 / ms</th></tr></thead><tbody id="summary"></tbody></table></div>
-<p id="decision"></p><p class="note">同预算下对比选择性融合与问题删除，区间按整对重抽。耗时始终取前 12 对，每图独立编码，三轮中位数再取图间中位数。纯灰图与小模型未计时。</p></section>
+<p id="decision"></p><p class="note">同预算下对比选择性融合与直接删除，区间按整对重抽。耗时始终取前 12 对，每图独立编码，三轮中位数再取图间中位数。纯灰图与小模型未计时。</p></section>
 <section><div class="row"><h2>逐对复核</h2><select id="method" aria-label="方法"></select></div>
 <div class="choices"><select id="filter" aria-label="筛选"><option value="all">全部</option><option value="both">两图都答对</option><option value="same">两图同答</option><option value="error">两图都答错</option><option value="fixed">相对删除有改对</option><option value="lost">相对删除有误改</option></select>
 <select id="pick" aria-label="样本对"></select><button id="prev">上一对</button><button id="next">下一对</button><small id="count"></small></div>
@@ -37,7 +37,7 @@ aside{background:#f3f6f7;border-radius:12px;padding:16px;min-width:0}aside b{fon
 <footer>GQA 原始是非题。每对取自两张不同的真实图片，背景和其他物体也可能有变化。两图都对表示回答与两份标注相符，无法据此确定模型看到了哪个具体物体。<p>版本　__SHA__</p></footer></main>
 <script>
 const {stats,rows,methods}=/*DATA*/null,$=id=>document.getElementById(id)
-const label=['SmolVLM2 全量','千问 · 灰图','千问 · 全量','均匀取样','问题删除','固定均值','选择性融合'],kind=['属性','物体','关系'],word=['否','是']
+const label=['SmolVLM2 全量','千问 · 灰图','千问 · 全量','均匀取样','直接删除','固定均值','选择性融合'],kind=['属性','物体','关系'],word=['否','是']
 let g='confirm',chosen=[],serial=0
 const j=()=>methods.indexOf($('method').value)
 const ok=(r,i,k)=>Number(r.items[i].margin[k]>0)===r.y[i]
@@ -47,7 +47,7 @@ function update(){
  const k=j(),a=g==='confirm'?stats.confirm:stats.groups[g],b=a.delta['selective-drop'],f=$('filter').value
  $('scope').textContent=a.pairs+' 对 · '+(2*a.pairs)+' 张图片 · 始终答“是”或始终答“否”均只能答对一半，整对全对数为 0。'
  $('summary').innerHTML=methods.map((m,i)=>{const t=a.stats[m];return '<tr class="'+(k===i?'active':'')+'">'+[label[i],t.hits+' / '+(a.pairs*2),t.both,t.opposite,t.same,t.yes,stats.speed.ms[m]?.toFixed(2)??'—'].map(x=>'<td>'+x+'</td>').join('')+'</tr>'}).join('')
- $('decision').textContent='选择性融合相对问题删除，改对 '+b.fixed+' 题，误改 '+b.broken+' 题。正确率差 '+b.single.pp.toFixed(2)+' 个百分点，95% 区间 ['+b.single.ci.map(x=>x.toFixed(2)).join(', ')+']。'
+ $('decision').textContent='选择性融合相对直接删除，改对 '+b.fixed+' 题，误改 '+b.broken+' 题。正确率差 '+b.single.pp.toFixed(2)+' 个百分点，95% 区间 ['+b.single.ci.map(x=>x.toFixed(2)).join(', ')+']。'
  chosen=rows.filter(r=>{
   if(g!=='confirm'&&['attr','obj','rel'][r.g]!==g)return false
   const x=ok(r,0,k),y=ok(r,1,k)
@@ -66,7 +66,7 @@ function draw(){
  if(!r)return
  $('overlay').disabled=k<3
  $('pair').textContent=ok(r,0,k)&&ok(r,1,k)?'两图都答对':!ok(r,0,k)&&!ok(r,1,k)?'两图都答错':'两图同答'
- $('explain').textContent=k===6?'两张图分别有 '+r.items.map(x=>x.counts[0]).join('、')+' 个被删位置参与融合。保留位置与问题删除完全相同。':k===5?'同一组选区，224 个被删位置全部参与均值汇总。':k===1?'灰图不含原图内容，同题只能给出相同分数。':k===2?'千问全量使用全部 256 个视觉位置。':k===0?'SmolVLM2 使用自己的 64 个视觉位置。':'后 32 层每张图传入 32 个位置，不补入其他位置的内容。'
+ $('explain').textContent=k===6?'两张图分别有 '+r.items.map(x=>x.counts[0]).join('、')+' 个被删位置参与融合。保留位置与直接删除完全相同。':k===5?'同一组选区，224 个被删位置全部参与均值汇总。':k===1?'灰图不含原图内容，同题只能给出相同分数。':k===2?'千问全量使用全部 256 个视觉位置。':k===0?'SmolVLM2 使用自己的 64 个视觉位置。':'后 32 层每张图传入 32 个位置，不补入其他位置的内容。'
  $('privacy').textContent=r.question?'原图仅供本机核查。方框表示所选位置，不是人工目标标注。':'公开版只显示数值与位置示意，原图和原题仅在本机报告中显示。'
  document.querySelectorAll('figure').forEach((fig,i)=>{
   const t=r.items[i],m=t.margin[k],cv=fig.querySelector('canvas'),ctx=cv.getContext('2d')
