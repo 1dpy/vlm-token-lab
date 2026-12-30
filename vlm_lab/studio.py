@@ -22,7 +22,9 @@ from .visual_help import crop_image
 from .get_qwen import available as chat_ready
 from .get_siglip import available as match_ready
 
-VERSION = "vlm-token-lab-chat-13"
+from .revision import REVISION
+
+VERSION = "vlm-token-lab-r29-"+REVISION
 
 
 def preview(image,kind):
@@ -65,6 +67,7 @@ class Studio:
         page = page.replace("/*CHAT_CSS*/",Path(__file__).with_name("chat.css").read_text(encoding="utf8"))
         page = page.replace("/*CHAT_JS*/",Path(__file__).with_name("chat.js").read_text(encoding="utf8"))
         page = page.replace("__LAB_TOKEN__",self.token).replace("/*SAMPLES*/null",json.dumps(available))
+        page=page.replace("__LAB_REVISION__",REVISION[:7])
         page=page.replace("/*ADAPTIVE*/false","true")
         page=page.replace("/*MATCH_READY*/false",json.dumps(match_ready()))
         return page.replace("/*CHAT_READY*/false",json.dumps(chat_ready())).encode()
@@ -256,7 +259,7 @@ class Studio:
             if reuse and kind == "video" and sum(f.width*f.height for f in frames) <= 16_800_000:
                 self.decoded = digest, frames, times, photos
         result.update(loaded=loaded, decode_ms=round(decode_ms,2), decode_hit=hit,
-                      question=text, photos=photos)
+                      question=text, photos=photos,revision=REVISION)
         return result
 
 

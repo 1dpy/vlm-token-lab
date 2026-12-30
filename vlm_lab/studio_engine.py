@@ -70,7 +70,7 @@ def run_video(runner, frames, times, question, choices, mode, memo):
     method = mode.removesuffix("_only")
     semantic = method in ("semantic","balance","peak")
     guarded = method=="guarded"
-    retention = method in ("retain","reuse5")
+    retention = method in ("retain","reuse5","correct")
     if (retention or method=="drop176") and not choices:
         raise InvalidMedia("证据保留对照需要 2 到 4 个选项。")
     direct = mode in ("four","four_only") or semantic or guarded
@@ -103,9 +103,15 @@ def run_video(runner, frames, times, question, choices, mode, memo):
             if not cached:
                 memo["features"]=runner.encode(frames)[0]
             v=memo["features"]
-        kept,predict=prepare(runner,ids,region,v,question,method)
-        prep=ms(start)
-        pred,compressed_logits=predict(choices)
+        extra={}
+        if method=="correct":
+            from .studio_correctness import rescore
+            prep=ms(start)
+            kept,pred,compressed_logits,extra["rescore"]=rescore(runner,v,times,question,choices)
+        else:
+            kept,predict=prepare(runner,ids,region,v,question,method)
+            prep=ms(start)
+            pred,compressed_logits=predict(choices)
         elapsed=shared+ms(start)
         return dict(grid=8,model="SmolVLM2-256M",original=base,compressed=pred,full_count=512,
                     kept=kept,swaps=[],links=[],fused=0,full_ms=None if single else round(full_ms,2),
@@ -113,7 +119,7 @@ def run_video(runner, frames, times, question, choices, mode, memo):
                     compact_total_ms=round(elapsed,2),shared_ms=shared,prep_ms=prep,cache_hit=cached,
                     temporal_scales=[],scores=[original_logits,compressed_logits],
                     peak_mib=round(torch.cuda.max_memory_allocated()/2**20,1),compressed_only=single,
-                    retention=dict(depth=5,regions=len({(k//64,k%64//16,k%8//2) for k in kept})))
+                    retention=dict(depth=5,regions=len({(k//64,k%64//16,k%8//2) for k in kept})),**extra)
     if use_bridge:
         from .bridge import encode
         if not cached:

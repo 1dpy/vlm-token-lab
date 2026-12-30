@@ -1,0 +1,75 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>R29 · 回答正确性与证据归因</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f4;color:#162f36;font:16px/1.65 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1120px,94%);margin:36px auto}header{padding:32px;background:#12353e;color:white;border-radius:18px}
+small{letter-spacing:.08em;color:#597174}header small{color:#b9e0d5}h1{font-size:clamp(24px,4vw,37px);line-height:1.35;margin:10px 0}
+h2{font-size:20px;margin:0 0 16px}p{margin:9px 0}section{padding:24px;background:white;border:1px solid #dae3df;border-radius:15px;margin:16px 0}
+#top,.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}#top{grid-template-columns:repeat(4,1fr);margin-top:25px}
+b{display:block;font-size:25px;color:#fff}em{color:#a74935;font-style:normal}table{width:100%;border-collapse:collapse}
+th,td{border-bottom:1px solid #e4ebe7;text-align:right;font-size:14px;padding:8px 3px}td:first-child,th:first-child{text-align:left}
+tr.sel{background:#e6f5ef;color:#075e52;font-weight:bold}tr.hit td:last-child{color:#077d66;font-weight:bold}
+select,button{font:inherit;padding:8px 10px;border:1px solid #c9d7d4;color:inherit;background:white;border-radius:9px;max-width:100%}
+button{background:#146c63;color:white;cursor:pointer}button:disabled{opacity:.55}.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.bar{background:#eef3f1;border-radius:4px;overflow:hidden;height:9px;min-width:30px}.bar i{background:#56a090;display:block;height:100%}.sel i{background:#116657}
+label{display:flex;align-items:center;gap:5px;flex-wrap:wrap}#info{color:#236b60;font-size:16px;font-weight:bold}.two>div{min-width:0}footer{padding:0 8px;color:#51696e}
+@media(max-width:820px){.two{grid-template-columns:1fr}#top{grid-template-columns:1fr 1fr}header,section{padding:16px}main{margin:12px auto}td,th{font-size:12px}b{font-size:21px}small{letter-spacing:0}body{font-size:14px}}
+</style><main>
+<header><small>VLM TOKEN LAB　 /　 R29　 /　 PERCEPTION TEST</small>
+<h1>哪些改动真的让答案更准？</h1>
+<p>新抽取 224 段视频，每题仍保留 176 / 512 个视觉位置。用标准答案学习给三个选项重新打分。</p>
+<div id="top"></div></header>
+<section><h2>同题比较</h2>
+<div class="controls"><label>问题范围<select id="group"><option value="test">全部确认题</option><option value="unseen">未见题干</option><option value="seen">见过的题干</option><option value="physics">物理</option><option value="abstraction">抽象</option><option value="semantics">语义</option><option value="memory">记忆</option></select></label>
+<label>参照方法<select id="base"></select></label></div>
+<div class="two"><div><table><thead><tr><th>方法</th><th>答对</th><th>准确率</th><th>比例</th></tr></thead><tbody id="methods"></tbody></table></div>
+<div><div id="detail"></div><p id="effect"></p>
+<small>差值为主方法减参照。按整段视频重抽 10,000 次计算 95% 区间。同一视频的题目始终一起抽取。</small>
+<p>“不读删区”保留末层上下文和选中区域的统计。“错配视频”只替换修正分支的画面，保留原始分数。“仅词向量”也保留原始分数。</p></div></div></section>
+<section><h2>逐题核对</h2><div class="controls">
+<select id="filter" aria-label="变化"><option value="gain">改对</option><option value="loss">误改</option><option value="wrong_switch">错换错</option><option value="all">全部题目</option></select>
+<select id="pick" aria-label="题号"></select><button id="next">下一题</button><span id="size"></span></div>
+<div id="info"></div><div class="two"><div><table><thead><tr><th>原始顺序</th><th>A 分</th><th>B 分</th><th>C 分</th><th>选择</th></tr></thead><tbody id="choices"></tbody></table></div>
+<div><p id="turns"></p><small>三项为模型分数，最大值对应选择。轮换结果均映射回最初的 A、B、C。绿色表示答对。公开记录仅含编号与数值。</small></div></div></section>
+<section class="two"><div><h2>耗时与预算</h2><table><thead><tr><th>方法</th><th>位置数</th><th>中位数 / ms</th></tr></thead><tbody id="time"></tbody></table>
+<small>前 20 段首题，三轮轮换。计入视觉编码和作答，排除文件解码与首次建图。</small></div>
+<div><h2>换顺序后还成立吗？</h2><p id="robust"></p><h2>怎样判断融合的贡献？</h2><p id="decision"></p></div></section>
+<footer>R28 的 31 道改对与 33 道误改来自另一批 710 题。该批没有参加训练或本页的确认统计。<br>源码提交 <span style="overflow-wrap:anywhere">__COMMIT__</span></footer></main>
+<script>
+const data=/*DATA*/null,S=data.summary,$=id=>document.getElementById(id),fmt=x=>x.toFixed(2),ci=p=>'['+p.ci.map(fmt).join(', ')+']'
+const names={retain:'R28 区域复用',correct:'R29 主方法',full:'全量',drop:'原删除',reuse:'原选区复用',context:'仅上下文',kept:'不读删区',mismatch:'错配视频',text:'仅词向量',visual:'仅视觉统计',plain:'无门控与加权'}
+const best=z=>z.indexOf(Math.max(...z)),letter=i=>'ABC'[i],P=S.test.paired['correct-retain']
+$('top').innerHTML=[['独立确认',S.test.n+' 题'],['R28 准确率',fmt(S.test.stats.retain.pct)+'%'],['R29 准确率',fmt(S.test.stats.correct.pct)+'%'],['净变化',fmt(P.pp)+' 个百分点']].map(([x,y])=>'<div>'+x+'<b>'+y+'</b></div>').join('')
+$('time').innerHTML=['full','drop','reuse','retain','correct'].map(k=>'<tr><td>'+names[k]+'</td><td>'+(k==='full'?512:176)+'</td><td>'+fmt(S.speed[k].ms)+'</td></tr>').join('')
+$('robust').textContent='三种顺序平均正确率从 '+fmt(S.rotation.retain.pct)+'% 变为 '+fmt(S.rotation.correct.pct)+'%，差值区间 '+ci(S.rotation)+' 个百分点。R29 有 '+S.rotation.correct.stable+' 题三次选择相同的内容。'
+$('decision').textContent='R29 相对不读删区的差值为 '+fmt(S.test.paired['correct-kept'].pp)+' 个百分点，相对错配视频为 '+fmt(S.test.paired['correct-mismatch'].pp)+' 个百分点。'+(S.evidence?'两项区间下界均高于零。':'两项对照未同时通过，无法单独确认删区信息带来的收益。')
+let rows=[]
+function refresh(){
+ const g=$('group').value, a=g==='test'?S.test:S.groups[g], b=$('base').value
+ const list=Object.keys(names).filter(k=>a.stats[k])
+ $('base').replaceChildren(...list.filter(k=>a.paired['correct-'+k]).map(k=>new Option(names[k],k)))
+ if(a.paired['correct-'+b])$('base').value=b
+ const key=$('base').value,p=a.paired['correct-'+key]
+ $('methods').innerHTML=list.map(k=>{
+ const s=a.stats[k];return '<tr class="'+(k==='correct'?'sel':'')+'"><td>'+names[k]+'</td><td>'+s.hits+'</td><td>'+fmt(s.pct)+'%</td><td><div class="bar"><i style="width:'+s.pct+'%"></i></div></td></tr>'}).join('')
+ $('detail').textContent=a.sources+' 段 · '+a.n+' 题　相对'+names[key]+'，改对 '+p.gain+'，误改 '+p.loss+'，错换错 '+p.wrong_switch+'。'
+ $('effect').textContent='准确率变化 '+fmt(p.pp)+' 个百分点，区间 '+ci(p)+'。'
+ const f=$('filter').value
+ rows=data.rows.filter(r=>{
+ const inGroup=g==='test'||(g==='unseen'&&r.unseen)||(g==='seen'&&!r.unseen)||['physics','abstraction','semantics','memory'][r.area]===g
+ const x=best(r.scores.correct),y=best(r.scores[key])
+ return inGroup&&(f==='all'||(x!==y&&(x===r.label?'gain':y===r.label?'loss':'wrong_switch')===f))})
+ $('pick').replaceChildren(...rows.map((r,i)=>new Option('视频 '+r.clip+' / 题 '+r.qid,i)))
+ $('size').textContent='共 '+rows.length+' 题';$('next').disabled=rows.length<2;show()
+}
+function show(){
+ const r=rows[Number($('pick').value)]
+ $('info').textContent=r?'参考答案 '+letter(r.label)+'　·　'+(r.unseen?'未见题干':'已见题干')+'　·　'+r.sha:'该筛选条件下没有题目'
+ $('choices').innerHTML=r?Object.keys(names).map(k=>{
+ const z=r.scores[k],j=best(z)
+ return '<tr class="'+(j===r.label?'hit':'')+'"><td>'+names[k]+'</td>'+z.map(n=>'<td>'+fmt(n)+'</td>').join('')+'<td>'+letter(j)+'</td></tr>'}).join(''):''
+ $('turns').textContent=r?['retain','correct'].map(k=>names[k]+'　'+[r,...r.turns].map((a,j)=>letter((best((a.scores||a)[k])+j)%3)).join(' → ')).join('　 /　 '):''
+}
+for(const id of ['group','base','filter'])$(id).onchange=refresh
+$('pick').onchange=show;$('next').onclick=()=>{$('pick').selectedIndex=($('pick').selectedIndex+1)%rows.length;show()};refresh()
+</script></html>
