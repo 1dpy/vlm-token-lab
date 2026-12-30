@@ -1,0 +1,118 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学习融合与动态预算 · R27</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f7;color:#172f3e;font:16px/1.7 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1030px;padding:44px 22px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;font:600 13px/1.6 Consolas,monospace;color:#007163;letter-spacing:.06em}
+small,th,.muted{font-size:14px;font-weight:400;color:#476071}h1{font-size:clamp(28px,4vw,42px);line-height:1.25;margin:36px 0 12px;letter-spacing:-.025em}
+h2{font-size:21px;line-height:1.45;margin:0 0 15px}p{margin:6px 0 14px}
+section{background:white;border:1px solid #dbe2e6;border-radius:13px;padding:26px;margin:18px 0}
+nav,.control{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,select{color:inherit;background:white;border:1px solid #b6c9d1;border-radius:7px;padding:10px 13px;font:inherit;max-width:100%;cursor:pointer}
+button[aria-pressed=true]{background:#006d60;color:white;border-color:#006d60}button:hover,select:hover{border-color:#007163}
+button:disabled{opacity:.4}select{font-size:15px}#tar{flex:1 1 280px}
+.stats{display:flex;gap:14px;margin:16px 0 26px;flex-wrap:wrap}
+.stats div{background:#f2f6f8;padding:16px 22px;flex:1 1 180px;border-radius:9px}
+.stats div:last-child{background:#e3f4ef;color:#00695b}
+strong{display:block;font-size:30px}b{color:#006c5e}table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{text-align:right;padding:10px 7px;border-bottom:1px solid #e0e7e9;white-space:nowrap}td:first-child,th:first-child{text-align:left}
+.scroll{overflow-x:auto}tr.active{background:#e8f6f1;color:#006458;font-weight:600}
+#note,.info{border-left:3px solid #be7925;padding-left:13px;margin:18px 0 4px}
+details{padding-top:8px}summary{color:#00665b;cursor:pointer}#detail{margin-top:18px;padding:18px;background:#f4f7f9;border-radius:8px;overflow-wrap:anywhere}#detail p:last-child{margin:0}
+#next{font-size:15px}footer{font-size:13px;color:#476071}
+@media(max-width:580px){main{padding:23px 12px}section{padding:17px 12px}h1{margin-top:20px}.stats{gap:6px}.stats div{padding:10px;flex-basis:118px}strong{font-size:23px}td,th{padding:9px 6px;font-size:14px}header small{font-size:12px}.control>*{flex-grow:1}}
+</style></head>
+<body><main>
+<header>VLM TOKEN LAB / R27 <small>固定方法后复验</small></header>
+<h1>同样保留 176 格，学习融合能多答对几题？</h1>
+<p id="lead"></p>
+<nav><button data-id="video" aria-pressed="true">视频选项</button><button data-id="images" aria-pressed="false">图像短答</button></nav>
+<section><h2 id="heading"></h2>
+<div class="control"><label for="tar">配对比较</label><select id="tar"></select></div>
+<div class="stats"><div><small id="left"></small><strong id="before"></strong></div><div><small id="right"></small><strong id="after"></strong></div><div><small>差值，百分点</small><strong id="diff"></strong></div></div>
+<div class="scroll"><table><thead><tr><th>方法</th><th>位置数</th><th>答对</th><th>按题正确率</th><th id="source">按视频等权</th></tr></thead><tbody id="methods"></tbody></table></div>
+<p id="note"></p><p class="muted" id="scope"></p></section>
+<section><h2>逐题核实改对与误改</h2>
+<div class="control"><select id="filter" aria-label="选择变化类型"><option>全部题目</option><option>改对</option><option>改错</option><option>答案变化但仍答错</option><option>答案相同</option></select>
+<select id="pick" aria-label="样本编号"></select><button id="next">下一题</button></div>
+<p id="count" class="muted"></p><div id="detail"></div>
+</section>
+<section><h2>只在四种现成答案中挑选，最多能挽回几题？</h2>
+<p id="coverage"></p><p class="info" id="ceiling"></p>
+<p class="muted">这是看过标准答案后计算的覆盖范围，只适用于这四组输出。实际推理无法预知哪一项答对。</p></section>
+<section><h2>注意力分散时，值不值得多留一些位置？</h2>
+<p id="route"></p><p class="info" id="comparison"></p>
+<p class="muted">比较对象按同样的高预算比例随机分配 144 和 208 格。两种预算都实际运行过，可以直接计算随机分配的期望答对数。熵刻画的是视觉注意力分散程度，无法直接代表答对的概率。</p></section>
+<section><h2>每次回答需要多少时间？</h2>
+<div class="scroll"><table><thead><tr><th>方法</th><th>中位耗时 / ms</th><th>相对旧投影</th></tr></thead><tbody id="times"></tbody></table></div>
+<p class="muted">RTX 4060 Laptop GPU 上，15 个视频各取首题，每种方法预热后再轮换三次。计时含预处理与模型计算，不含文件解码、首次加载及建图。相对变化取各视频比值的中位数，负值表示用时缩短。</p></section>
+<section><h2>训练记录和数据边界</h2><p id="checkpoint"></p>
+<div class="scroll"><table><thead><tr><th>轮次</th><th>开发集损失</th><th>答对 / 64</th></tr></thead><tbody id="curve"></tbody></table></div>
+<p class="info">视频取自 Perception Test 验证分区，图像来自 GQA。未用本轮确认素材拟合参数，仍可能有拍摄环境和问法重叠。两类任务的正确率分别统计。每个区间基于整段视频或整张图像重抽样一万次。</p></section>
+<footer>离线结果复核　/　配套代码见 docs/27-results.md　/　不包含题干、图像、模型权重或视频。</footer>
+</main><script>
+const D=/*JSON*/null,S=D.summary,$=id=>document.getElementById(id),set=(id,t)=>$(id).textContent=t
+const names={full:'全量',drop:'同选区删除',legacy:'旧投影融合',constant:'固定强度 25%',learned:'学习融合',drop144:'删除 144',learned144:'学习融合 144',drop208:'删除 208',learned208:'学习融合 208',drop_dynamic:'动态预算删除',learned_dynamic:'动态预算融合',dynamic:'动态预算融合'}
+const pct=n=>n.toFixed(2)+'%',signed=n=>(n>0?'+':'')+n.toFixed(2),ci=a=>'['+a.map(v=>v.toFixed(2)).join(', ')+']'
+const row=(id,items,active=false)=>{const tr=document.createElement('tr');if(active)tr.className='active';for(const text of items){const td=document.createElement('td');td.textContent=text;tr.append(td)}$(id).append(tr)}
+let mode,base,target,shown
+const main=S.video.paired['learned-drop']
+set('lead','在 128 段新视频的 470 道题上，学习融合比同选区删除改对 '+main.gain+' 题、改错 '+main.loss+' 题。'+(S.adopt?'达到预先设定的视频采用条件。':'本轮未达到预先设定的视频采用条件，保留原默认策略。'))
+function choose(id){
+ mode=id;names.legacy=id==='video'?'旧投影融合':'原图像融合'
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===id)))
+ const keys=Object.keys(S[id].paired).filter(k=>k!=='dynamic-expected')
+ $('tar').replaceChildren(...keys.map(k=>new Option(k.split('-').map(m=>names[m]).join(' 对比 '),k)))
+ $('tar').value='learned-drop'
+ set('heading',mode==='video'?'SmolVLM2 · 128 段视频，470 道三选一':'LLaVA · 48 张图像，96 道短答')
+ set('scope',mode==='video'?'同一预算内，每题的保留位置完全共享。全量为 512 格，动态方案另列实际平均值。':'直接使用视频训练的系数。第 4 层选择位置，第 16 层压缩。图像按整图分组计算。')
+ set('source',mode==='video'?'按视频等权':'按图像等权')
+ update()
+}
+function update(){
+ const s=S[mode],v=mode==='video',p=s.paired[$('tar').value]
+ ;[target,base]=$('tar').value.split('-')
+ set('left',names[base]);set('right',names[target])
+ set('before',pct(s.scores[base].pct));set('after',pct(s.scores[target].pct));set('diff',signed(p.pp))
+ set('note','共改变 '+p.changed+' 个答案，改对 '+p.gain+' 题，误改 '+p.loss+' 题。配对差值的 95% 区间为 '+ci(p.ci)+' 个百分点。')
+ $('methods').replaceChildren()
+ for(const m of Object.keys(names).filter(k=>Object.hasOwn(s.scores,k))){
+  const o=s.scores[m]
+  const n=m==='full'?(v?512:576):!v?s.mean_k.toFixed(2):m.endsWith('dynamic')?s.routing.mean_k.toFixed(2):Number(m.match(/\d+/)?.[0]||176)
+  row('methods',[names[m],n,o.correct+'/'+s.n,pct(o.pct),pct(o.macro_pct)],m===target)
+ }
+ $('filter').selectedIndex=0;filter()
+}
+function filter(){
+ const f=$('filter').selectedIndex
+ shown=D[mode].filter(a=>{const before=a.hit[base],after=a.hit[target],same=a.pred[base]===a.pred[target];return [true,!before&&after,before&&!after,!before&&!after&&!same,same][f]})
+ $('pick').replaceChildren(...shown.map((a,i)=>new Option('样本 '+a.source+'　题号 '+a.q,i)))
+ $('detail').hidden=$('pick').disabled=$('next').disabled=!shown.length
+ set('count','符合条件的题目共 '+shown.length+' 道');show()
+}
+function show(){
+ const a=shown[$('pick').selectedIndex];$('detail').replaceChildren();if(!a)return
+ function p(t){const e=document.createElement('p');e.textContent=t;$('detail').append(e)}
+ const v=mode==='video',answer=m=>(v?'ABC'[a.pred[m]]:'输出摘要 '+a.pred[m])+(a.hit[m]?'，正确':'，错误')
+ p('来源摘要 '+a.key+(v?'　参考选项 '+'ABC'[a.answer]:'　图像保留 '+a.budget+' 格'))
+ p(names[base]+'　'+answer(base));p(names[target]+'　'+answer(target))
+ p((v?'176 格时，':'')+a.gate[0]+' 个位置接收补充信息，平均融合强度 '+pct(a.gate[1]*100)+'。')
+ if(v)p('注意力熵 '+a.entropy.toFixed(4)+'，动态方案保留 '+a.budget+' 格。')
+}
+const c=S.video.coverage
+set('coverage','470 道视频题中，同选区删除、旧投影、固定强度和学习融合至少有一种答对的题目共 '+c.any_fixed+' 道。去掉学习融合后仍有 '+c.without_learned+' 道。全量答对而删除答错的 '+c.full_only_vs_drop+' 道题里，四种方法全部答错了 '+c.missed_by_all+' 道。')
+set('ceiling','要比删除提高 2 个百分点，至少要净增 '+c.min_gain_items+' 题。即使每次都选对现有方法，也只能多答对 '+c.recoverable+' 题。')
+const u=S.video.routing,e=S.video.paired['dynamic-expected']
+set('route','以训练集熵中位数 '+D.cut.toFixed(4)+' 为阈值，'+u.high+' 题使用 208 格，其余使用 144 格。平均每题保留 '+u.mean_k.toFixed(2)+' 格。')
+set('comparison','动态融合答对 '+S.video.scores.learned_dynamic.correct+' 题，同预算随机分配期望答对 '+u.random_expected_hits.toFixed(2)+' 题。差值为 '+signed(e.pp)+' 个百分点，95% 区间为 '+ci(e.ci)+'。')
+for(const id of ['full','drop','legacy','learned','dynamic']){
+ const n=S.speed.paired_change_pct[id+'-legacy']
+ row('times',[names[id],S.speed.ms[id].toFixed(2),n===undefined?'—':signed(n)+'%'],id==='learned')
+}
+set('checkpoint','从历史 MVBench 视频中取 256 段拟合 8 个系数，另取 64 段选训练轮次。第 '+D.chosen+' 轮的开发集损失最低。第 0 轮表示同一邻域内固定融合强度。')
+for(const x of D.training)row('curve',[x.epoch,x.development_loss.toFixed(5),x.correct],x.epoch===D.chosen)
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>choose(b.dataset.id))
+$('tar').onchange=update;$('filter').onchange=filter;$('pick').onchange=show
+$('next').onclick=()=>{$('pick').selectedIndex=($('pick').selectedIndex+1)%shown.length;show()}
+choose('video')
+</script></body></html>

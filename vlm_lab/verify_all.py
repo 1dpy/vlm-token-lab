@@ -39,7 +39,8 @@ def verify():
             ("23","bridge_results",None),
             ("24","semantic_results",None),
             ("25","state_results",None),
-            ("26","change_results",None)]
+            ("26","change_results",None),
+            ("27","r27_results",None)]
         for number,module,source in jobs:
             args=[sys.executable,"-m","vlm_lab."+module]
             if source:
