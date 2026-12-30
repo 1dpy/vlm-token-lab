@@ -12,7 +12,7 @@ const url=process.argv[2]||'http://127.0.0.1:8767/'
  p.setDefaultTimeout(180000)
  try {
   await p.goto(url+'#lab')
-  assert.match(await p.title(),/R29/)
+  assert.match(await p.title(),/R30/)
   const loaded=()=>p.waitForFunction(()=>document.querySelector('#filetag').textContent==='本机示例'&&!document.querySelector('#run').disabled)
   await loaded()
   await p.click('#video')

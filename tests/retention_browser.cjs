@@ -10,7 +10,7 @@ const url=process.argv[2]||"http://127.0.0.1:8767/"
  const ready=()=>page.waitForFunction(()=>!document.querySelector("#run").disabled)
  try{
   await page.goto(url+"#lab")
-  assert.match(await page.title(),/R29/)
+  assert.match(await page.title(),/R30/)
   await ready()
   await page.click("#video")
   await ready()
@@ -18,10 +18,11 @@ const url=process.argv[2]||"http://127.0.0.1:8767/"
   await page.check("#reuse")
   await page.check("#replay")
   const q="Where is this?\nA. A field\nB. A classroom\nC. A library"
-  async function run(mode,only=false){
+  async function run(mode,only=false,pair=""){
    await page.selectOption("#mode",mode)
    if(mode==="retain"||mode==="correct")await page.setChecked("#onlyBridge",only)
-   await page.fill("#q",q)
+   if(['correct','retain','drop176'].includes(mode))await page.selectOption("#pairMode",pair)
+   await page.fill("#q",pair?"Where is the main subject in the first frame?\nA. Left\nB. Center\nC. Right":q)
    const req=page.waitForResponse(r=>r.url()===url+"predict")
    await page.click("#run")
    const response=await req
@@ -35,7 +36,15 @@ const url=process.argv[2]||"http://127.0.0.1:8767/"
    assert.equal(out.mode,mode+(only?"_only":""))
    assert.equal(out.original===null,only)
    assert.equal(out.scores[1].length,3)
-   assert(!out.photos)
+   assert(!out.photos&&!out.contrast_photos)
+   if(pair){
+    assert.equal(out.contrast.action,pair)
+    assert.deepEqual(out.contrast.clock,[0,1,2,3,4,5,6,7])
+    assert.equal(out.contrast.kept.length,176)
+    assert.equal(out.contrast.changed,out.compressed!==out.contrast.compressed)
+    assert.equal(await page.locator('#pairView img').count(),2)
+    assert.match(await page.innerText('#pairView'),pair==='move'?/倒放/:/镜像/)
+   }else assert(!out.contrast)
    return out
   }
   const region=await run("retain")
@@ -63,10 +72,15 @@ const url=process.argv[2]||"http://127.0.0.1:8767/"
   const alt=await run("correct")
   assert.deepEqual(alt.kept,c.kept)
   assert.deepEqual(alt.scores,c.scores)
+  const mirror=await run('correct',false,'side')
+  await page.locator('#pairView').screenshot({path:'runs/r30-live.png'})
+  const back=await run('correct',true,'move')
+  assert.deepEqual(mirror.scores[1],back.scores[1])
+  assert.deepEqual(mirror.kept,back.kept)
   await page.setViewportSize({width:390,height:844})
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   assert.deepEqual(errors,[])
-  console.log("R29 live OK",c.revision,"original default, 3 controls, 128 regions, graph and eager parity, 176 positions, single path, mobile")
+  console.log("R30 live OK",c.revision,"mirror + reversal, export without media, 3 controls, graph and eager parity, 176 positions, mobile")
  }finally{
   await page.click("#clear",{timeout:4000}).catch(()=>{})
   await browser.close()

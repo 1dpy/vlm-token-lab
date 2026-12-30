@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>图像与视频问答 · 视觉标记压缩实验台 · VLM Token Lab R29 · __LAB_REVISION__</title>
+<title>图像与视频问答 · 视觉标记压缩实验台 · VLM Token Lab R30 · __LAB_REVISION__</title>
 <link rel="icon" href="data:,">
 <style>
 :root{--paper:#f4f6f8;--ink:#112d39;--muted:#586d78;--rule:#dce4e7;--green:#006c59;--tint:#e3f5ee;--dark:#0f2732}
@@ -147,11 +147,12 @@ details{padding:17px 22px}footer{font-size:12px;text-align:center}.guide b{color
 #votes .late b{background:#6255bf}
 @media(max-width:580px){#votes{gap:3px}#votes span{font-size:11px}#verifyBox{padding:12px}}
 @media(max-width:600px){#bridgeBox{grid-template-columns:1fr;padding:14px;gap:10px}#bridgeGrid{width:min(220px,94%);margin:0 auto}#film button small{font-size:11px;letter-spacing:-.04em}}
+#pairView{background:#f5f4ff;border:1px solid #dedbf9;border-radius:14px;padding:16px 18px;line-height:1.7;font-size:14px;margin:12px 0;overflow-wrap:anywhere}#pairView h3{margin:0 0 6px}#pairView p{margin:5px 0}#pairView img{max-width:45%;height:82px;object-fit:contain;background:#e8e6f7;border-radius:7px;margin:7px 6px 0 0}#pairView small{display:block;color:#575778}
 </style>
 </head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg"><symbol id="up" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5"/></symbol></svg>
-<header><div class="bar"><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#5341ce"/><path d="M7 8h10v9H7zM7 20h10v8H7zM20 20h9v8h-9z" fill="#f4fffc"/><path d="m20 8 9-2 2 9-9 2z" fill="#ffcb76"/></svg>VLM Token Lab<small>视觉语言模型实验室 · R29 · __LAB_REVISION__</small></div>
+<header><div class="bar"><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#5341ce"/><path d="M7 8h10v9H7zM7 20h10v8H7zM20 20h9v8h-9z" fill="#f4fffc"/><path d="m20 8 9-2 2 9-9 2z" fill="#ffcb76"/></svg>VLM Token Lab<small>视觉语言模型实验室 · R30 · __LAB_REVISION__</small></div>
 <nav id="workspace" aria-label="使用模式"><button id="chatTab" aria-pressed="false">自由对话</button><button id="labTab" aria-pressed="true">压缩实验</button></nav>
 <div class="cluster"><span class="pill">仅本机</span><button class="quiet" id="clear">清空并释放显存</button></div></div></header>
 <main>
@@ -210,6 +211,7 @@ details{padding:17px 22px}footer{font-size:12px;text-align:center}.guide b{color
 <textarea id="q" maxlength="400" placeholder="用英文提出一个简短问题" rows="3" spellcheck="false"></textarea>
 <div id="exampleQuestions"></div></div>
 <div class="control"><label for="mode">压缩方法</label><select id="mode"></select><small id="how"></small></div>
+<div class="control" id="pairRow" hidden><label for="pairMode">反事实配对 · R30</label><select id="pairMode"><option value="">关闭</option><option value="move">倒放八帧 · 比较净位移</option><option value="side">水平镜像 · 比较左右位置</option></select><small>使用三选一。两次提问完全相同，时间提示统一为 0 至 7。请先判断正确答案是否应改变。</small></div>
 <label class="check" id="onlyRow" hidden><input id="onlyBridge" type="checkbox" checked>只运行四帧编码，跳过全量对照</label>
 <div class="push"><label class="check"><input type="checkbox" id="reuse" checked>重复提问时复用当前素材的特征</label>
 <div id="graphControls" hidden style="margin-top:10px"><label class="check"><input type="checkbox" id="replay">视频选择题使用 CUDA 图重放</label>
@@ -238,7 +240,7 @@ details{padding:17px 22px}footer{font-size:12px;text-align:center}.guide b{color
 <div class="metric accent"><small id="algorithm"></small><b id="afterText"></b><small id="afterMs"></small></div>
 <div class="metric"><small>视觉标记保留量</small><b id="amount"></b><small id="rate"></small><div class="meter"><i id="fill"></i></div></div>
 </div>
-<div id="options" hidden></div>
+<div id="options" hidden></div><section id="pairView" hidden aria-live="polite"></section>
 <section id="verifyBox" hidden aria-label="跨帧证据融合">
  <strong id="verdict"></strong><p id="voteNote"></p>
  <div id="votes" aria-label="各时刻的基础权重"></div>
@@ -422,7 +424,7 @@ async function predict(){
  const poll=setInterval(async()=>{try{const r=await fetch('/progress',{headers});if(r.ok&&id===latest)stage=(await r.json()).stage}catch{}},950);
  try{
   const mode=$('mode').value+(!$('onlyRow').hidden&&$('onlyBridge').checked?'_only':'');
-  const res=await fetch('/predict',{method:'POST',body:blob,headers:{...headers,'X-Kind':kind,'X-Mode':mode,'X-Question':encodeURIComponent(question),'X-Reuse':$('reuse').checked?'1':'0','X-Replay':kind==='video'&&$('replay').checked?'1':'0'}});
+  const res=await fetch('/predict',{method:'POST',body:blob,headers:{...headers,'X-Kind':kind,'X-Mode':mode,'X-Question':encodeURIComponent(question),'X-Contrast':$('pairRow').hidden?'':$('pairMode').value,'X-Reuse':$('reuse').checked?'1':'0','X-Replay':kind==='video'&&$('replay').checked?'1':'0'}});
   const out=await res.json();if(!res.ok)throw Error(out.error||'请求未完成，请刷新页面。');
   out.wait_ms=Math.round(performance.now()-start);
   historyRows.unshift(out);historyRows=historyRows.slice(0,5);selectResult(0);
@@ -460,6 +462,17 @@ function selectResult(i){
   const line=document.createElement('p'),a=r.rescore;
   line.textContent='R28 原分与修正量　'+a.base.map((v,j)=>r.choices[j]+' '+v.toFixed(3)+(a.adjustments[j]>=0?' + ':' − ')+Math.abs(a.adjustments[j]).toFixed(3)).join('　')+'　门控系数 '+a.gate.toFixed(3);
   $('options').append(line)
+ }
+ const panel=$('pairView');panel.replaceChildren();panel.hidden=!r.contrast;
+ if(r.contrast){
+  const c=r.contrast,write=(tag,msg)=>{const e=document.createElement(tag);e.textContent=msg;panel.append(e)};
+  const which=c.action==='move'?'倒放':'镜像';
+  write('h3',which+'对照 · '+(c.changed?'压缩答案改变':'压缩答案未变'));
+  write('p','原片　'+display(r.compressed)+'　→　'+which+'　'+display(c.compressed));
+  if(c.original)write('p','全量模型　'+r.original+' → '+c.original);
+  write('p',which+'后得分　'+c.scores[1].map((z,j)=>r.choices[j]+' '+z.toFixed(3)).join('　'));
+  r.contrast_photos.forEach((src,j)=>{const img=new Image();img.src=src;img.alt=which+(j?'末帧':'首帧');panel.append(img)});
+  write('small','图为'+which+'后的首帧和末帧。两次独立作答，均使用统一时间提示。上方耗时和选区仅对应原片。没有人工标签，换答不代表答对。');
  }
  showEvidence(r);
  txt('beforeMs',r.compressed_only?'取消单独运行可对照':'首标记 '+r.full_ms.toFixed(1)+' ms');txt('afterMs',(r.semantic||r.guarded?'含核对 ':'首标记 ')+r.compact_ms.toFixed(1)+' ms');
@@ -702,7 +715,7 @@ $('normal').onclick=()=>{comparing=false;draw()};
 $('compareQ').onclick=()=>{comparing=!!reference;draw()};
 $('save').onclick=()=>{
  if(!chosen)return;
- const {photos,...data}=chosen;
+ const {photos,contrast_photos,...data}=chosen;
  const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
  const a=document.createElement('a');a.href=u;a.download='vlm-'+data.kind+'-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)
 };
@@ -717,6 +730,8 @@ for(const id of ['lines','shade','marks','guardMarks'])$(id).onchange=draw;
 $('q').oninput=meter;$('q').onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();predict()}};
 $('mode').onchange=()=>{
  const m=$('mode').value;
+ $('pairRow').hidden=kind!=='video'||!['correct','retain','drop176'].includes(m);
+ if($('pairRow').hidden)$('pairMode').value='';
  $('onlyRow').hidden=!['bridge','four','semantic','peak','balance','guarded','retain','correct'].includes(m);
  $('onlyRow').lastChild.textContent=['semantic','peak','balance','guarded'].includes(m)?'只运行核对方案，跳过八帧全量对照':'只运行四帧编码，跳过全量对照';
  if(m==='correct')$('onlyRow').lastChild.textContent='只运行候选重评分，跳过全量对照';

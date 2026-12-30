@@ -24,7 +24,17 @@ from .get_siglip import available as match_ready
 
 from .revision import REVISION
 
-VERSION = "vlm-token-lab-r29-"+REVISION
+VERSION = "vlm-token-lab-r30-"+REVISION
+
+
+def contrast_frames(frames,action):
+    if len(frames)!=8:
+        raise InvalidMedia("反事实配对仅适用于八帧视频。")
+    if action=="move":
+        return frames[::-1]
+    if action=="side":
+        return [ImageOps.mirror(im) for im in frames]
+    raise InvalidMedia("未知的配对方式。")
 
 
 def preview(image,kind):
@@ -229,10 +239,13 @@ class Studio:
             result["photos"] = [chat_preview(f) for f in frames]
         emit(dict(event="done",result=result))
 
-    def predict(self, data, kind, mode, question, reuse, replay=False):
+    def predict(self, data, kind, mode, question, reuse, replay=False,contrast=""):
         self.bank=self.matcher=None
         self.adaptive=None
         text,choices = validate(kind,mode,question)
+        if contrast and (kind!="video" or choices!="ABC" or contrast not in ("move","side")
+                         or mode.removesuffix("_only") not in ("correct","retain","drop176")):
+            raise InvalidMedia("配对演示请使用视频三选一和支持的压缩方法。")
         self.stage = "decode"
         digest = hashlib.sha256(data).hexdigest()
         hit = bool(reuse and kind == "video" and self.decoded and self.decoded[0] == digest)
@@ -251,7 +264,18 @@ class Studio:
         loaded = self.engine.switch(kind)
         self.stage = "predict"
         extra = {"replay":True} if replay and kind=="video" else {}
-        result = self.engine.predict(kind,frames,times,text,choices,mode,digest,reuse,**extra)
+        if contrast:
+            clock=list(range(8))
+            result=self.engine.predict(kind,frames,clock,text,choices,mode,digest,False,**extra)
+            changed=contrast_frames(frames,contrast)
+            alt=self.engine.predict(kind,changed,clock,text,choices,mode,digest+contrast,False,**extra)
+            result["contrast"]=dict(action=contrast,original=alt["original"],compressed=alt["compressed"],
+                                    scores=alt["scores"],kept=alt["kept"],clock=clock,
+                                    changed=alt["compressed"]!=result["compressed"])
+            result["contrast_photos"]=[chat_preview(changed[j],196) for j in (0,-1)]
+            result["times"]=times
+        else:
+            result = self.engine.predict(kind,frames,times,text,choices,mode,digest,reuse,**extra)
         self.stage = "render"
         if not hit:
             photos = [preview(f,kind) for f in frames]
@@ -425,8 +449,10 @@ def server(port=8766, app=None):
                     media, turn = unpack(data,meta_size,kind)
                     return self.send_chat(media,kind,turn)
                 question = unquote(self.headers.get("X-Question",""))
+                contrast=self.headers.get("X-Contrast","")
                 out = app.predict(data,kind,self.headers.get("X-Mode",""),question,
-                                  self.headers.get("X-Reuse")=="1",self.headers.get("X-Replay")=="1")
+                                  self.headers.get("X-Reuse")=="1",self.headers.get("X-Replay")=="1",
+                                  **({"contrast":contrast} if contrast else {}))
                 return self.respond(200,out)
             except InvalidMedia as e:
                 return self.respond(400,{"error":str(e)})

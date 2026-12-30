@@ -1,0 +1,98 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>R30 · 同题反事实配对</title>
+<style>
+:root{--ink:#193840;--paper:#f3f5f4;--teal:#006d62;--rust:#a54932;--light:#dde8e5}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1120px,94%);margin:30px auto}header{background:#153941;color:#fff;padding:30px;border-radius:18px}h1{font-size:clamp(23px,4vw,38px);margin:10px 0 4px;line-height:1.3}
+header small{color:#9bdccd;letter-spacing:.13em}h2{margin:0 0 10px;font-size:20px}p{margin:7px 0}small,footer{color:#526c70;font-size:14px}
+section{background:white;border:1px solid var(--light);padding:22px;margin:15px 0;border-radius:15px}#headline,.duo{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#headline{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:20px;font-size:14px;color:#b8deda}#headline b{color:white;display:block;font-size:25px;line-height:1.3}
+.controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0}button,select{color:inherit;background:#fff;border-radius:9px;border:1px solid #b9cecb;font:inherit;max-width:100%;padding:7px 10px}button{cursor:pointer}
+button.on,#next{background:var(--teal);color:#fff;border-color:var(--teal)}button:disabled{opacity:.45}
+table{width:100%;border-collapse:collapse}td,th{font-size:14px;text-align:right;padding:7px 4px;border-bottom:1px solid var(--light)}
+th:first-child,td:first-child{text-align:left}tr.on{background:#e4f5f0;font-weight:bold;color:var(--teal)}
+#pair{padding:16px;background:#f4f7f7;border-radius:10px}#pair p{overflow-wrap:anywhere}.ok{color:var(--teal)}.bad{color:var(--rust)}.scene{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:5px 0}
+img{max-width:100%;border-radius:4px}.stripe{height:14px;display:flex;border-radius:5px;overflow:hidden;margin:10px 0}.stripe i{display:block}.stripe i:nth-child(1){background:#00776a}.stripe i:nth-child(2){background:#79bfae}.stripe i:nth-child(3){background:#a5a7da}.stripe i:nth-child(4){background:#e3b299}
+footer{overflow-wrap:anywhere;padding:12px}#decision{font-weight:600;margin-top:15px}.wide{overflow-x:auto}
+@media(max-width:850px){.duo{grid-template-columns:1fr}#headline{grid-template-columns:repeat(2,1fr)}td,th{font-size:12px;padding:6px 2px}section,header{padding:15px}
+main{margin:12px auto}body,small{font-size:14px}#headline b{font-size:21px}}
+</style><main><header><small>VLM TOKEN LAB　/　R30　/　PERCEPTION TEST</small>
+<h1>同一个问题，画面变了，答案会变吗？</h1>
+<p>每对使用相同题干和三项选择，正确答案相反。只在两侧都答对时记为成功。</p>
+<div id="headline"></div></header>
+<section><h2>确认组</h2>
+<div class="controls" id="groups"><button data-g="controlled">两类变换</button><button data-g="move">倒放位移</button><button data-g="side">镜像位置</button><button data-g="natural">两段自然视频</button><button data-g="interior">远离边界</button></div>
+<p id="explain"></p>
+<div class="wide"><table><thead><tr><th>方法</th><th>单题正确率</th><th>两侧都对</th><th>双对率</th><th>95% 区间</th><th>换答</th></tr></thead><tbody id="methods"></tbody></table></div>
+<p id="decision"></p><small>以视频对为单位分层重抽 10,000 次。配对成功数与单题答对数的分母不同。自然组原片未经变换，场景和人物也可能变化。区间为样本重抽估计，零成功时的零宽区间不能解释为总体成功率为零。</small>
+</section>
+<section><h2>从分数到选择</h2><div class="controls"><label>方法 <select id="method"></select></label></div>
+<div class="duo"><div><p id="split"></p><div class="stripe" id="stripe"></div><div id="flips"></div></div>
+<div><p id="baseline"></p><p id="order"></p><p id="score"></p></div></div></section>
+<section><h2>逐对核查</h2><div class="controls">
+<select id="filter" aria-label="按对错"><option value="all">全部</option><option value="both">两侧都对</option><option value="first_only">仅第一侧对</option><option value="last_only">仅第二侧对</option><option value="neither">两侧都错</option><option value="flip">选项改变</option><option value="swapped">两侧答反</option></select>
+<select id="pick" aria-label="选择视频对"></select><button id="next">下一对</button><span id="count"></span></div>
+<div id="pair"></div><p id="privacy"></p>
+</section>
+<section class="duo"><div><h2>同机配对时间</h2><table><thead><tr><th>方法</th><th>后段格数</th><th>中位 ms</th><th>相对 R28</th></tr></thead><tbody id="speed"></tbody></table></div>
+<div><h2>怎样使用这份报告</h2><p>先看双对数，再看“答反”与“只对一侧”。固定选择同一答案最多答对半数单题，无法双对。独立均匀猜测的双对率期望为 11.11%。</p>
+<small>计时取每组前六对，含视觉编码，排除加载、解码与首次建图。每侧独立作答，预热后三轮取中位数，按对平均再取跨对中位数。</small></div></section>
+<footer>R30　·　__REVISION__　·　模型与 R29 参数冻结，开发组 36 对单独保留。时间提示统一为 0 至 7，运动片段由标注端点确定。</footer></main>
+<script>
+const data=/*DATA*/null,S=data.summary,$=k=>document.getElementById(k)
+const names={full:'全量',drop:'原删除',retain:'R28 区域复用',correct:'R29 重评分',kept:'去掉删区统计',subtract:'扣除文字修正'}
+const label=['倒放位移','镜像位置','自然视频'],topic=['场所','门','纸张','箱子','字母数量','电器']
+const pct=x=>x==null?'无分母':x.toFixed(2)+'%',interval=z=>'['+z.map(x=>x.toFixed(2)).join(', ')+']'
+const best=x=>x.indexOf(Math.max(...x)),abc=i=>'ABC'[i],values=Object.keys(S.speed)
+const desc={move:'固定镜头中的同一物体，倒放八帧会反转起止横向位移。',side:'水平翻转整个画面，首帧目标从一侧移到另一侧。',natural:'题干和选项来自数据集，两个不同来源的标注答案相反。这组用来观察跨场景表现。',controlled:'同一原片的两个版本。倒放改变净位移，镜像改变首帧位置。',interior:'边界敏感性分析。目标框四边离边界至少 1%，排除修正过终点的配对。'}
+let g='controlled',pool=[],matches=[]
+$('method').replaceChildren(...values.map(k=>new Option(names[k],k)))
+$('method').value='correct'
+$('speed').innerHTML=values.map(k=>'<tr><td>'+names[k]+'</td><td>'+(k==='full'?512:176)+'</td><td>'+S.speed[k].ms.toFixed(2)+'</td><td>'+pct(S.speed[k].retain.pct)+'</td></tr>').join('')
+$('privacy').textContent=data.pairs[0].images?'本机含原始画面和问题，仅供本地研究核对，请勿公开转发。':'当前为数值版。实际画面、问题正文和训练参数留在本机。'
+function render(){
+ const t=S.confirm[g],k=$('method').value,m=t.stats[k],n=t.n,delta=t.paired['correct-retain'].both
+ pool=data.pairs.filter(p=>g==='controlled'?p.group!==2:g==='interior'?p.group!==2&&p.inside:p.group===['move','side','natural'].indexOf(g))
+ $('headline').innerHTML=[['视频对',n],['题目数',n*2],['R28 双对',t.stats.retain.both+' / '+n],['R29 双对',t.stats.correct.both+' / '+n]].map(([a,b])=>'<div>'+a+'<b>'+b+'</b></div>').join('')
+ document.querySelectorAll('#groups button').forEach(b=>b.classList.toggle('on',b.dataset.g===g))
+ $('explain').textContent=desc[g]+(g==='natural'?' 六种题干均在 R29 确认组出现过。':' 完整题干对 R29 是新的，两类选项重复使用。')
+ $('methods').innerHTML=values.map(v=>{const z=t.stats[v];return '<tr class="'+(k===v?'on':'')+'"><td>'+names[v]+'</td><td>'+pct(z.acc_pct)+'</td><td>'+z.both+'</td><td>'+pct(z.both_pct)+'</td><td>'+interval(z.both_ci)+'</td><td>'+z.flip+'</td></tr>'}).join('')
+ $('decision').textContent='R29 减 R28 的双对率差为 '+delta.pp.toFixed(2)+' 个百分点，配对区间 '+interval(delta.ci)+'。零次成功时重抽区间退化为零，不能据此确定总体成功率。'
+ $('split').textContent='两侧都对 '+m.both+'　仅第一侧对 '+m.first_only+'　仅第二侧对 '+m.last_only+'　都错 '+m.neither
+ $('stripe').innerHTML=[m.both,m.first_only,m.last_only,m.neither].map(x=>'<i style="width:'+100*x/n+'%"></i>').join('')
+ $('flips').textContent='共 '+m.flip+' 对改变了答案，其中 '+m.swapped+' 对恰好把两边答反。第一侧答对 '+m.first+' 对，在这些配对里正确翻转的比例为 '+pct(m.conditional_pct)+'。'
+ $('baseline').textContent='真实画面答对 '+m.hits+' 题，替换成灰图答对 '+m.gray_hits+' 题，灰图双对数为 0。'
+ $('order').textContent='三种选项顺序下双对数为 '+m.orders.join('、')+'。每种顺序都双对的有 '+m.all_orders+' 对。'
+ const score=data.diagnostic[g]?.scores[k]
+ $('score').textContent=score?'两侧共 '+2*n+' 次作答，有 '+score.gray_agree+' 次与灰图选择一致。':''
+ filter()
+}
+function filter(){
+ const k=$('method').value,f=$('filter').value
+ matches=pool.filter(p=>{const [x,y]=p.sides.map(a=>best(a[0][k])),[a,b]=p.labels
+ return ({all:true,both:x===a&&y===b,first_only:x===a&&y!==b,last_only:x!==a&&y===b,neither:x!==a&&y!==b,flip:x!==y,swapped:x===b&&y===a})[f]})
+ $('pick').replaceChildren(...matches.map((p,i)=>new Option(label[p.group]+' · '+p.index,i)))
+ $('next').disabled=matches.length<2;$('count').textContent='共 '+matches.length+' 对';show()
+}
+function show(){
+ const p=matches[Number($('pick').value)],k=$('method').value,box=$('pair')
+ box.replaceChildren()
+ function add(s,tag='p',target=box){const z=document.createElement(tag);z.textContent=s;target.append(z);return z}
+ if(!p){add('该条件下没有配对。');return}
+ add(label[p.group]+'　'+(p.group===2?topic[p.topic]:'标注中心横坐标　'+p.centers.map(x=>x.toFixed(3)).join(' → '))+'　·　灰图选 '+abc(best(p.gray[k])),'b')
+ if(p.question){add(p.question);add(p.options.map((v,i)=>abc(i)+'. '+v).join('　'))}
+ const cards=add('','div');cards.className='duo'
+ p.sides.forEach((orders,i)=>{
+  const target=add('','div',cards),a=orders[0][k],j=best(a),y=p.labels[i],head=i===0?'第一侧':p.group===2?'第二侧':p.group===0?'倒放后':'镜像后'
+  add(head+'　参考 '+abc(y)+'　选择 '+abc(j)+'　'+(j===y?'答对':'答错'),'b',target).className=j===y?'ok':'bad'
+  if(p.images){const view=add('','div',target);view.className='scene';p.images[i].forEach((src,t)=>{const z=new Image();z.src=src;z.alt=head+'第'+(t+1)+'帧';view.append(z)})}
+  add(a.map((s,l)=>abc(l)+' '+s.toFixed(3)).join('　'),'p',target)
+  add('三轮还原到原选项　'+orders.map((z,t)=>abc((best(z[k])+t)%3)).join(' → '),'small',target)
+ })
+ add('R28 与 R29 使用同一选区。该对两侧的保留位置集合'+(p.changed?'不同。':'相同。'),'small')
+}
+document.querySelectorAll('#groups button').forEach(b=>b.onclick=()=>{g=b.dataset.g;render()})
+$('method').onchange=render;$('filter').onchange=filter;$('pick').onchange=show
+$('next').onclick=()=>{$('pick').selectedIndex=($('pick').selectedIndex+1)%matches.length;show()}
+render()
+</script></html>
