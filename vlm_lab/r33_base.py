@@ -57,8 +57,21 @@ def prompt(m,visual,stem):
 
 def full(m,visual,stem):
     x,pos,_,_=prompt(m,visual,stem)
-    h=m.lm(inputs_embeds=x,position_ids=pos,use_cache=False).last_hidden_state
+    # This is one sequence. The temporal component of 3D positions repeats
+    # over the image and is not a packed-sequence boundary indicator.
+    mask=torch.ones(x.shape[:2],device=x.device,dtype=torch.long)
+    h=m.lm(inputs_embeds=x,attention_mask=mask,position_ids=pos,use_cache=False).last_hidden_state
     return answer(m.proc.tokenizer,m.net.lm_head(h[:,-1:])[0,0])
+
+
+def native(m,im,stem):
+    content=[dict(type='image'),dict(type='text',text=stem+END)]
+    text=m.proc.apply_chat_template([dict(role='user',content=content)],tokenize=False,add_generation_prompt=True)
+    padded=ImageOps.pad(im,(448,448),color=(128,128,128))
+    inputs=m.proc(text=[text],images=[padded],return_tensors='pt').to('cuda')
+    check(inputs.image_grid_thw.tolist()==[[1,32,32]],'Native image size')
+    z=m.net(**inputs,use_cache=False,logits_to_keep=1).logits[0,-1]
+    return answer(m.proc.tokenizer,z)
 
 
 def plan(phase):
@@ -96,17 +109,25 @@ def execute(phase,mode,model,tag):
     rows=read(phase)
     results=[]
     for i,r in enumerate(rows):
-        p=OUT/phase/mode/(str(i)+'.json')
+        p=OUT/phase/('visible_'+mode)/(str(i)+'.json')
         if p.exists():
             rec=load(p)
             check(rec['tag']==tag,'Stale model')
         else:
             stem=r['question']
-            if mode=='smol':
+            if mode=='smol' and phase=='dev' and (PUBLIC/'mask_audit.json').exists():
+                audit=load(PUBLIC/'mask_audit.json')
+                check(audit['dev_base']['inputs']==fingerprint(PUBLIC/'dev_inputs.json'),'Old dev sources')
+                rec=dict(smol=audit['dev_smol'][i]['smol'])
+            elif mode=='smol':
                 rec=dict(smol=[small(model,open_image(im),stem) for im in r['images']])
             else:
                 rec=dict(full=[full(model,encode(model,open_image(im)),stem) for im in r['images']],
                          gray=full(model,encode(model,Image.new('RGB',(448,448),(128,128,128))),stem))
+                if i<2:
+                    for im,score in zip(r['images'],rec['full'],strict=True):
+                        check(score==native(model,open_image(im),stem),'Native Qwen score mismatch')
+                    rec['native']=True
             rec['tag']=tag
             lock(p,rec)
         results.append(rec)
@@ -114,6 +135,7 @@ def execute(phase,mode,model,tag):
             print(phase,mode,i+1,len(rows),flush=True)
     lock(PUBLIC/(phase+'_'+mode+'.json'),results)
     if mode=='qwen' and phase=='dev':
+        check(any(x['full'][0]!=x['full'][1] for x in results),'No visual response')
         decision=gate(results,rows)
         lock(PUBLIC/'gate.json',decision)
         print('Development',decision,flush=True)
