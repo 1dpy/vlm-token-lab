@@ -1,0 +1,80 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>推理加速 · R34</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f6;color:#112f41;font:16px/1.62 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(94%,1080px);margin:32px auto 52px}header,section{border-radius:17px;padding:25px 30px;margin-bottom:16px}
+header{background:#112f41;color:white;display:flex;align-items:center;justify-content:space-between;gap:20px}
+h1,h2,h3,p{margin:.25em 0}h1{font-size:clamp(23px,3vw,34px);line-height:1.36}h2{font-size:21px}h3{font-size:16px}
+header small{font-weight:700;letter-spacing:.1em;color:#9ae8cc}header b{display:block;font-size:36px;color:#c8f6e0}
+header>div+div{white-space:nowrap}section{border:1px solid #dbe3e7;background:#fff}.note,footer{font-size:14px;color:#496277;overflow-wrap:anywhere}
+.bar{display:grid;grid-template-columns:125px 1fr 102px;gap:12px;align-items:center;margin:12px 0}.bar b{text-align:right}
+.track{overflow:hidden;background:#ecf0f3;border-radius:5px}.track span{height:18px;display:block;background:#8da2b3;border-radius:5px}
+.bar:nth-child(3) span{background:#2c536c}.bar:nth-child(4) span{background:#078575}
+.line,.choices{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.line{justify-content:space-between}
+button,select{cursor:pointer;font:inherit;color:inherit;border:1px solid #c4d2db;border-radius:9px;background:white;max-width:100%;padding:7px 12px}
+button:disabled{opacity:.6}#claim{color:#03675a;font-weight:650;margin:16px 0 4px}.wrap{overflow:auto}
+table{border-collapse:collapse;min-width:100%;margin:10px 0 18px;white-space:nowrap}td,th{text-align:right;padding:7px 10px;border-bottom:1px solid #dbe3e7}
+th{color:#496277;font-size:14px}th:first-child,td:first-child{text-align:left}tr:last-child td{background:#e3f6ef;color:#025648}
+#liveGrid{width:100%;border-radius:12px}.badge{font-size:14px;font-weight:600;background:#e0f3ed;color:#035847;padding:6px 11px;border-radius:8px}
+@media(max-width:760px){main{margin-top:14px}header{display:block}section,header{padding:15px}header b{font-size:26px;display:inline;margin-right:8px}
+header>div+div{margin-top:15px}.bar{grid-template-columns:90px 1fr 78px;gap:5px;font-size:13px}h2{font-size:19px}button,select,td,th{font-size:14px;padding:6px}body{font-size:15px}}
+</style><main>
+<header><div><small>VLM TOKEN LAB　/　R34</small><h1>压缩后，回答一张图能快多少？</h1>
+<p>同一台 RTX 4060 Laptop，千问 3B，后 32 层从 256 格压缩到 32 格。</p></div>
+<div><b id="saved"></b>相对优化全量节时</div></header>
+<!--FORM-->
+<section><div class="line"><h2>四条路径，独立计时</h2><span class="badge">48 张图片 · 576 次推理</span></div>
+<p class="note">含预处理、视觉编码、问题处理、语言计算和读出，排除加载、文件解码与首次建图。</p>
+<div id="bars"></div><p id="claim"></p><p class="note" id="limits"></p></section>
+<section><div class="line"><h2>逐图查看原始耗时</h2><div class="choices">
+<button id="prev">上一张</button><select id="sample" aria-label="图片编号"></select><button id="next">下一张</button></div></div>
+<div class="wrap"><table><thead><tr><th>方法</th><th>第一轮</th><th>第二轮</th><th>第三轮</th><th>中位数 / ms</th></tr></thead><tbody id="raw"></tbody></table></div>
+<p id="detail"></p><p class="note">每张图片均从头编码。条形图按图取三轮中位数，再汇总图间中位数。节时比例先逐图计算，再取中位数。</p>
+<p id="tail" class="note"></p></section>
+<section><h2>加速前后，答案是否改变？</h2><p id="scope"></p>
+<div class="wrap"><table><thead><tr><th>方法</th><th>答对 / 192</th><th>整对全对 / 96</th><th>正确率</th></tr></thead><tbody id="acc"></tbody></table></div>
+<p class="note" id="audit"></p></section>
+<section><h2>原路径的时间花在哪里？</h2><p class="note">先在开发组 12 张图片上记录原始调用的时间线。各段中位数不能直接相加还原整次中位数。</p>
+<div class="wrap"><table><thead><tr><th>阶段</th><th>原全量 / ms</th><th>原融合 / ms</th></tr></thead><tbody id="profile"></tbody></table></div>
+<p id="cold"></p><p class="note">短问题按固定长度执行，右侧空位不参与有效文本的判断。每次重新计算题干响应和图像特征。超长输入沿用原语言路径。</p></section>
+<footer>原始来源为 GQA 验证分区的英文是非题。两侧是答案相反的不同真实场景。R33 的 192 对仅用于检查原有行为。<br>版本　__SHA__</footer></main>
+<script>
+const [study,times]=/*STUDY*/null
+const $=id=>document.getElementById(id),put=(id,s)=>$(id).textContent=s,fmt=x=>x.toFixed(2)
+const keys=['full','short','fast_full','fast_short'],labels=['原全量','原选择性融合','优化全量','优化选择性融合']
+const med=arr=>[...arr].sort((x,y)=>x-y)[1]
+const {speed,regression,fresh}=study,d=speed.delta['fast_short-fast_full']
+put('saved',fmt(d.pct)+'%')
+const max=Math.max(...Object.values(speed.ms))
+for(const [i,k] of keys.entries()){
+ const line=document.createElement('div');line.className='bar'
+ const name=document.createElement('div'),track=document.createElement('div'),bar=document.createElement('span'),v=document.createElement('b')
+ name.textContent=labels[i];track.className='track';bar.style.width=(100*speed.ms[k]/max)+'%';track.append(bar)
+ v.textContent=fmt(speed.ms[k])+' ms';line.append(name,track,v);$('bars').append(line)
+}
+put('claim','优化融合在 '+d.wins+' / 48 张图片上更快。按整对重抽的节时比例 95% 区间为 ['+d.ci.map(x=>fmt(x)+'%').join(', ')+']。')
+put('limits',study.adopt?'通过采用条件，在已验证环境的英文图片是非题中启用。':'未达到采用条件，保留原推理路径。')
+function row(target,values){
+ const line=document.createElement('tr')
+ for(const a of values){const c=document.createElement('td');c.textContent=a;line.append(c)}
+ $(target).append(line)
+}
+times.forEach((_,j)=>$('sample').add(new Option('第 '+(1+Math.floor(j/2))+' 对 · '+(j%2?'右':'左')+'图',j)))
+function draw(){
+ const a=times[$('sample').selectedIndex]
+ $('raw').replaceChildren()
+ keys.forEach((k,i)=>row('raw',[labels[i],...a[k].map(fmt),fmt(med(a[k]))]))
+ const ms=med(a.fast_full)-med(a.fast_short)
+ put('detail','与优化全量相比，本图的选择性融合'+(ms>=0?'节省 ':'增加 ')+fmt(Math.abs(ms))+' ms。')
+}
+$('sample').onchange=draw
+for(const [k,offset] of [['prev',-1],['next',1]])$(k).onclick=()=>{$('sample').selectedIndex=($('sample').selectedIndex+offset+48)%48;draw()}
+draw()
+put('scope','96 对新图片，属性、物体和关系问题分别有 '+study.groups.join('、')+' 对。')
+put('tail','计时中出现成段延迟升高，所有记录都已保留。按图中位数统计，优化全量与融合的第 90 百分位耗时分别为 '+fmt(speed.p90.fast_full)+' 和 '+fmt(speed.p90.fast_short)+' ms。')
+keys.forEach((k,i)=>{const a=(i<2?study.original:study.scores).stats[i%2?'drop':'full'];row('acc',[labels[i],a.hits,a.both,fmt(100*a.hits/192)+'%'])})
+put('audit','全量和融合分别与原实现核对。新组通过 '+fresh.matched.join('、')+' 张，旧组通过 '+regression.matched.join('、')+' 张。融合还要求保留位置和融合计数一致。')
+const stages=['像素预处理和传输','视觉编码','问题输入','前 4 层','层间操作与选区融合','后 32 层','答案读出','整次耗时']
+;['pixels','vision','prompt','early','route','late','readout','ms'].forEach((n,i)=>row('profile',[stages[i],fmt(study.profile.full[n]),fmt(study.profile.selective[n])]))
+put('cold','四个计算图的首次构建共 '+fmt(Object.values(study.build).reduce((a,b)=>a+b,0)/1000)+' 秒，实验进程峰值已分配张量显存 '+fmt(study.peak/2**30)+' GiB。')
+</script></html>

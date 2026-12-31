@@ -11,24 +11,26 @@
 <input id="livePic" type="file" accept="image/jpeg,image/png,image/webp" required aria-label="本机图片">
 <input id="liveQ" type="text" placeholder="Is there a person in the picture?" maxlength="300" required aria-label="英文是非题">
 <button id="liveRun">运行选择性融合</button></div>
-<label><input type="checkbox" id="liveCompare"> 同时对比直接删除和全量</label>
+<!--REPLAY--><label><input type="checkbox" id="liveCompare"> 同时对比直接删除和全量</label>
 </form>
 <div role="status" id="liveOut"></div>
+<p class="note" id="liveTime"></p>
 <canvas width="448" height="448" id="liveGrid" style="display:none"></canvas>
 </section>
 <script>
 (()=>{
  const id=k=>document.getElementById('live'+k),form=id('Form'),out=id('Out'),cv=id('Grid')
- form.oninput=()=>{cv.style.display='none';out.textContent=''}
+ form.oninput=()=>{cv.style.display='none';out.textContent='';id('Time').textContent=''}
  form.onsubmit=async e=>{
   e.preventDefault()
   const file=id('Pic').files[0],q=id('Q').value.trim()
   if(!file||!q)return
   cv.style.display='none'
   out.textContent='正在本机推理，首次加载需要稍等…'
+  id('Time').textContent=''
   for(const el of form.elements)el.disabled=true
   try{
-   const res=await fetch('/evidence',{method:'POST',headers:{'X-Lab':/*TOKEN*/null,'X-Question':encodeURIComponent(q),'X-Kind':'image','X-Compare':id('Compare').checked?'1':'0'},body:file})
+   const res=await fetch('/evidence',{method:'POST',headers:{'X-Lab':/*TOKEN*/null,'X-Question':encodeURIComponent(q),'X-Kind':'image','X-Replay':id('Replay')?.checked?'1':'0','X-Compare':id('Compare').checked?'1':'0'},body:file})
    const data=await res.json()
    if(!res.ok)throw Error(data.error||'请刷新重试。')
    const m=data.methods,a=m.selective
@@ -40,6 +42,10 @@
    ctx.strokeStyle='#ffe266';ctx.lineWidth=2
    for(const j of a.idx)ctx.strokeRect(j%16*28+1,Math.floor(j/16)*28+1,26,26)
    out.textContent='选择性融合　'+label('selective')+(m.drop?'　·　直接删除　'+label('drop')+'　·　全量　'+label('full'):'')+'。黄色框为保留位置。'+a.counts[0]+' 个删区格向 '+a.counts[1]+' 格补充信息。'
+   if(id('Replay')){
+    const notes=Object.entries(data.timing).map(([k,t])=>(k==='full'?'全量':'选择性融合')+' '+t.ms.toFixed(2)+' ms'+(t.built?'（含首次建图）':'')+(t.fallback?'（长问题使用原语言路径）':''))
+    id('Time').textContent=data.replay?notes.join('　·　')+'。本次单次耗时不含权重加载，正式比较见下表。':id('Replay').checked?'本机配置与验证环境不同，使用原始推理。':'已使用原始推理。'
+   }
    cv.style.display='block'
   }catch(err){out.textContent=err.message}finally{for(const el of form.elements)el.disabled=false}
  }

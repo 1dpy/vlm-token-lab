@@ -325,6 +325,7 @@ class Engine:
     def __init__(self):
         self.runner = None
         self.fast = None
+        self.image_replay = None
         self.active = None
         self.memo = {}
         self.last = None
@@ -333,6 +334,7 @@ class Engine:
         self.memo.clear()
         self.last = None
         if unload:
+            self.image_replay = None
             if self.fast is not None:
                 self.fast.close()
                 self.fast = None

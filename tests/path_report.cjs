@@ -27,7 +27,7 @@ const {chromium}=require('playwright'),path=require('node:path'),assert=require(
  await p.selectOption('#group','people')
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),390)
  await p.goto((process.argv[3]||'http://127.0.0.1:8767/')+'#chat')
- assert.match(await p.title(),/R33/)
+ assert.match(await p.title(),/R34/)
  await p.waitForFunction(()=>document.querySelector('#filetag').textContent==='本机示例')
  await p.click('#video')
  await p.waitForFunction(()=>document.querySelector('#filetag').textContent==='本机示例')
