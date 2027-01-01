@@ -24,7 +24,7 @@ from .get_siglip import available as match_ready
 
 from .revision import REVISION
 
-VERSION = "vlm-token-lab-r35-"+REVISION
+VERSION = "vlm-token-lab-r36-"+REVISION
 
 
 def contrast_frames(frames,action):
@@ -357,6 +357,9 @@ def server(port=8766, app=None):
                 return self.respond(200,render(token=app.token).encode('utf8'),"text/html; charset=utf-8")
             if self.path=="/r35":
                 from .r35_report import render
+                return self.respond(200,render().encode('utf8'),"text/html; charset=utf-8")
+            if self.path=="/r36":
+                from .r36_report import render
                 return self.respond(200,render().encode('utf8'),"text/html; charset=utf-8")
             if self.path=="/version":
                 return self.respond(200,{"studio":VERSION})
