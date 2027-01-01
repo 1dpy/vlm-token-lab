@@ -1,0 +1,653 @@
+{
+  "gallery": {
+    "size": 148,
+    "excluded": {
+      "id": 4,
+      "sha": 0,
+      "near": 0
+    },
+    "fingerprint": "86402ec8a9b08fc6d4e35c5e526ed8e40062080ad3aeb0953dfbf84cb9db872b"
+  },
+  "cases": [
+    {
+      "q": "有人拿着白色冲浪板从海里走过来，沙滩上有倒影",
+      "target": "2338738.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "自行车店外密密麻麻停着好多辆车",
+      "target": "712953.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "长颈鹿的头从红色电话亭上方伸出来",
+      "target": "2379114.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "穿粉红色滑雪服的小孩旁边有一个穿黑衣的大人",
+      "target": "2327250.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "广场后面有一座带钟的建筑，正面有五个拱门",
+      "target": "1159303.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "两个人坐在长桌两边用笔记本电脑",
+      "target": "2389091.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "路边有积雪，晚上有个人骑着自行车在路口等灯",
+      "target": "713596.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "黑白照片里戴白帽的人站在一匹套着缰绳的马旁",
+      "target": "2403572.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "路边一块带红色字母U的牌子，远处是雪山",
+      "target": "2333723.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "一只小蜂鸟悬停在红色喂食器旁",
+      "target": "2349115.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "从上往下看，几辆卡车并排停在树旁",
+      "target": "2354182.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "从树叶间仰望一座高高的钟楼",
+      "target": "2354146.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "灰白色消防栓后面有人穿橙色上衣走过",
+      "target": "2378230.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "戴蓝头盔的棒球手握着球棒的近照",
+      "target": "2345497.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "穿蓝色短袖的男孩坐在户外，脚下放着滑板",
+      "target": "2353069.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "绿树下有个红色八角形的停车标志",
+      "target": "2386817.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "一个老人坐在厨房前的白色沙发椅上",
+      "target": "2369640.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "穿牛仔裤打白领带的人，两条胳膊上有纹身",
+      "target": "2380229.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "红色公交车停在路边，右边是一排白色建筑",
+      "target": "2385133.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "戴着斗笠的人骑车经过一辆白色大巴",
+      "target": "2337353.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "昏暗的房间里有个亮着的小屏幕，后面墙上有个黑色菱形图案",
+      "target": "2360703.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "一头黑色大象卷起鼻子，有人在给它冲水",
+      "target": "2327900.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "有人站在一排小旗子旁，头顶有几只鸟飞过",
+      "target": "2318191.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "穿橙色上衣的男人在树林里端着白色盘子",
+      "target": "2376612.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "蓝色公交车正对着镜头，车门边站着穿反光衣的人",
+      "target": "2413403.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "小男孩戴眼镜穿深蓝外套，手里拿着水果",
+      "target": "2348517.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "几个人围着街边餐车买吃的，台面上摆着一排调料瓶",
+      "target": "2399798.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "穿浅蓝色上衣的男人坐在船头打电话，旁边有绳子",
+      "target": "2409147.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "街道上方挂着绿色第六大道路牌和禁止左转标志",
+      "target": "2351735.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "旧车厢内部有弧形车顶，右边的桌子放着几瓶饮料",
+      "target": "2380179.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "蓝天下一根公交站牌顶上有个红色字母D",
+      "target": "2353266.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "一个人隔着栏杆给斑马拍照",
+      "target": "2385184.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "四个人站在铺绿色桌布的桌旁聊天",
+      "target": "2323628.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "铁栅栏的入口上方有道黑色拱门",
+      "target": "4208.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "扎着头发的女士在聚会上拿着东西笑",
+      "target": "2376818.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "洗手间的墙上贴满涂鸦，右边是洗手台",
+      "target": "2399388.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "小女孩穿着粉色花纹短袖，手里拿着白色游戏手柄",
+      "target": "2364265.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "空旷的停车场里停着一辆浅色的方形越野车",
+      "target": "2381611.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "有人背对镜头骑车行驶在两侧停满汽车的街上",
+      "target": "2372693.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "烤盘里铺着胡萝卜西兰花和切开的土豆",
+      "target": "2353078.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "客厅有印花沙发和老式电视，门框上有雕花",
+      "target": "2333840.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "圆形花盆的边缘有只小蜥蜴，周围是绿叶",
+      "target": "2410441.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "一束粉色和白色的花放在木桌中央",
+      "target": "2364859.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "蓝色盘子上有肉、胡萝卜和土豆块",
+      "target": "2317322.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "白色的床上放着两个黄灰色的花纹枕头",
+      "target": "2362986.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "暗粉色的厨房里灶台和橱柜在右手边",
+      "target": "2406689.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "穿黑衣的女人笑着拿着食物和白纸，身后是红色的门",
+      "target": "2329855.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "好几个人骑着马在城市街道上列队经过",
+      "target": "2345374.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "从后面拍的棒球运动员穿黑色七号球衣挥棒",
+      "target": "2395254.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "客厅里有一整面落地窗，旁边是壁炉",
+      "target": "2328788.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "有人在两岸长满树的河里冲浪",
+      "target": "2340292.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "浴室的左边是大镜子，右边是浴缸和一扇小窗",
+      "target": "2329677.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "戴黑帽穿白色短袖的人在街头跳起玩滑板",
+      "target": "2345858.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "阴沉的天空下，远处的雪地上孤零零有一个人",
+      "target": "2416730.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "街道旁的树挂满冰雪，前面有蓝色的人行横道标志",
+      "target": "2362149.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "红黑色的小火车停在铁轨上，车身写着SP",
+      "target": "2324683.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "公园草地上有人弯腰用一只脚站着，身后有一排棕榈树",
+      "target": "2331367.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "黑白照片里一大堆电脑键盘和鼠标堆在一起",
+      "target": "2368941.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "两只长颈鹿在大遮阳伞旁边吃东西",
+      "target": "2407635.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "雨后的傍晚街上有人打着伞，右边停着蓝色汽车",
+      "target": "2381307.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "有人坐着马车穿过城市里的斑马线",
+      "target": "2393961.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "白色卫生间里有马桶，地砖是黑白相间的",
+      "target": "2352030.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "一个滑板手光着上身戴着护膝，在浅蓝色滑板池里摔倒",
+      "target": "2408800.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "双层公交车停在公园围栏后，前面是一棵落光叶子的大树",
+      "target": "2324726.jpg",
+      "group": "positive"
+    },
+    {
+      "q": "蓝底白字的两块路牌交叉在树下",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "三头大象肩并肩站在铁丝网后面",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "红色地铁列车从两面水泥高墙之间开过",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "穿黄裙子的小女孩在用奶瓶喂小象",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "两个人在餐馆吃饭，桌子上有个白色生日蛋糕",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "一整排黑色橱柜的厨房，冰箱上摆满了花盆",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "草地网球场上穿大红色球衣的男选手正在发球",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "黑白照片里两个人坐在同一张公园长椅上",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "池塘边的绿色草坪上有张鲜红色长椅",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "橙色跑车停在室内的展示台上",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "路边放着一个红色的英国邮筒，旁边有人坐着",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "一群人在帐篷里聚会，头顶挂着红灯笼",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "一辆蓝色皮卡上载着一辆摩托车",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "办公室的一排显示器前坐着戴耳机的程序员",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "穿黄色衣服的男孩站在梯子上摘苹果",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "一架通体粉红色的客机停在跑道上",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "公交总站停着三辆绿色双层公交车",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "两个小孩在雾蒙蒙的雪坡上堆雪人",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "两个人在海滩上并排骑着白马",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "橘猫趴在浴缸边，长尾巴垂下来",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "棒球比赛中捕手穿着亮黄色的护具",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "一群骑摩托车的人一起穿过隧道",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "玻璃碗里装着一颗颗绿色葡萄，边上有把勺子",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "骑越野摩托的人正在穿过一条小溪",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "海滩上整整一排黄色遮阳伞",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "两艘小帆船停在码头旁边，两面红色的帆都展开着",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "白碗里装着草莓和切成片的猕猴桃",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "绿色火车停在站台旁，车门前站着白衣新娘",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "两只长颈鹿和一头大象站在同一棵树下",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "两个穿着红色队服的男生一起玩体感游戏",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "棒球比赛的击球手身后是一排空的黄色看台",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "戴着头巾的女人在公交站牌旁推着婴儿车",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "花园里一排蓝色的塑料马桶",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "无障碍卫生间里有一辆红色轮椅",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "穿红色上衣的男人在餐桌上切火鸡",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "小男孩手里举着一大束紫色气球",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "雪地里有人牵着两条哈士奇在树林里走",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "一个女人在下雨的街头打着透明伞，穿着黄色雨衣",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "左右两张相同的照片里一个穿黑色网球裙的女孩在挥拍",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "一只小长颈鹿在喝水，脖子弯到水面上",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "水边一只白鹭嘴里叼着一条橙色的鱼",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "摩托车驾驶座前绑着一只粉红色的玩具兔子",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "一只黑猫趴在台式电脑的液晶显示器上面",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "排球场上两个人跳起来拦网",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "一只黄狗躺在蓝色长椅上的碎花被子里",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "洗手池旁边有个绿色的漱口杯，里面插了两支电动牙刷",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "客机在夜晚亮着跑道灯的机场降落",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "伦敦街头一辆红色双层巴士旁边停着黄色出租车",
+      "target": "",
+      "group": "near"
+    },
+    {
+      "q": "动物园里一只大熊猫在吃竹子",
+      "target": "",
+      "group": "absent"
+    },
+    {
+      "q": "两个人在室内打乒乓球",
+      "target": "",
+      "group": "absent"
+    },
+    {
+      "q": "雪山湖边搭了两个露营帐篷",
+      "target": "",
+      "group": "absent"
+    },
+    {
+      "q": "一锅冒着热气的麻辣火锅",
+      "target": "",
+      "group": "absent"
+    },
+    {
+      "q": "一张夜空中的烟花照片",
+      "target": "",
+      "group": "absent"
+    },
+    {
+      "q": "彩色热气球飘过山谷",
+      "target": "",
+      "group": "absent"
+    },
+    {
+      "q": "一对新人在教堂门口拍婚纱照",
+      "target": "",
+      "group": "absent"
+    },
+    {
+      "q": "演唱会舞台上有人拿着麦克风唱歌",
+      "target": "",
+      "group": "absent"
+    },
+    {
+      "q": "水族馆里的海豚表演",
+      "target": "",
+      "group": "absent"
+    },
+    {
+      "q": "篮球赛里有人跳起来扣篮",
+      "target": "",
+      "group": "absent"
+    },
+    {
+      "q": "绿油油的梯田和远处的村庄",
+      "target": "",
+      "group": "absent"
+    },
+    {
+      "q": "小朋友围着圣诞树拆礼物",
+      "target": "",
+      "group": "absent"
+    },
+    {
+      "q": "咖啡杯里有心形拉花",
+      "target": "",
+      "group": "absent"
+    },
+    {
+      "q": "一片盛开的向日葵花田",
+      "target": "",
+      "group": "absent"
+    },
+    {
+      "q": "图书馆里两排很高的书架之间有人看书",
+      "target": "",
+      "group": "absent"
+    },
+    {
+      "q": "一盘摆得很整齐的三文鱼寿司",
+      "target": "",
+      "group": "absent"
+    }
+  ]
+}
