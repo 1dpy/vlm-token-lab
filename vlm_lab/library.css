@@ -72,3 +72,10 @@ h2{font-size:18px}.tools{margin:18px 0;gap:8px;flex-wrap:wrap;padding-bottom:13p
 #quote{margin-top:8px;max-height:12vh;overflow:auto}.directions{margin:-11px 0 19px}
 #viewer:has(#quote:not([hidden])) video{height:min(39dvh,54vw)}
 @media(max-width:850px){.tools .tabs,.tools .settings{width:100%;gap:5px}.tools .tabs button{flex:1;padding:0 3px;white-space:nowrap}.settings #source{flex:1;max-width:100%}.settings select{font-size:13px;padding:0 5px}.tools .tabs button:last-child{flex:1.25}.directions{font-size:13px;margin:0 0 10px}}
+#reviewRow{display:flex;align-items:center;flex-wrap:wrap;gap:9px 16px;margin-top:15px;font-size:13px;color:var(--sub)}
+.sorts{display:inline-flex;gap:2px;background:#edeef6;padding:4px;border-radius:13px}
+.sorts button{border:0;border-radius:9px;background:transparent;min-height:32px;padding:0 15px}
+.sorts button[aria-pressed=true]{background:white;color:var(--accent);box-shadow:0 1px 4px #25254115}
+#reviewNote{line-height:1.6}
+#reviewRow[aria-busy=true] #reviewNote{color:var(--accent)}
+@media(max-width:570px){.sorts{width:100%}.sorts button{flex:1;padding:0 3px}#reviewNote{font-size:12px}}

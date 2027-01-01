@@ -86,7 +86,16 @@
   </div>
   <div class="directions" id="directions" hidden></div>
   <div class="row resultsLine"><h2 id="heading">最近添加</h2><span id="stats" aria-live="polite"></span></div>
-  <p id="hint"></p><div id="gallery"></div>
+  <p id="hint"></p>
+  <div id="reviewRow" hidden>
+    <div class="sorts" role="group" aria-label="照片排序">
+      <button data-sort="off" aria-pressed="true">原排序</button>
+      <button data-sort="light" aria-pressed="false" title="检查颜色和分句匹配">轻量精排</button>
+      <button data-sort="qwen" aria-pressed="false" title="用本机千问复核颜色、动作、数量和位置关系">千问复核</button>
+    </div>
+    <span id="reviewNote" role="status"></span>
+  </div>
+  <div id="gallery"></div>
   <button id="next" hidden>显示更多</button>
  </section>
 </main>

@@ -147,7 +147,7 @@ class Library:
     def state(self):
         with self.lock:
             current = self.job.copy()
-        return dict(job=current, sources=self.index.sources(), example=bool(example_sources()),
+        return dict(job=current, sources=self.index.sources(), example=bool(example_sources()), photoReview=True,
                     ready=available(), speech=speech_ready(), explorer=sys.platform == "win32")
 
     def encoder(self):

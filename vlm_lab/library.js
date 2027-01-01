@@ -153,16 +153,16 @@ async function start(action,key=""){
     await readState();
   }catch(err){report(err)}
 }
-function card(x,index){
+function card(x,index,reviewed){
   const tile=el("button","result"), preview=el("span","preview"), img=new Image();
   img.loading="lazy";img.alt="";img.src=x.thumb;preview.append(img);
   const bottom=el("span","caption");
-  const desc=x.text?x.label+" · "+exactTime(x.point):movie(x)?(query?"命中 "+clock(x.point)+" · 全长 "+clock(x.duration):"视频 · "+clock(x.duration)):x.title+(x.similarity==null?"":" · 相似度 "+x.similarity.toFixed(3));
+  const desc=x.text?x.label+" · "+exactTime(x.point):movie(x)?(query?"命中 "+clock(x.point)+" · 全长 "+clock(x.duration):"视频 · "+clock(x.duration)):x.title+(x.similarity==null?"":" · 初筛相似度 "+x.similarity.toFixed(3));
   bottom.append(el("b",null,label(x)),el("small",null,desc));
   if(x.text){
     bottom.append(el("span","excerpt",x.text));
     preview.append(el("span","best",x.exact?"原文命中":"近似匹配"));
-  }else if(index===0&&query){preview.append(el("span","best","最相似"))}
+  }else if(index===0&&query){preview.append(el("span","best",reviewed?"复核首选":"最相似"))}
   if(movie(x)){
     const tag=el("span","tag",query?interval(x):clock(x.duration));tag.prepend(icon("play"));preview.append(tag);
     if(query){
@@ -175,35 +175,65 @@ function card(x,index){
   tile.onclick=()=>openItem(index);
   return tile;
 }
-async function show(more=false){
+function timeCost(ms){
+  return ms>=1000?(ms/1000).toFixed(1)+" 秒":ms+" ms";
+}
+function reviewPanel(meta,pending=false){
+  const method=meta?.reason?"off":meta?.method||"off";
+  const row=$("reviewRow");
+  row.hidden=!state.photoReview||scope!=="album"||!query||results.length<2;
+  row.setAttribute("aria-busy",String(pending));
+  all("[data-sort]").forEach(button=>{
+    button.disabled=pending;
+    button.setAttribute("aria-pressed",String(button.dataset.sort===method));
+  });
+  let note="前两张分数接近时，最多复核 4 张。千问首次加载约需 9–16 秒。";
+  if(pending)note=method==="qwen"?"千问正在本机核对照片，首次加载请稍候…":"正在核对颜色和分句…";
+  else if(meta?.reason){
+    const why={lead:"首张的初筛分数已明显领先",short:"描述太短",few:"候选不足两张",
+      no_cue:"没有可单独核对的颜色或分句",memory:"可用显存不足",device:"未检测到 CUDA 显卡",
+      missing:"本机未安装千问视觉模型",busy:"实验台正在处理其他任务"};
+    note=(why[meta.reason]||"本次复核未完成")+"，保留原排序。";
+  }else if(meta?.used){
+    note=(meta.cache?"复用上次评分":"核对 "+meta.used+" 张")+" · "+(meta.changed?"已更换首张":"首张不变")+" · "+timeCost(meta.ms);
+  }
+  $("reviewNote").textContent=note;
+}
+async function show(more=false,method="off"){
   const serial=++requestNumber;
+  if(method!=="off")reviewPanel({method},true);
+  else $("reviewRow").hidden=true;
   if(!state.sources.length)return;
   const waiting=setTimeout(()=>{
     if(requestNumber===serial){
-      $("stats").textContent="正在匹配画面，首次加载模型可能需要几十秒…";
+      $("stats").textContent=method==="off"?"正在匹配画面，首次加载模型可能需要几十秒…":"正在复核候选…";
       $("gallery").setAttribute("aria-busy","true");
     }
   },230);
   try{
     const data=await api("search",{q:query,scope:scope==="words"?"video":scope,
       channel:scope==="words"?$("channel").value:"visual",mode:$("level").value,
-      key:$("source").value,offset:more?results.length:0});
+      key:$("source").value,offset:more?results.length:0,
+      ...(scope==="album"&&method!=="off"&&state.photoReview?{rerank:method}:{})});
     if(serial!==requestNumber)return;
     if(!more){results=[];$("gallery").replaceChildren()}
     for(const x of data.items){
-      $("gallery").append(card(x,results.length));results.push(x);
+      $("gallery").append(card(x,results.length,data.review?.used));results.push(x);
     }
     $("next").hidden=results.length>=data.total;
     const words=data.channel!=="visual";
     if(words&&scope!=="words"){setScope("words");$("channel").value=data.channel}
+    reviewPanel(data.review);
     $("heading").textContent=query?"“"+(words?data.needle:query)+"” 的"+(words?"时间位置":"相关画面"):"媒体浏览";
-    $("stats").textContent=query?data.total+" 个候选 · 检索 "+data.elapsed+" ms":data.total+" 个文件";
+    $("stats").textContent=query?data.total+" 个候选 · 本次耗时 "+timeCost(data.elapsed):data.total+" 个文件";
     const policy={strict:"严格 · 最低 0.105，最多 4 张",balanced:"均衡 · 最低 0.080，最多 8 张",wide:"宽松 · 最低 0.055，最多 16 张"};
     $("hint").textContent=!query?"选择来源或直接搜索。":words?
       (results.length?"按匹配程度和时间排序，点开可从原话附近播放。":"没有匹配的台词。试试更短的原话，或到媒体库刷新视频、识别画面字幕。"):
       !results.length?"没有符合条件的结果。可降低筛选标准或换个描述。":scope==="video"?
       "时间段为估计范围，点开可查看前后画面。":"照片"+policy[$("level").value]+"。相似度是排序分数，不代表命中概率。";
-  }catch(err){if(serial===requestNumber){$("stats").textContent="";report(err)}}
+    if(query&&scope==="all"&&state.photoReview&&results.filter(x=>x.kind==="album").length>1)
+      $("hint").textContent+=" 切换到「照片」可让千问复核。";
+  }catch(err){if(serial===requestNumber){$("stats").textContent="";$("reviewRow").hidden=true;report(err)}}
   finally{clearTimeout(waiting);if(serial===requestNumber)$("gallery").removeAttribute("aria-busy")}
 }
 function submit(){
@@ -315,6 +345,11 @@ $("source").onchange=()=>{
   if(selected&&scope!=="all"&&(scope==="words"?"video":scope)!==selected.kind)setScope("all");
   show();
 };
+all("[data-sort]").forEach(b=>b.onclick=()=>{
+  if(b.getAttribute("aria-pressed")==="true")return;
+  if($("query").value.trim()!==query){submit();return}
+  notice();show(false,b.dataset.sort);
+});
 $("level").onchange=$("channel").onchange=()=>show();
 $("next").onclick=()=>show(true);
 $("prevItem").onclick=()=>openItem(focusIndex-1);
