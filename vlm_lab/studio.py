@@ -52,6 +52,8 @@ def preview(image,kind):
 
 class Studio:
     def __init__(self, engine=None):
+        from .library_http import Library
+        self.library = Library(self)
         self.engine = engine
         self.decoded = None
         self.adaptive = None
@@ -347,6 +349,8 @@ def server(port=8766, app=None):
         def do_GET(self):
             if not self.allowed():
                 return self.respond(403,{})
+            if self.path in ("/library","/library.js","/library.css") or self.path.startswith("/local-media/"):
+                return app.library.get(self)
             if self.path=="/":
                 return self.respond(200,app.home(),"text/html; charset=utf-8")
             if self.path=="/r33":
@@ -440,6 +444,8 @@ def server(port=8766, app=None):
             if (not self.allowed() or self.headers.get("X-Lab")!=app.token or
                     self.headers.get("Origin")!="http://"+self.headers.get("Host","")):
                 return self.reject_upload(403, "页面已失效，请刷新。")
+            if self.path=="/library":
+                return app.library.post(self)
             if self.path=="/stop":
                 active = app.active_turn
                 matched = bool(active and self.headers.get("X-Turn")==active[0])
@@ -525,7 +531,9 @@ def main():
     parser.add_argument("--port",type=int,default=8766,help="0 selects an available loopback port")
     parser.add_argument("--open",action="store_true",help="Open the studio in your default browser")
     parser.add_argument("--check",action="store_true",help="Check the local installation without loading weights")
+    parser.add_argument("--library", action="store_true", help="Open the local media search page")
     args=parser.parse_args()
+    route = "library" if args.library else ""
     if args.check:
         import av
         import torch
@@ -550,7 +558,7 @@ def main():
     if args.open:
         for port in ports:
             if port and running(port):
-                webbrowser.open(f"http://127.0.0.1:{port}/")
+                webbrowser.open(f"http://127.0.0.1:{port}/{route}")
                 return
     for port in ports:
         try:
@@ -558,13 +566,13 @@ def main():
             break
         except OSError:
             if args.open and running(port):
-                webbrowser.open(f"http://127.0.0.1:{port}/")
+                webbrowser.open(f"http://127.0.0.1:{port}/{route}")
                 return
     else:
         print("Port unavailable. If an instance is open, use it or run with --port 0.")
         raise SystemExit(1)
     with host:
-        url = f"http://127.0.0.1:{host.server_port}/"
+        url = f"http://127.0.0.1:{host.server_port}/{route}"
         print("VLM Token Lab  |  Ctrl+C to stop\n"+url,flush=True)
         if args.open:
             webbrowser.open(url)

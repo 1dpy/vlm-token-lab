@@ -1,6 +1,7 @@
 /* Local visual dialogue */
 #endServer{display:inline-flex;font-size:12px;color:#5441bc}
 #workspace{display:flex;align-items:center;gap:24px;height:100%}
+#workspace a{font-size:14px;font-weight:650;color:#5341ce;text-decoration:none;white-space:nowrap}#workspace a:hover{text-decoration:underline}
 #workspace button{position:relative;font-size:15px;font-weight:600;border:0;border-radius:0;background:transparent;padding:0 6px;height:100%;color:var(--muted)}
 #workspace button[aria-pressed=true]{color:var(--green)}
 #workspace button[aria-pressed=true]:after{content:"";height:3px;position:absolute;bottom:0;left:3px;right:3px;background:#5b48da;border-radius:4px 4px 0 0}

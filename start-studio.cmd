@@ -12,7 +12,11 @@ if not exist "%LABPY%" (
 if /i "%~1"=="--check" (
   "%LABPY%" -m vlm_lab.studio --check
 ) else (
-  "%LABPY%" -m vlm_lab.studio --open
+  if /i "%~1"=="--library" (
+    "%LABPY%" -m vlm_lab.studio --open --library
+  ) else (
+    "%LABPY%" -m vlm_lab.studio --open
+  )
 )
 set "LABSTATUS=%ERRORLEVEL%"
 popd
