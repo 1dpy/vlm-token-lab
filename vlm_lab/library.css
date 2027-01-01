@@ -83,3 +83,26 @@ h2{font-size:18px}.tools{margin:18px 0;gap:8px;flex-wrap:wrap;padding-bottom:13p
 #weakPanel strong{font-size:15px}#weakText{font-size:13px;line-height:1.7;color:var(--sub);margin:5px 0 0}
 #weakToggle{white-space:nowrap;font-size:13px;color:var(--accent);background:var(--soft);border-color:transparent;min-height:36px}
 @media(max-width:575px){#weakPanel{align-items:flex-start;flex-direction:column;padding:14px}.sorts button{font-size:12px;white-space:nowrap;padding:0 2px}}
+#memoryRow{font-size:13px;color:var(--sub);margin:-10px 0 21px}
+.memoryHead,#memoryBody,#detailForm{display:flex;align-items:center;gap:12px}
+#memoryToggle{flex:none;color:var(--ink);padding:0;min-height:32px;background:none;border:none}
+.switchDot{display:block;border-radius:16px;width:32px;height:18px;background:#b4b7cb;padding:3px}
+.switchDot:after{content:"";display:block;border-radius:50%;background:white;width:12px;height:12px;transition:transform .16s}
+#memoryToggle[aria-pressed=true] .switchDot{background:var(--accent)}
+#memoryToggle[aria-pressed=true] .switchDot:after{transform:translateX(14px)}
+#memoryToggle[aria-pressed=true]{color:var(--accent)}
+#memoryHelp{line-height:1.5}
+#memoryBody{padding:12px 15px;justify-content:space-between;background:#efeffa;border:1px solid #e0e0f4;border-radius:15px;margin-top:7px}
+.memoryCues{flex:1;min-width:0}.memoryCues p{display:flex;gap:11px;line-height:1.65;color:var(--ink);margin:0;overflow-wrap:anywhere}
+.memoryCues p+p{margin-top:5px}.memoryCues b{color:var(--accent);flex:none}
+#softLine,#softLine b{color:#64647c}
+#detailForm{width:min(40%,385px);background:white;border:1px solid #dddef0;border-radius:11px;padding:4px 4px 4px 11px;gap:3px}
+#detailForm:focus-within{border-color:#9389f5}
+#moreCue{border:none;outline:none;background:transparent;flex:1;min-width:0;font:inherit;color:var(--ink);padding:0}
+#detailForm button{min-height:31px;border-radius:8px;font-size:13px;padding:0 11px;color:var(--accent);background:var(--soft);border:none}
+#detailForm #clearCue{padding:0 3px;background:transparent;color:var(--sub)}
+#clearCue .ico{width:16px;height:16px}
+@media(max-width:850px){#memoryRow{margin:-4px 0 16px}.memoryHead{gap:10px}#memoryHelp{font-size:12px}#memoryBody{flex-direction:column;align-items:stretch;padding:10px 11px}#detailForm{width:100%}}
+.memoryHead{flex-wrap:wrap;gap:5px 12px}
+#omitPiece,#undoPiece{padding:0 10px;min-height:30px;color:var(--accent);font-size:12px}
+#memoryHelp{flex:1;min-width:min(100%,180px)}

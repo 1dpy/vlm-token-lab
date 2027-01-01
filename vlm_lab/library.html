@@ -85,6 +85,25 @@
     <select id="source" aria-label="限定来源"><option value="">所有来源</option></select><button id="addBtn" class="secondary"><svg class="ico"><use href="#add"/></svg>添加</button></div>
   </div>
   <div class="directions" id="directions" hidden></div>
+  <div id="memoryRow" hidden>
+    <div class="memoryHead">
+      <button id="memoryToggle" aria-pressed="false" aria-controls="memoryBody"><span class="switchDot"></span>按印象找</button>
+      <button id="omitPiece" hidden>忽略选中内容</button>
+      <button id="undoPiece" hidden>恢复原话</button>
+      <span id="memoryHelp">细节记不清？用「好像」「可能」标出不确定的部分。</span>
+    </div>
+    <div id="memoryBody" hidden>
+      <div class="memoryCues" aria-live="polite">
+        <p id="mainLine"><b>主要线索</b><span id="mainCue"></span></p>
+        <p id="softLine" hidden><b>只作参考</b><span id="softCue"></span></p>
+      </div>
+      <form id="detailForm">
+        <input id="moreCue" type="text" maxlength="80" autocomplete="off" aria-label="补充一条确定的线索" placeholder="再想想，背景或动作有什么特别？">
+        <button id="clearCue" type="button" aria-label="去掉补充线索" hidden><svg class="ico"><use href="#close"/></svg></button>
+        <button id="applyCue" type="submit">补充线索</button>
+      </form>
+    </div>
+  </div>
   <div class="row resultsLine"><h2 id="heading">最近添加</h2><span id="stats" aria-live="polite"></span></div>
   <p id="hint"></p>
   <div id="reviewRow" hidden>

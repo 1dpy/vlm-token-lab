@@ -54,8 +54,53 @@ function jobView(job){
   else if(job.phase==="index"&&!job.position)detail+="　首次加载模型可能需要几十秒";
   $("detail").textContent=detail;
 }
+let byMemory=false, clue="", originalPhrase="", omitRange=null;
+function resetOmission(){
+  originalPhrase="";omitRange=null;
+  $("undoPiece").hidden=$("omitPiece").hidden=true;
+}
+function markSelection(){
+  const input=$("query"),start=input.selectionStart,end=input.selectionEnd;
+  const rest=(input.value.slice(0,start)+input.value.slice(end)).replace(/^[，,。\s]+|[，,。\s]+$/g,"");
+  omitRange=byMemory&&scope==="album"&&end>start&&input.value.slice(start,end).trim()&&rest
+      ?{before:input.value,after:rest}:null;
+  $("omitPiece").hidden=!omitRange;
+}
+$("query").addEventListener("select",markSelection);
+$("query").addEventListener("pointerup",markSelection);
+$("query").addEventListener("keyup",markSelection);
+$("omitPiece").onmousedown=e=>e.preventDefault();
+$("omitPiece").onclick=()=>{
+  if(!omitRange||omitRange.before!==$("query").value)return;
+  originalPhrase=originalPhrase||omitRange.before;
+  $("query").value=omitRange.after;
+  omitRange=null;
+  $("omitPiece").hidden=true;$("undoPiece").hidden=false;
+  submit();
+};
+$("undoPiece").onclick=()=>{
+  $("query").value=originalPhrase;resetOmission();submit();
+};
+function forgetClue(){
+  clue="";
+  $("moreCue").value="";
+  $("clearCue").hidden=true;
+}
+function memoryView(hints){
+  const allowed=state.memorySearch&&scope==="album";
+  $("memoryRow").hidden=!allowed;
+  $("memoryToggle").setAttribute("aria-pressed",String(byMemory));
+  $("memoryBody").hidden=!allowed||!byMemory||!query||!hints;
+  $("memoryHelp").textContent=byMemory?"选中搜索框里可能记错的字词，就能暂时忽略。":"细节记不清？用「好像」「可能」标出不确定的部分。";
+  if(!hints)return;
+  $("mainCue").textContent=hints.main;
+  $("softLine").hidden=!hints.optional;
+  $("softCue").textContent=hints.optional;
+}
 function setScope(value){
   scope=value;
+  if(scope!=="album"){byMemory=false;forgetClue();resetOmission()}
+  memoryView(null);
   $("channel").hidden=scope!=="words";
   $("level").hidden=scope==="video"||scope==="words";
   $("query").placeholder=scope==="words"?"输入一句台词或几个关键词":"比如，海边有人站在冲浪板上";
@@ -239,6 +284,7 @@ async function show(more=false,method="off"){
     const data=await api("search",{q:query,scope:scope==="words"?"video":scope,
       channel:scope==="words"?$("channel").value:"visual",mode:$("level").value,
       key:$("source").value,offset:more?results.length:0,
+      ...(scope==="album"&&byMemory&&state.memorySearch?{recall:true,detail:clue}:{}),
       ...(scope==="album"&&method!=="off"&&state.photoReview?{rerank:method}:{})});
     if(serial!==requestNumber)return;
     if(!more){results=[];$("gallery").replaceChildren()}
@@ -248,6 +294,7 @@ async function show(more=false,method="off"){
     $("next").hidden=results.length>=data.total;
     const words=data.channel!=="visual";
     if(words&&scope!=="words"){setScope("words");$("channel").value=data.channel}
+    memoryView(data.hints);
     reviewPanel(data.review);
     $("heading").textContent=query?"“"+(words?data.needle:query)+"” 的"+(words?"时间位置":"相关画面"):"媒体浏览";
     $("stats").textContent=query?data.total+" 个候选 · 本次耗时 "+timeCost(data.elapsed):data.total+" 个文件";
@@ -269,6 +316,7 @@ function submit(){
     notice("已记下描述。选择相册或长视频后会自动搜索。");
     return;
   }
+  if(query!==text)forgetClue();
   notice();query=text;show();
 }
 function clearViewer(){
@@ -350,14 +398,32 @@ all("dialog").forEach(d=>d.onclick=e=>{
   if(e.target===d){const b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)d.close()}
 });
 $("cancel").onclick=()=>api("cancel").catch(report);
+$("memoryToggle").onclick=()=>{
+  byMemory=!byMemory;
+  if(!byMemory&&originalPhrase)$("query").value=originalPhrase;
+  resetOmission();
+  forgetClue();
+  memoryView(null);
+  if($("query").value.trim())submit();
+  else $("query").focus();
+};
+$("moreCue").oninput=()=>{$("clearCue").hidden=!$("moreCue").value&&!clue};
+$("detailForm").onsubmit=e=>{
+  e.preventDefault();
+  if($("query").value.trim()!==query){submit();return}
+  clue=$("moreCue").value.trim();
+  $("clearCue").hidden=!clue;
+  notice();show();
+};
+$("clearCue").onclick=()=>{forgetClue();notice();show()};
 $("queryBox").onsubmit=e=>{e.preventDefault();submit()};
-$("query").oninput=()=>{$("reset").hidden=!$("query").value};
-$("reset").onclick=()=>{$("query").value="";$("query").focus();$("reset").hidden=true;query="";pendingQuery=false;notice();show()};
+$("query").oninput=()=>{resetOmission();$("reset").hidden=!$("query").value};
+$("reset").onclick=()=>{resetOmission();forgetClue();memoryView(null);$("query").value="";$("query").focus();$("reset").hidden=true;query="";pendingQuery=false;notice();show()};
 all("#tips button").forEach(b=>b.onclick=()=>{
   if(b.id==="spokenTip"){
     setScope("words");$("channel").value="words";$("source").value="";
   }else if(scope==="words")setScope("all");
-  $("query").value=b.textContent;submit();
+  resetOmission();$("query").value=b.textContent;submit();
 });
 all("[data-kind]").forEach(b=>b.onclick=()=>{
   setScope(b.dataset.kind);
@@ -373,6 +439,9 @@ $("source").onchange=()=>{
 all("[data-sort]").forEach(b=>b.onclick=()=>{
   if(b.getAttribute("aria-pressed")==="true")return;
   if($("query").value.trim()!==query){submit();return}
+  if(byMemory&&$("moreCue").value.trim()!==clue){
+    clue=$("moreCue").value.trim();$("clearCue").hidden=!clue;
+  }
   notice();show(false,b.dataset.sort);
 });
 $("level").onchange=$("channel").onchange=()=>show();
