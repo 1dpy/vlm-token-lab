@@ -18,6 +18,7 @@ from . import library_captions as captions, library_photos as photos
 from .library_text_search import search as search_words
 from .library_rerank import Reranker, METHODS
 from .library_match import verify
+from . import library_memory as memory
 from .library import (Cancelled, EXAMPLES, Index, InvalidMedia, VIDEOS, check,
                       jpeg, photo, query_text)
 
@@ -148,7 +149,7 @@ class Library:
     def state(self):
         with self.lock:
             current = self.job.copy()
-        return dict(job=current, sources=self.index.sources(), example=bool(example_sources()), photoReview=True, matchCheck=True,
+        return dict(job=current, sources=self.index.sources(), example=bool(example_sources()), photoReview=True, matchCheck=True, memorySearch=True,
                     ready=available(), speech=speech_ready(), explorer=sys.platform == "win32")
 
     def encoder(self):
@@ -220,7 +221,7 @@ class Library:
             threading.Thread(target=self._worker,args=(action,key),daemon=True).start()
             return self.job.copy()
 
-    def search(self, q, scope, key, offset, mode="balanced", channel="visual", rerank="off"):
+    def search(self, q, scope, key, offset, mode="balanced", channel="visual", rerank="off", recall=False, detail=""):
         begin = time.perf_counter()
         vector = None
         if q and (channel!="visual" or scope=="all" and captions.SPOKEN.search(q)):
@@ -232,18 +233,24 @@ class Library:
                 if rows:
                     needle=q
             return self.page_results(rows,offset,begin,channel,needle)
-        q = query_text(q)
+        hints = memory.describe(q,detail) if q and recall and scope=="album" else None
+        q = hints.main if hints else query_text(q)
+        cache_key=(q,hints.optional) if hints and hints.optional else q
         if q:
             with self.lock:
-                vector = self.queries.get(q)
+                vector = self.queries.get(cache_key)
             if vector is None:
                 if not self.app.lock.acquire(blocking=False):
                     raise InvalidMedia("正在处理其他任务，请完成或取消后再搜。")
                 try:
                     # Reuse one inference thread instead of recreating the CPU kernel team per request.
-                    vector = self.text_worker.submit(lambda: photos.encode(self.encoder(),q)).result()
+                    def text_features():
+                        if hints:
+                            return memory.vectors(self.encoder(),hints)
+                        return photos.encode(self.encoder(),q)
+                    vector = self.text_worker.submit(text_features).result()
                     with self.lock:
-                        self.queries[q] = vector
+                        self.queries[cache_key] = vector
                         if len(self.queries)>48:
                             self.queries.popitem(last=False)
                 finally:
@@ -256,7 +263,10 @@ class Library:
                 matches,review = verify(self,matches,q)
             else:
                 matches,review = self.reranker.apply(matches,q,rerank)
-        return dict(self.page_results(matches,offset,begin,"visual",q), review=review)
+        result=dict(self.page_results(matches,offset,begin,"visual",q), review=review)
+        if hints:
+            result["hints"]=dict(main=hints.main,optional=hints.optional)
+        return result
 
     def page_results(self, matches, offset, begin, channel, needle):
         items = matches[offset:offset+36]
@@ -265,7 +275,7 @@ class Library:
         return dict(items=items,total=len(matches),channel=channel,needle=needle,elapsed=round((time.perf_counter()-begin)*1000,1))
 
     def action(self, data):
-        if not isinstance(data,dict) or not set(data) <= {"action","key","q","scope","offset","id","mode","channel","rerank"}:
+        if not isinstance(data,dict) or not set(data) <= {"action","key","q","scope","offset","id","mode","channel","rerank","recall","detail"}:
             raise InvalidMedia("请求格式有误。")
         action,key = data.get("action"),data.get("key","")
         if not isinstance(key,str) or key and not re.fullmatch("[0-9a-f]{32}",key):
@@ -296,7 +306,11 @@ class Library:
             method=data.get("rerank","off")
             if method not in (*METHODS,"verify"):
                 raise InvalidMedia("精排方式无效。")
-            return self.search(query,scope,key,offset,mode,channel,method)
+            recall,detail=data.get("recall",False),data.get("detail","")
+            if (type(recall) is not bool or not isinstance(detail,str) or len(detail)>80 or
+                    (recall and (scope!="album" or channel!="visual")) or (detail and not recall)):
+                raise InvalidMedia("按印象找只用于照片，补充线索限 80 字。")
+            return self.search(query,scope,key,offset,mode,channel,method,recall,detail)
         if action == "neighbors" and type(data.get("id")) is int:
             return [dict(point=t,thumb=self.url("thumb",sid))
                     for sid,t in self.index.neighbors(data["id"])]
