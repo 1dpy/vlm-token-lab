@@ -70,6 +70,8 @@ class Studio:
         self.decoded = None
         self.adaptive = None
         self.matcher = self.bank = None
+        self.library.reranker.memo.clear()
+        self.library.queries.clear()
         if self.engine is not None:
             self.engine.clear(unload=True)
 

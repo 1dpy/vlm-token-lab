@@ -16,6 +16,7 @@ from .get_siglip import available
 from .get_library_speech import ready as speech_ready
 from . import library_captions as captions, library_photos as photos
 from .library_text_search import search as search_words
+from .library_rerank import Reranker, METHODS
 from .library import (Cancelled, EXAMPLES, Index, InvalidMedia, VIDEOS, check,
                       jpeg, photo, query_text)
 
@@ -103,6 +104,7 @@ class Library:
         self.lock = threading.Lock()
         self.job = dict(active=False, phase="idle")
         self.queries = OrderedDict()
+        self.reranker = Reranker(self)
         self.picker = select_files
         self.text_worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix='media-query')
 
@@ -217,7 +219,7 @@ class Library:
             threading.Thread(target=self._worker,args=(action,key),daemon=True).start()
             return self.job.copy()
 
-    def search(self, q, scope, key, offset, mode="balanced", channel="visual"):
+    def search(self, q, scope, key, offset, mode="balanced", channel="visual", rerank="off"):
         begin = time.perf_counter()
         vector = None
         if q and (channel!="visual" or scope=="all" and captions.SPOKEN.search(q)):
@@ -247,7 +249,10 @@ class Library:
                     self.app.lock.release()
         full,photo = vector if vector is not None else (None,None)
         matches = self.index.rank(full,scope,key,photo_vector=photo,mode=mode)
-        return self.page_results(matches,offset,begin,"visual",q)
+        review = None
+        if q and scope=="album" and rerank!="off":
+            matches,review = self.reranker.apply(matches,q,rerank)
+        return dict(self.page_results(matches,offset,begin,"visual",q), review=review)
 
     def page_results(self, matches, offset, begin, channel, needle):
         items = matches[offset:offset+36]
@@ -256,7 +261,7 @@ class Library:
         return dict(items=items,total=len(matches),channel=channel,needle=needle,elapsed=round((time.perf_counter()-begin)*1000,1))
 
     def action(self, data):
-        if not isinstance(data,dict) or not set(data) <= {"action","key","q","scope","offset","id","mode","channel"}:
+        if not isinstance(data,dict) or not set(data) <= {"action","key","q","scope","offset","id","mode","channel","rerank"}:
             raise InvalidMedia("请求格式有误。")
         action,key = data.get("action"),data.get("key","")
         if not isinstance(key,str) or key and not re.fullmatch("[0-9a-f]{32}",key):
@@ -284,7 +289,10 @@ class Library:
             mode,channel=data.get("mode","balanced"),data.get("channel","visual")
             if mode not in tuple(photos.PRESETS) or channel not in ("visual","words","speech","captions"):
                 raise InvalidMedia("筛选方式无效。")
-            return self.search(query,scope,key,offset,mode,channel)
+            method=data.get("rerank","off")
+            if method not in METHODS:
+                raise InvalidMedia("精排方式无效。")
+            return self.search(query,scope,key,offset,mode,channel,method)
         if action == "neighbors" and type(data.get("id")) is int:
             return [dict(point=t,thumb=self.url("thumb",sid))
                     for sid,t in self.index.neighbors(data["id"])]
