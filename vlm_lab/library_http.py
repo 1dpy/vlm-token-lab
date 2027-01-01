@@ -18,7 +18,7 @@ from . import library_captions as captions, library_photos as photos
 from .library_text_search import search as search_words
 from .library_rerank import Reranker, METHODS
 from .library_match import verify
-from . import library_memory as memory
+from . import library_memory as memory, library_ask as ask
 from .library import (Cancelled, EXAMPLES, Index, InvalidMedia, VIDEOS, check,
                       jpeg, photo, query_text)
 
@@ -106,6 +106,7 @@ class Library:
         self.lock = threading.Lock()
         self.job = dict(active=False, phase="idle")
         self.queries = OrderedDict()
+        self.ask_probes = None
         self.reranker = Reranker(self)
         self.picker = select_files
         self.text_worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix='media-query')
@@ -149,7 +150,7 @@ class Library:
     def state(self):
         with self.lock:
             current = self.job.copy()
-        return dict(job=current, sources=self.index.sources(), example=bool(example_sources()), photoReview=True, matchCheck=True, memorySearch=True,
+        return dict(job=current, sources=self.index.sources(), example=bool(example_sources()), photoReview=True, matchCheck=True, memorySearch=True, clarification=True,
                     ready=available(), speech=speech_ready(), explorer=sys.platform == "win32")
 
     def encoder(self):
@@ -221,7 +222,7 @@ class Library:
             threading.Thread(target=self._worker,args=(action,key),daemon=True).start()
             return self.job.copy()
 
-    def search(self, q, scope, key, offset, mode="balanced", channel="visual", rerank="off", recall=False, detail=""):
+    def search(self, q, scope, key, offset, mode="balanced", channel="visual", rerank="off", recall=False, detail="", clarify=False):
         begin = time.perf_counter()
         vector = None
         if q and (channel!="visual" or scope=="all" and captions.SPOKEN.search(q)):
@@ -263,7 +264,13 @@ class Library:
                 matches,review = verify(self,matches,q)
             else:
                 matches,review = self.reranker.apply(matches,q,rerank)
+        questions = []
+        if clarify and q and scope=="album" and offset==0:
+            questions = ask.suggest(self, matches, hints.full if hints else q,
+                                    bool(review and review.get("weak")))
         result=dict(self.page_results(matches,offset,begin,"visual",q), review=review)
+        if questions:
+            result["questions"]=questions
         if hints:
             result["hints"]=dict(main=hints.main,optional=hints.optional)
         return result
@@ -275,7 +282,7 @@ class Library:
         return dict(items=items,total=len(matches),channel=channel,needle=needle,elapsed=round((time.perf_counter()-begin)*1000,1))
 
     def action(self, data):
-        if not isinstance(data,dict) or not set(data) <= {"action","key","q","scope","offset","id","mode","channel","rerank","recall","detail"}:
+        if not isinstance(data,dict) or not set(data) <= {"action","key","q","scope","offset","id","mode","channel","rerank","recall","detail","clarify"}:
             raise InvalidMedia("请求格式有误。")
         action,key = data.get("action"),data.get("key","")
         if not isinstance(key,str) or key and not re.fullmatch("[0-9a-f]{32}",key):
@@ -310,7 +317,10 @@ class Library:
             if (type(recall) is not bool or not isinstance(detail,str) or len(detail)>80 or
                     (recall and (scope!="album" or channel!="visual")) or (detail and not recall)):
                 raise InvalidMedia("按印象找只用于照片，补充线索限 80 字。")
-            return self.search(query,scope,key,offset,mode,channel,method,recall,detail)
+            clarify=data.get("clarify",False)
+            if type(clarify) is not bool or (clarify and (scope!="album" or channel!="visual")):
+                raise InvalidMedia("追问只用于照片搜索。")
+            return self.search(query,scope,key,offset,mode,channel,method,recall,detail,clarify)
         if action == "neighbors" and type(data.get("id")) is int:
             return [dict(point=t,thumb=self.url("thumb",sid))
                     for sid,t in self.index.neighbors(data["id"])]
