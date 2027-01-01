@@ -1,0 +1,2675 @@
+{
+  "version": 1,
+  "photo_rule": "9ac187084a2282415b7fdd2842eb6ac8699dfd23c96977d9f2827c799a169b45",
+  "galleries": {
+    "r35": 384,
+    "r33": 448
+  },
+  "photos": [
+    {
+      "i": 0,
+      "file": "2346161.jpg",
+      "q": "蓝天背景，骑摩托的人把前轮高高翘起来",
+      "ms": 83.24,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        1
+      ],
+      "balanced": [
+        1,
+        1
+      ],
+      "wide": [
+        1,
+        2
+      ],
+      "gallery": "r35",
+      "group": "complex"
+    },
+    {
+      "i": 1,
+      "file": "2346361.jpg",
+      "q": "海浪前有个冲浪的人，背对镜头看起来像黑色剪影",
+      "ms": 101.57,
+      "before": 36,
+      "pre": 32,
+      "strict": [
+        0,
+        4
+      ],
+      "balanced": [
+        0,
+        8
+      ],
+      "wide": [
+        0,
+        13
+      ],
+      "gallery": "r35",
+      "group": "complex"
+    },
+    {
+      "i": 2,
+      "file": "2346467.jpg",
+      "q": "铁栏杆前有人骑马，场地里还有一头棕色的牛",
+      "ms": 62.4,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        2
+      ],
+      "balanced": [
+        1,
+        8
+      ],
+      "wide": [
+        1,
+        14
+      ],
+      "gallery": "r35",
+      "group": "complex"
+    },
+    {
+      "i": 3,
+      "file": "2346644.jpg",
+      "q": "桌上摆着几盘食物，有人用手机给饭菜拍照",
+      "ms": 93.39,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        1
+      ],
+      "balanced": [
+        1,
+        1
+      ],
+      "wide": [
+        1,
+        5
+      ],
+      "gallery": "r35",
+      "group": "complex"
+    },
+    {
+      "i": 4,
+      "file": "2346669.jpg",
+      "q": "一名坐着的女生翘着腿，手放在脸旁",
+      "ms": 94.83,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        0,
+        0
+      ],
+      "balanced": [
+        1,
+        4
+      ],
+      "wide": [
+        1,
+        16
+      ],
+      "gallery": "r35",
+      "group": "complex"
+    },
+    {
+      "i": 5,
+      "file": "2347006.jpg",
+      "q": "路边停着一辆红白相间的大巴，背景有树",
+      "ms": 98.05,
+      "before": 52,
+      "pre": 44,
+      "strict": [
+        0,
+        3
+      ],
+      "balanced": [
+        0,
+        8
+      ],
+      "wide": [
+        0,
+        16
+      ],
+      "gallery": "r35",
+      "group": "complex"
+    },
+    {
+      "i": 6,
+      "file": "2347683.jpg",
+      "q": "有人坐在昏黄的灯光下看电脑，旁边还有别人",
+      "ms": 112.42,
+      "before": 2,
+      "pre": 1,
+      "strict": [
+        1,
+        1
+      ],
+      "balanced": [
+        1,
+        8
+      ],
+      "wide": [
+        1,
+        16
+      ],
+      "gallery": "r35",
+      "group": "complex"
+    },
+    {
+      "i": 7,
+      "file": "2347983.jpg",
+      "q": "正对着双层巴士的正面，右边有个穿反光背心的人",
+      "ms": 109.8,
+      "before": 28,
+      "pre": 7,
+      "strict": [
+        0,
+        1
+      ],
+      "balanced": [
+        7,
+        8
+      ],
+      "wide": [
+        7,
+        16
+      ],
+      "gallery": "r35",
+      "group": "complex"
+    },
+    {
+      "i": 8,
+      "file": "2348410.jpg",
+      "q": "车站大钟下面有乘客在等车，画面是黄色调的",
+      "ms": 99.38,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        1
+      ],
+      "balanced": [
+        1,
+        6
+      ],
+      "wide": [
+        1,
+        15
+      ],
+      "gallery": "r35",
+      "group": "complex"
+    },
+    {
+      "i": 9,
+      "file": "2348891.jpg",
+      "q": "在城市街头，一群人在斑马线附近等着过马路",
+      "ms": 98.25,
+      "before": 3,
+      "pre": 3,
+      "strict": [
+        3,
+        3
+      ],
+      "balanced": [
+        3,
+        8
+      ],
+      "wide": [
+        3,
+        16
+      ],
+      "gallery": "r35",
+      "group": "complex"
+    },
+    {
+      "i": 10,
+      "file": "2349314.jpg",
+      "q": "光线很暗的浴室，左侧白色浴缸右侧洗手台",
+      "ms": 96.05,
+      "before": 2,
+      "pre": 2,
+      "strict": [
+        2,
+        2
+      ],
+      "balanced": [
+        2,
+        5
+      ],
+      "wide": [
+        2,
+        9
+      ],
+      "gallery": "r35",
+      "group": "complex"
+    },
+    {
+      "i": 11,
+      "file": "2349513.jpg",
+      "q": "灰色地面上一只面朝右方的斑马",
+      "ms": 92.08,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        3
+      ],
+      "balanced": [
+        1,
+        6
+      ],
+      "wide": [
+        1,
+        7
+      ],
+      "gallery": "r35",
+      "group": "complex"
+    },
+    {
+      "i": 12,
+      "file": "2350116.jpg",
+      "q": "一个人沿着雪路滑行，左边有积雪的树林",
+      "ms": 99.01,
+      "before": 3,
+      "pre": 4,
+      "strict": [
+        0,
+        0
+      ],
+      "balanced": [
+        4,
+        8
+      ],
+      "wide": [
+        4,
+        16
+      ],
+      "gallery": "r35",
+      "group": "complex"
+    },
+    {
+      "i": 13,
+      "file": "2350250.jpg",
+      "q": "停机库外的小型螺旋桨飞机，附近站着人",
+      "ms": 93.13,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        2
+      ],
+      "balanced": [
+        1,
+        3
+      ],
+      "wide": [
+        1,
+        6
+      ],
+      "gallery": "r35",
+      "group": "complex"
+    },
+    {
+      "i": 14,
+      "file": "2350581.jpg",
+      "q": "从车里向外看，前面有人骑摩托，右边有蓝色的车",
+      "ms": 64.59,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        2
+      ],
+      "balanced": [
+        1,
+        6
+      ],
+      "wide": [
+        1,
+        15
+      ],
+      "gallery": "r35",
+      "group": "complex"
+    },
+    {
+      "i": 15,
+      "file": "2350945.jpg",
+      "q": "雨夜的路面映出黄色的灯光，路上有人打伞",
+      "ms": 64.76,
+      "before": 6,
+      "pre": 6,
+      "strict": [
+        0,
+        2
+      ],
+      "balanced": [
+        0,
+        3
+      ],
+      "wide": [
+        6,
+        7
+      ],
+      "gallery": "r35",
+      "group": "complex"
+    },
+    {
+      "i": 16,
+      "file": "2351197.jpg",
+      "q": "大楼旁的人行道上有施工围栏和黄色交通灯",
+      "ms": 102.87,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        1
+      ],
+      "balanced": [
+        1,
+        1
+      ],
+      "wide": [
+        1,
+        1
+      ],
+      "gallery": "r35",
+      "group": "complex"
+    },
+    {
+      "i": 17,
+      "file": "2351463.jpg",
+      "q": "几个穿着厚衣服的人靠着很高的雪墙，手上有登山工具",
+      "ms": 108.82,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        1
+      ],
+      "balanced": [
+        1,
+        5
+      ],
+      "wide": [
+        1,
+        16
+      ],
+      "gallery": "r35",
+      "group": "complex"
+    },
+    {
+      "i": 18,
+      "file": "2352611.jpg",
+      "q": "高楼的外墙上有个金色的圆钟",
+      "ms": 60.75,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        1
+      ],
+      "balanced": [
+        1,
+        1
+      ],
+      "wide": [
+        1,
+        5
+      ],
+      "gallery": "r35",
+      "group": "complex"
+    },
+    {
+      "i": 19,
+      "file": "2353125.jpg",
+      "q": "猫从汽车的窗户里探出头看外面",
+      "ms": 114.58,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        1
+      ],
+      "balanced": [
+        1,
+        1
+      ],
+      "wide": [
+        1,
+        1
+      ],
+      "gallery": "r35",
+      "group": "complex"
+    },
+    {
+      "i": 20,
+      "file": "2353515.jpg",
+      "q": "阴天的港口停了很多小船，岸上有白色房子",
+      "ms": 87.69,
+      "before": 4,
+      "pre": 5,
+      "strict": [
+        0,
+        2
+      ],
+      "balanced": [
+        5,
+        8
+      ],
+      "wide": [
+        5,
+        16
+      ],
+      "gallery": "r35",
+      "group": "complex"
+    },
+    {
+      "i": 21,
+      "file": "2353589.jpg",
+      "q": "窗边的木桌上放着笔记本电脑，前面有单独的键盘和鼠标",
+      "ms": 88.86,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        1
+      ],
+      "balanced": [
+        1,
+        1
+      ],
+      "wide": [
+        1,
+        2
+      ],
+      "gallery": "r35",
+      "group": "complex"
+    },
+    {
+      "i": 22,
+      "file": "2353784.jpg",
+      "q": "绿色公交车行驶在种有很多棕榈树的路上",
+      "ms": 102.98,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        1
+      ],
+      "balanced": [
+        1,
+        1
+      ],
+      "wide": [
+        1,
+        1
+      ],
+      "gallery": "r35",
+      "group": "complex"
+    },
+    {
+      "i": 23,
+      "file": "2354201.jpg",
+      "q": "卧室里是白色的床单和枕头，墙上挂着三幅画",
+      "ms": 95.66,
+      "before": 2,
+      "pre": 2,
+      "strict": [
+        0,
+        1
+      ],
+      "balanced": [
+        2,
+        8
+      ],
+      "wide": [
+        2,
+        13
+      ],
+      "gallery": "r35",
+      "group": "complex"
+    },
+    {
+      "i": 24,
+      "file": "2354249.jpg",
+      "q": "雪山上的登山队",
+      "ms": 112.76,
+      "before": 1,
+      "pre": 2,
+      "strict": [
+        0,
+        0
+      ],
+      "balanced": [
+        2,
+        5
+      ],
+      "wide": [
+        2,
+        16
+      ],
+      "gallery": "r35",
+      "group": "short"
+    },
+    {
+      "i": 25,
+      "file": "2354715.jpg",
+      "q": "滑板场里玩滑板",
+      "ms": 106.96,
+      "before": 3,
+      "pre": 2,
+      "strict": [
+        2,
+        3
+      ],
+      "balanced": [
+        2,
+        8
+      ],
+      "wide": [
+        2,
+        14
+      ],
+      "gallery": "r35",
+      "group": "short"
+    },
+    {
+      "i": 26,
+      "file": "2355360.jpg",
+      "q": "户外的玻璃瓶",
+      "ms": 76.73,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        0,
+        0
+      ],
+      "balanced": [
+        1,
+        2
+      ],
+      "wide": [
+        1,
+        8
+      ],
+      "gallery": "r35",
+      "group": "short"
+    },
+    {
+      "i": 27,
+      "file": "2355462.jpg",
+      "q": "沙滩上的黄色冲浪板",
+      "ms": 99.43,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        1
+      ],
+      "balanced": [
+        1,
+        5
+      ],
+      "wide": [
+        1,
+        9
+      ],
+      "gallery": "r35",
+      "group": "short"
+    },
+    {
+      "i": 28,
+      "file": "2355631.jpg",
+      "q": "床两边都亮着灯",
+      "ms": 69.57,
+      "before": 16,
+      "pre": 16,
+      "strict": [
+        0,
+        0
+      ],
+      "balanced": [
+        0,
+        1
+      ],
+      "wide": [
+        16,
+        16
+      ],
+      "gallery": "r35",
+      "group": "short"
+    },
+    {
+      "i": 29,
+      "file": "2356143.jpg",
+      "q": "穿红衣服滑雪的人",
+      "ms": 90.12,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        3
+      ],
+      "balanced": [
+        1,
+        8
+      ],
+      "wide": [
+        1,
+        16
+      ],
+      "gallery": "r35",
+      "group": "short"
+    },
+    {
+      "i": 30,
+      "file": "2356281.jpg",
+      "q": "笼子里的动物",
+      "ms": 66.06,
+      "before": 2,
+      "pre": 2,
+      "strict": [
+        0,
+        0
+      ],
+      "balanced": [
+        2,
+        5
+      ],
+      "wide": [
+        2,
+        16
+      ],
+      "gallery": "r35",
+      "group": "short"
+    },
+    {
+      "i": 31,
+      "file": "2357167.jpg",
+      "q": "写着STOP的红色标志",
+      "ms": 102.3,
+      "before": 3,
+      "pre": 2,
+      "strict": [
+        0,
+        1
+      ],
+      "balanced": [
+        2,
+        8
+      ],
+      "wide": [
+        2,
+        16
+      ],
+      "gallery": "r35",
+      "group": "short"
+    },
+    {
+      "i": 32,
+      "file": "2357837.jpg",
+      "q": "铁轨上的橙红色火车",
+      "ms": 94.89,
+      "before": 2,
+      "pre": 2,
+      "strict": [
+        2,
+        4
+      ],
+      "balanced": [
+        2,
+        8
+      ],
+      "wide": [
+        2,
+        16
+      ],
+      "gallery": "r35",
+      "group": "short"
+    },
+    {
+      "i": 33,
+      "file": "2358340.jpg",
+      "q": "雾中的海滩",
+      "ms": 65.2,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        0,
+        0
+      ],
+      "balanced": [
+        1,
+        3
+      ],
+      "wide": [
+        1,
+        14
+      ],
+      "gallery": "r35",
+      "group": "short"
+    },
+    {
+      "i": 34,
+      "file": "2358541.jpg",
+      "q": "红色双层公交车",
+      "ms": 97.15,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        4
+      ],
+      "balanced": [
+        1,
+        5
+      ],
+      "wide": [
+        1,
+        7
+      ],
+      "gallery": "r35",
+      "group": "short"
+    },
+    {
+      "i": 35,
+      "file": "2358741.jpg",
+      "q": "树荫里的交通标志",
+      "ms": 102.78,
+      "before": 4,
+      "pre": 4,
+      "strict": [
+        4,
+        4
+      ],
+      "balanced": [
+        4,
+        8
+      ],
+      "wide": [
+        4,
+        16
+      ],
+      "gallery": "r35",
+      "group": "short"
+    },
+    {
+      "i": 36,
+      "file": "",
+      "q": "一只蓝色的蝴蝶趴在向日葵上",
+      "ms": 73.57,
+      "before": 0,
+      "pre": 0,
+      "strict": [
+        0,
+        0
+      ],
+      "balanced": [
+        0,
+        0
+      ],
+      "wide": [
+        0,
+        0
+      ],
+      "gallery": "r35",
+      "group": "absent"
+    },
+    {
+      "i": 37,
+      "file": "",
+      "q": "太空站在地球上空飞行",
+      "ms": 83.59,
+      "before": 0,
+      "pre": 0,
+      "strict": [
+        0,
+        0
+      ],
+      "balanced": [
+        0,
+        0
+      ],
+      "wide": [
+        0,
+        1
+      ],
+      "gallery": "r35",
+      "group": "absent"
+    },
+    {
+      "i": 38,
+      "file": "",
+      "q": "水族馆里的鲸鲨",
+      "ms": 65.89,
+      "before": 0,
+      "pre": 0,
+      "strict": [
+        0,
+        0
+      ],
+      "balanced": [
+        0,
+        0
+      ],
+      "wide": [
+        0,
+        0
+      ],
+      "gallery": "r35",
+      "group": "absent"
+    },
+    {
+      "i": 39,
+      "file": "",
+      "q": "熊猫幼崽在啃竹子",
+      "ms": 109.89,
+      "before": 0,
+      "pre": 0,
+      "strict": [
+        0,
+        0
+      ],
+      "balanced": [
+        0,
+        0
+      ],
+      "wide": [
+        0,
+        0
+      ],
+      "gallery": "r35",
+      "group": "absent"
+    },
+    {
+      "i": 40,
+      "file": "",
+      "q": "京剧演员穿着戏服唱戏",
+      "ms": 70.65,
+      "before": 0,
+      "pre": 0,
+      "strict": [
+        0,
+        0
+      ],
+      "balanced": [
+        0,
+        0
+      ],
+      "wide": [
+        0,
+        0
+      ],
+      "gallery": "r35",
+      "group": "absent"
+    },
+    {
+      "i": 41,
+      "file": "",
+      "q": "长着翅膀的绿色巨龙",
+      "ms": 66.4,
+      "before": 0,
+      "pre": 0,
+      "strict": [
+        0,
+        0
+      ],
+      "balanced": [
+        0,
+        0
+      ],
+      "wide": [
+        0,
+        0
+      ],
+      "gallery": "r35",
+      "group": "absent"
+    },
+    {
+      "i": 42,
+      "file": "",
+      "q": "铺满荷花的池塘里有粉色的花",
+      "ms": 70.28,
+      "before": 0,
+      "pre": 0,
+      "strict": [
+        0,
+        0
+      ],
+      "balanced": [
+        0,
+        1
+      ],
+      "wide": [
+        0,
+        16
+      ],
+      "gallery": "r35",
+      "group": "absent"
+    },
+    {
+      "i": 43,
+      "file": "",
+      "q": "一颗心形的巧克力",
+      "ms": 60.49,
+      "before": 0,
+      "pre": 0,
+      "strict": [
+        0,
+        0
+      ],
+      "balanced": [
+        0,
+        1
+      ],
+      "wide": [
+        0,
+        16
+      ],
+      "gallery": "r35",
+      "group": "absent"
+    },
+    {
+      "i": 44,
+      "file": "",
+      "q": "火山在夜里喷出岩浆",
+      "ms": 72.66,
+      "before": 0,
+      "pre": 0,
+      "strict": [
+        0,
+        0
+      ],
+      "balanced": [
+        0,
+        0
+      ],
+      "wide": [
+        0,
+        0
+      ],
+      "gallery": "r35",
+      "group": "absent"
+    },
+    {
+      "i": 45,
+      "file": "",
+      "q": "小提琴家在音乐厅独奏",
+      "ms": 71.41,
+      "before": 0,
+      "pre": 0,
+      "strict": [
+        0,
+        0
+      ],
+      "balanced": [
+        0,
+        0
+      ],
+      "wide": [
+        0,
+        1
+      ],
+      "gallery": "r35",
+      "group": "absent"
+    },
+    {
+      "i": 0,
+      "file": "1031.jpg",
+      "q": "棕榈树下有个临水的小亭子，水面上能看到鸟",
+      "ms": 92.13,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        1
+      ],
+      "balanced": [
+        1,
+        2
+      ],
+      "wide": [
+        1,
+        8
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 1,
+      "file": "1159264.jpg",
+      "q": "两个穿红衣服的人在海边举着冲浪板",
+      "ms": 104.75,
+      "before": 2,
+      "pre": 2,
+      "strict": [
+        2,
+        4
+      ],
+      "balanced": [
+        2,
+        8
+      ],
+      "wide": [
+        2,
+        16
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 2,
+      "file": "1159289.jpg",
+      "q": "客厅的白色扶手椅上趴着一只灰色的猫",
+      "ms": 91.31,
+      "before": 7,
+      "pre": 6,
+      "strict": [
+        0,
+        0
+      ],
+      "balanced": [
+        6,
+        8
+      ],
+      "wide": [
+        6,
+        16
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 3,
+      "file": "1159352.jpg",
+      "q": "棕色的皮沙发和长方形的茶几，墙上挂着电视",
+      "ms": 91.79,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        1
+      ],
+      "balanced": [
+        1,
+        3
+      ],
+      "wide": [
+        1,
+        5
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 4,
+      "file": "1159380.jpg",
+      "q": "木结构的房间里放了一张床，右边有一排窗户",
+      "ms": 94.81,
+      "before": 3,
+      "pre": 3,
+      "strict": [
+        0,
+        2
+      ],
+      "balanced": [
+        3,
+        3
+      ],
+      "wide": [
+        3,
+        6
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 5,
+      "file": "1159522.jpg",
+      "q": "阁楼里两台电脑显示器摆在同一张桌子上",
+      "ms": 101.94,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        1
+      ],
+      "balanced": [
+        1,
+        2
+      ],
+      "wide": [
+        1,
+        3
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 6,
+      "file": "1242.jpg",
+      "q": "日落时分岸边一排房子被阳光照亮",
+      "ms": 111.47,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        0,
+        0
+      ],
+      "balanced": [
+        1,
+        1
+      ],
+      "wide": [
+        1,
+        6
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 7,
+      "file": "1430.jpg",
+      "q": "隔着蓝色的水面可以看见一片城市高楼",
+      "ms": 71.58,
+      "before": 4,
+      "pre": 4,
+      "strict": [
+        0,
+        0
+      ],
+      "balanced": [
+        4,
+        5
+      ],
+      "wide": [
+        4,
+        16
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 8,
+      "file": "1592223.jpg",
+      "q": "一个人穿着牛仔裤在电视旁边站着",
+      "ms": 109.36,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        1
+      ],
+      "balanced": [
+        1,
+        5
+      ],
+      "wide": [
+        1,
+        9
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 9,
+      "file": "1592231.jpg",
+      "q": "有人正走过马路，前面有个红边三角形交通标志",
+      "ms": 112.91,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        2
+      ],
+      "balanced": [
+        1,
+        2
+      ],
+      "wide": [
+        1,
+        6
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 10,
+      "file": "1592435.jpg",
+      "q": "许多白色帆船挤在码头上",
+      "ms": 68.53,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        1
+      ],
+      "balanced": [
+        1,
+        6
+      ],
+      "wide": [
+        1,
+        11
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 11,
+      "file": "1592595.jpg",
+      "q": "楼房之间的路上有一辆蓝色的公交车",
+      "ms": 97.09,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        3
+      ],
+      "balanced": [
+        1,
+        8
+      ],
+      "wide": [
+        1,
+        14
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 12,
+      "file": "1592688.jpg",
+      "q": "挂钟在壁炉上方，旁边是深色窗帘和沙发",
+      "ms": 103.23,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        0,
+        0
+      ],
+      "balanced": [
+        1,
+        1
+      ],
+      "wide": [
+        1,
+        6
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 13,
+      "file": "1592877.jpg",
+      "q": "红色的老式巴士和白色的客车并排停着",
+      "ms": 91.63,
+      "before": 4,
+      "pre": 1,
+      "strict": [
+        1,
+        4
+      ],
+      "balanced": [
+        1,
+        8
+      ],
+      "wide": [
+        1,
+        16
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 14,
+      "file": "1593066.jpg",
+      "q": "一排人坐在河边的石头台阶上晒太阳",
+      "ms": 95.34,
+      "before": 2,
+      "pre": 2,
+      "strict": [
+        0,
+        0
+      ],
+      "balanced": [
+        2,
+        2
+      ],
+      "wide": [
+        2,
+        16
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 15,
+      "file": "2316052.jpg",
+      "q": "两个拿着奖品的运动员站在红色背景前面",
+      "ms": 105.77,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        0,
+        0
+      ],
+      "balanced": [
+        1,
+        8
+      ],
+      "wide": [
+        1,
+        16
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 16,
+      "file": "2316308.jpg",
+      "q": "金属柜台后面的烤炉里放着很多食物",
+      "ms": 63.95,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        1
+      ],
+      "balanced": [
+        1,
+        8
+      ],
+      "wide": [
+        1,
+        16
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 17,
+      "file": "2316424.jpg",
+      "q": "几头大象站在水边，一头小象靠近大象",
+      "ms": 89.17,
+      "before": 1,
+      "pre": 2,
+      "strict": [
+        2,
+        4
+      ],
+      "balanced": [
+        2,
+        7
+      ],
+      "wide": [
+        2,
+        8
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 18,
+      "file": "2316725.jpg",
+      "q": "穿着红色短袖的人靠在树干旁，胸前有英文",
+      "ms": 68.59,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        1
+      ],
+      "balanced": [
+        1,
+        2
+      ],
+      "wide": [
+        1,
+        3
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 19,
+      "file": "2316817.jpg",
+      "q": "两名年轻人在厨房里举着杯子喝东西",
+      "ms": 111.08,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        1
+      ],
+      "balanced": [
+        1,
+        1
+      ],
+      "wide": [
+        1,
+        1
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 20,
+      "file": "2316836.jpg",
+      "q": "店铺里摆着很多不同大小的陶瓷花瓶",
+      "ms": 150.89,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        1
+      ],
+      "balanced": [
+        1,
+        1
+      ],
+      "wide": [
+        1,
+        1
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 21,
+      "file": "2317127.jpg",
+      "q": "厨房的窗边立着两台叠放的烤箱",
+      "ms": 133.8,
+      "before": 5,
+      "pre": 7,
+      "strict": [
+        0,
+        1
+      ],
+      "balanced": [
+        7,
+        8
+      ],
+      "wide": [
+        7,
+        14
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 22,
+      "file": "2317142.jpg",
+      "q": "从高处往下看，停车场里有一排小汽车",
+      "ms": 110.46,
+      "before": 7,
+      "pre": 6,
+      "strict": [
+        0,
+        3
+      ],
+      "balanced": [
+        6,
+        8
+      ],
+      "wide": [
+        6,
+        16
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 23,
+      "file": "2317241.jpg",
+      "q": "浅黄色的双层巴士沿着一幢老建筑驶过",
+      "ms": 126.44,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        1
+      ],
+      "balanced": [
+        1,
+        1
+      ],
+      "wide": [
+        1,
+        4
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 24,
+      "file": "2317575.jpg",
+      "q": "拥挤的街道上人和牲畜挤在一辆卡车旁",
+      "ms": 115.03,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        1
+      ],
+      "balanced": [
+        1,
+        1
+      ],
+      "wide": [
+        1,
+        1
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 25,
+      "file": "2318394.jpg",
+      "q": "棕色玩具熊坐在亮蓝色的台子上",
+      "ms": 70.89,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        1
+      ],
+      "balanced": [
+        1,
+        2
+      ],
+      "wide": [
+        1,
+        4
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 26,
+      "file": "2318738.jpg",
+      "q": "草地上一只黄黑色的大风筝，旁边站着人",
+      "ms": 114.78,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        1
+      ],
+      "balanced": [
+        1,
+        2
+      ],
+      "wide": [
+        1,
+        7
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 27,
+      "file": "2318861.jpg",
+      "q": "舞台上有一群人在表演，下方坐着观众",
+      "ms": 112.64,
+      "before": 1,
+      "pre": 2,
+      "strict": [
+        0,
+        0
+      ],
+      "balanced": [
+        2,
+        8
+      ],
+      "wide": [
+        2,
+        16
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 28,
+      "file": "2318905.jpg",
+      "q": "有人在灯光昏暗的房间操作笔记本电脑",
+      "ms": 107.03,
+      "before": 2,
+      "pre": 2,
+      "strict": [
+        0,
+        0
+      ],
+      "balanced": [
+        2,
+        5
+      ],
+      "wide": [
+        2,
+        10
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 29,
+      "file": "2319169.jpg",
+      "q": "戴头盔穿黑色皮衣的人骑着摩托车",
+      "ms": 95.22,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        1
+      ],
+      "balanced": [
+        1,
+        1
+      ],
+      "wide": [
+        1,
+        5
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 30,
+      "file": "2319540.jpg",
+      "q": "一辆红色的皮卡车，能看到敞开的后车斗",
+      "ms": 96.14,
+      "before": 4,
+      "pre": 1,
+      "strict": [
+        1,
+        1
+      ],
+      "balanced": [
+        1,
+        8
+      ],
+      "wide": [
+        1,
+        16
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 31,
+      "file": "2320242.jpg",
+      "q": "一个女人站在餐桌旁，桌边还坐着几个人",
+      "ms": 117.3,
+      "before": 6,
+      "pre": 6,
+      "strict": [
+        0,
+        4
+      ],
+      "balanced": [
+        6,
+        8
+      ],
+      "wide": [
+        6,
+        16
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 32,
+      "file": "2320619.jpg",
+      "q": "白色厨房的水池旁边是浅绿色的墙",
+      "ms": 92.21,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        2
+      ],
+      "balanced": [
+        1,
+        8
+      ],
+      "wide": [
+        1,
+        13
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 33,
+      "file": "2320657.jpg",
+      "q": "一个穿白色长袖和黑色裤子的人背对镜头站着",
+      "ms": 93.52,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        1
+      ],
+      "balanced": [
+        1,
+        2
+      ],
+      "wide": [
+        1,
+        7
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 34,
+      "file": "2320680.jpg",
+      "q": "有人手里拿着一只小白熊，戴着红色帽子",
+      "ms": 93.1,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        0,
+        0
+      ],
+      "balanced": [
+        1,
+        3
+      ],
+      "wide": [
+        1,
+        15
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 35,
+      "file": "2321059.jpg",
+      "q": "一只黑狗趴在木板上，后面是草地",
+      "ms": 92.75,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        1
+      ],
+      "balanced": [
+        1,
+        4
+      ],
+      "wide": [
+        1,
+        10
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 36,
+      "file": "2322571.jpg",
+      "q": "几个人围着餐桌站着，桌上有很多玻璃杯",
+      "ms": 85.83,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        0,
+        0
+      ],
+      "balanced": [
+        1,
+        8
+      ],
+      "wide": [
+        1,
+        16
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 37,
+      "file": "2322669.jpg",
+      "q": "卧室的大床上有红色床尾巾，床头墙上有深色装饰",
+      "ms": 98.11,
+      "before": 2,
+      "pre": 1,
+      "strict": [
+        0,
+        0
+      ],
+      "balanced": [
+        1,
+        5
+      ],
+      "wide": [
+        1,
+        9
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 38,
+      "file": "2322890.jpg",
+      "q": "运动员在室外草地上伸手接一个白色飞盘",
+      "ms": 98.47,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        3
+      ],
+      "balanced": [
+        1,
+        4
+      ],
+      "wide": [
+        1,
+        6
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 39,
+      "file": "2323361.jpg",
+      "q": "戴墨镜系领带的男人笑着对镜头举起手里的东西",
+      "ms": 122.75,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        1
+      ],
+      "balanced": [
+        1,
+        2
+      ],
+      "wide": [
+        1,
+        3
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 40,
+      "file": "2323396.jpg",
+      "q": "黑色上衣浅蓝色牛仔裤的人伸开手臂",
+      "ms": 108.76,
+      "before": 80,
+      "pre": 57,
+      "strict": [
+        0,
+        0
+      ],
+      "balanced": [
+        0,
+        3
+      ],
+      "wide": [
+        0,
+        16
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 41,
+      "file": "2323573.jpg",
+      "q": "卧室有一整面红棕色的大衣柜中间带镜子",
+      "ms": 114.87,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        1
+      ],
+      "balanced": [
+        1,
+        1
+      ],
+      "wide": [
+        1,
+        1
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 42,
+      "file": "2323700.jpg",
+      "q": "很大的白色浴缸后面坐着两个人",
+      "ms": 66.39,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        2
+      ],
+      "balanced": [
+        1,
+        8
+      ],
+      "wide": [
+        1,
+        16
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 43,
+      "file": "2324888.jpg",
+      "q": "在坐满观众的棒球场上有人挥棒击球",
+      "ms": 94.91,
+      "before": 2,
+      "pre": 3,
+      "strict": [
+        0,
+        2
+      ],
+      "balanced": [
+        3,
+        8
+      ],
+      "wide": [
+        3,
+        12
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 44,
+      "file": "2325212.jpg",
+      "q": "室外红色的网球场上有人跳起来发球",
+      "ms": 127.28,
+      "before": 2,
+      "pre": 2,
+      "strict": [
+        2,
+        4
+      ],
+      "balanced": [
+        2,
+        8
+      ],
+      "wide": [
+        2,
+        15
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 45,
+      "file": "2325524.jpg",
+      "q": "没有乘客的地下站台，右边的墙是蓝色的",
+      "ms": 70.45,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        3
+      ],
+      "balanced": [
+        1,
+        8
+      ],
+      "wide": [
+        1,
+        16
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 46,
+      "file": "2325614.jpg",
+      "q": "穿白色球衣戴蓝色头盔的棒球运动员准备击球",
+      "ms": 119.76,
+      "before": 6,
+      "pre": 5,
+      "strict": [
+        0,
+        4
+      ],
+      "balanced": [
+        5,
+        8
+      ],
+      "wide": [
+        5,
+        16
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    },
+    {
+      "i": 47,
+      "file": "2325681.jpg",
+      "q": "橘红色小船搁在沙滩上，远处是海",
+      "ms": 131.75,
+      "before": 1,
+      "pre": 1,
+      "strict": [
+        1,
+        1
+      ],
+      "balanced": [
+        1,
+        1
+      ],
+      "wide": [
+        1,
+        1
+      ],
+      "gallery": "r33",
+      "group": "complex"
+    }
+  ],
+  "timed": [
+    {
+      "q": "大熊猫",
+      "label": "语音转写",
+      "start": 3,
+      "end": 9,
+      "visual": {
+        "t": 58.0,
+        "inside": false,
+        "ms": 111.4,
+        "source": ""
+      },
+      "words": {
+        "t": 5.5,
+        "inside": true,
+        "ms": 7.5,
+        "source": "语音转写"
+      }
+    },
+    {
+      "q": "阳台",
+      "label": "语音转写",
+      "start": 14,
+      "end": 20,
+      "visual": {
+        "t": 37.0,
+        "inside": false,
+        "ms": 84.3,
+        "source": ""
+      },
+      "words": {
+        "t": 16.6,
+        "inside": true,
+        "ms": 7.4,
+        "source": "语音转写"
+      }
+    },
+    {
+      "q": "摄影比赛",
+      "label": "语音转写",
+      "start": 25,
+      "end": 31,
+      "visual": {
+        "t": 81.0,
+        "inside": false,
+        "ms": 52.2,
+        "source": ""
+      },
+      "words": {
+        "t": 25.896,
+        "inside": true,
+        "ms": 7.2,
+        "source": "语音转写"
+      }
+    },
+    {
+      "q": "电池",
+      "label": "语音转写",
+      "start": 36,
+      "end": 42,
+      "visual": {
+        "t": 49.0,
+        "inside": false,
+        "ms": 51.7,
+        "source": ""
+      },
+      "words": {
+        "t": 37.892,
+        "inside": true,
+        "ms": 7.5,
+        "source": "语音转写"
+      }
+    },
+    {
+      "q": "奶油蛋糕",
+      "label": "语音转写",
+      "start": 47,
+      "end": 53,
+      "visual": {
+        "t": 40.0,
+        "inside": false,
+        "ms": 90.3,
+        "source": ""
+      },
+      "words": {
+        "t": 49.08,
+        "inside": true,
+        "ms": 7.1,
+        "source": "语音转写"
+      }
+    },
+    {
+      "q": "瀑布",
+      "label": "语音转写",
+      "start": 58,
+      "end": 64,
+      "visual": {
+        "t": 18.0,
+        "inside": false,
+        "ms": 50.2,
+        "source": ""
+      },
+      "words": {
+        "t": 60.656,
+        "inside": true,
+        "ms": 7.0,
+        "source": "语音转写"
+      }
+    },
+    {
+      "q": "红雨伞",
+      "label": "语音转写",
+      "start": 69,
+      "end": 75,
+      "visual": {
+        "t": 38.0,
+        "inside": false,
+        "ms": 86.8,
+        "source": ""
+      },
+      "words": {
+        "t": 72.204,
+        "inside": true,
+        "ms": 8.0,
+        "source": "语音转写"
+      }
+    },
+    {
+      "q": "看星星",
+      "label": "语音转写",
+      "start": 80,
+      "end": 86,
+      "visual": {
+        "t": 48.0,
+        "inside": false,
+        "ms": 53.8,
+        "source": ""
+      },
+      "words": {
+        "t": 83.572,
+        "inside": true,
+        "ms": 7.0,
+        "source": "语音转写"
+      }
+    },
+    {
+      "q": "温水",
+      "label": "语音转写",
+      "start": 91,
+      "end": 97,
+      "visual": {
+        "t": 46.0,
+        "inside": false,
+        "ms": 48.7,
+        "source": ""
+      },
+      "words": {
+        "t": 93.5,
+        "inside": true,
+        "ms": 7.4,
+        "source": "语音转写"
+      }
+    },
+    {
+      "q": "北方",
+      "label": "内嵌字幕",
+      "start": 1,
+      "end": 4,
+      "visual": {
+        "t": 80.0,
+        "inside": false,
+        "ms": 50.8,
+        "source": ""
+      },
+      "words": {
+        "t": 1.0,
+        "inside": true,
+        "ms": 7.4,
+        "source": "内嵌字幕"
+      }
+    },
+    {
+      "q": "靠窗",
+      "label": "内嵌字幕",
+      "start": 12,
+      "end": 15,
+      "visual": {
+        "t": 38.0,
+        "inside": false,
+        "ms": 50.9,
+        "source": ""
+      },
+      "words": {
+        "t": 12.0,
+        "inside": true,
+        "ms": 7.4,
+        "source": "内嵌字幕"
+      }
+    },
+    {
+      "q": "讲座",
+      "label": "内嵌字幕",
+      "start": 23,
+      "end": 26,
+      "visual": {
+        "t": 89.0,
+        "inside": false,
+        "ms": 50.6,
+        "source": ""
+      },
+      "words": {
+        "t": 23.0,
+        "inside": true,
+        "ms": 7.3,
+        "source": "内嵌字幕"
+      }
+    },
+    {
+      "q": "路口",
+      "label": "内嵌字幕",
+      "start": 34,
+      "end": 37,
+      "visual": {
+        "t": 45.0,
+        "inside": false,
+        "ms": 55.0,
+        "source": ""
+      },
+      "words": {
+        "t": 34.0,
+        "inside": true,
+        "ms": 8.8,
+        "source": "内嵌字幕"
+      }
+    },
+    {
+      "q": "童年",
+      "label": "内嵌字幕",
+      "start": 45,
+      "end": 48,
+      "visual": {
+        "t": 69.0,
+        "inside": false,
+        "ms": 66.1,
+        "source": ""
+      },
+      "words": {
+        "t": 45.0,
+        "inside": true,
+        "ms": 8.0,
+        "source": "内嵌字幕"
+      }
+    },
+    {
+      "q": "志愿服务",
+      "label": "内嵌字幕",
+      "start": 56,
+      "end": 59,
+      "visual": {
+        "t": 35.0,
+        "inside": false,
+        "ms": 59.6,
+        "source": ""
+      },
+      "words": {
+        "t": 56.0,
+        "inside": true,
+        "ms": 8.1,
+        "source": "内嵌字幕"
+      }
+    },
+    {
+      "q": "雨停",
+      "label": "内嵌字幕",
+      "start": 67,
+      "end": 70,
+      "visual": {
+        "t": 48.0,
+        "inside": false,
+        "ms": 53.2,
+        "source": ""
+      },
+      "words": {
+        "t": 67.0,
+        "inside": true,
+        "ms": 7.9,
+        "source": "内嵌字幕"
+      }
+    },
+    {
+      "q": "书架",
+      "label": "内嵌字幕",
+      "start": 78,
+      "end": 81,
+      "visual": {
+        "t": 42.0,
+        "inside": false,
+        "ms": 59.2,
+        "source": ""
+      },
+      "words": {
+        "t": 78.0,
+        "inside": true,
+        "ms": 7.4,
+        "source": "内嵌字幕"
+      }
+    },
+    {
+      "q": "白色毛毯",
+      "label": "外挂字幕",
+      "start": 5,
+      "end": 8,
+      "visual": {
+        "t": 38.0,
+        "inside": false,
+        "ms": 59.7,
+        "source": ""
+      },
+      "words": {
+        "t": 5.0,
+        "inside": true,
+        "ms": 7.1,
+        "source": "外挂字幕"
+      }
+    },
+    {
+      "q": "开会",
+      "label": "外挂字幕",
+      "start": 16,
+      "end": 19,
+      "visual": {
+        "t": 90.0,
+        "inside": false,
+        "ms": 54.7,
+        "source": ""
+      },
+      "words": {
+        "t": 16.0,
+        "inside": true,
+        "ms": 7.5,
+        "source": "外挂字幕"
+      }
+    },
+    {
+      "q": "麦田",
+      "label": "外挂字幕",
+      "start": 27,
+      "end": 30,
+      "visual": {
+        "t": 40.0,
+        "inside": false,
+        "ms": 55.6,
+        "source": ""
+      },
+      "words": {
+        "t": 27.0,
+        "inside": true,
+        "ms": 6.4,
+        "source": "外挂字幕"
+      }
+    },
+    {
+      "q": "湖心",
+      "label": "外挂字幕",
+      "start": 38,
+      "end": 41,
+      "visual": {
+        "t": 69.0,
+        "inside": false,
+        "ms": 54.4,
+        "source": ""
+      },
+      "words": {
+        "t": 38.0,
+        "inside": true,
+        "ms": 6.4,
+        "source": "外挂字幕"
+      }
+    },
+    {
+      "q": "书店",
+      "label": "外挂字幕",
+      "start": 49,
+      "end": 52,
+      "visual": {
+        "t": 84.0,
+        "inside": false,
+        "ms": 53.2,
+        "source": ""
+      },
+      "words": {
+        "t": 49.0,
+        "inside": true,
+        "ms": 6.6,
+        "source": "外挂字幕"
+      }
+    },
+    {
+      "q": "照片",
+      "label": "外挂字幕",
+      "start": 60,
+      "end": 63,
+      "visual": {
+        "t": 80.0,
+        "inside": false,
+        "ms": 52.6,
+        "source": ""
+      },
+      "words": {
+        "t": 60.0,
+        "inside": true,
+        "ms": 7.6,
+        "source": "外挂字幕"
+      }
+    },
+    {
+      "q": "快递",
+      "label": "外挂字幕",
+      "start": 71,
+      "end": 74,
+      "visual": {
+        "t": 49.0,
+        "inside": false,
+        "ms": 57.1,
+        "source": ""
+      },
+      "words": {
+        "t": 71.0,
+        "inside": true,
+        "ms": 6.3,
+        "source": "外挂字幕"
+      }
+    },
+    {
+      "q": "第一场雪",
+      "label": "外挂字幕",
+      "start": 82,
+      "end": 85,
+      "visual": {
+        "t": 48.0,
+        "inside": false,
+        "ms": 56.8,
+        "source": ""
+      },
+      "words": {
+        "t": 82.0,
+        "inside": true,
+        "ms": 8.0,
+        "source": "外挂字幕"
+      }
+    },
+    {
+      "q": "球场",
+      "label": "画面字幕",
+      "start": 2,
+      "end": 6,
+      "visual": {
+        "t": 55.0,
+        "inside": false,
+        "ms": 57.7,
+        "source": ""
+      },
+      "words": {
+        "t": 2.0,
+        "inside": true,
+        "ms": 7.4,
+        "source": "画面字幕"
+      }
+    },
+    {
+      "q": "飞机",
+      "label": "画面字幕",
+      "start": 13,
+      "end": 17,
+      "visual": {
+        "t": 47.0,
+        "inside": false,
+        "ms": 93.8,
+        "source": ""
+      },
+      "words": {
+        "t": 13.0,
+        "inside": true,
+        "ms": 7.4,
+        "source": "画面字幕"
+      }
+    },
+    {
+      "q": "森林",
+      "label": "画面字幕",
+      "start": 24,
+      "end": 28,
+      "visual": {
+        "t": 17.0,
+        "inside": false,
+        "ms": 95.7,
+        "source": ""
+      },
+      "words": {
+        "t": 24.0,
+        "inside": true,
+        "ms": 7.2,
+        "source": "画面字幕"
+      }
+    },
+    {
+      "q": "夏夜",
+      "label": "画面字幕",
+      "start": 35,
+      "end": 39,
+      "visual": {
+        "t": 89.0,
+        "inside": false,
+        "ms": 58.0,
+        "source": ""
+      },
+      "words": {
+        "t": 35.0,
+        "inside": true,
+        "ms": 7.7,
+        "source": "画面字幕"
+      }
+    },
+    {
+      "q": "老街",
+      "label": "画面字幕",
+      "start": 46,
+      "end": 50,
+      "visual": {
+        "t": 79.0,
+        "inside": false,
+        "ms": 54.0,
+        "source": ""
+      },
+      "words": {
+        "t": 46.0,
+        "inside": true,
+        "ms": 7.8,
+        "source": "画面字幕"
+      }
+    },
+    {
+      "q": "热气球",
+      "label": "画面字幕",
+      "start": 57,
+      "end": 61,
+      "visual": {
+        "t": 9.0,
+        "inside": false,
+        "ms": 58.0,
+        "source": ""
+      },
+      "words": {
+        "t": 57.0,
+        "inside": true,
+        "ms": 8.1,
+        "source": "画面字幕"
+      }
+    },
+    {
+      "q": "小木屋",
+      "label": "画面字幕",
+      "start": 68,
+      "end": 72,
+      "visual": {
+        "t": 80.0,
+        "inside": false,
+        "ms": 91.7,
+        "source": ""
+      },
+      "words": {
+        "t": 68.0,
+        "inside": true,
+        "ms": 7.7,
+        "source": "画面字幕"
+      }
+    },
+    {
+      "q": "灯光",
+      "label": "画面字幕",
+      "start": 79,
+      "end": 83,
+      "visual": {
+        "t": 9.0,
+        "inside": false,
+        "ms": 52.7,
+        "source": ""
+      },
+      "words": {
+        "t": 79.0,
+        "inside": true,
+        "ms": 8.2,
+        "source": "画面字幕"
+      }
+    }
+  ],
+  "photo_rule_crlf": "0c916e7a3429e800d086927f7bb3c993faafd13d15d9028aa3fe76e76d672de4"
+}

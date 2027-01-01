@@ -28,7 +28,7 @@
 <main class="wrap">
  <section class="hero">
   <div id="intro"><h1>想找哪一幕<span>？</span></h1>
-   <p>用中文描述画面，找到照片或视频里的那几秒。</p>
+   <p>描述画面或输入一句台词，找回照片和视频片段。</p>
    <svg class="art" viewBox="0 0 400 174" aria-hidden="true">
     <defs>
      <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#879bfd"/><stop offset="1" stop-color="#e8e9ff"/></linearGradient>
@@ -64,7 +64,7 @@
    <button class="square" type="button" title="清除搜索" id="reset" hidden><svg class="ico"><use href="#close"/></svg></button>
    <button type="submit" class="primary" id="go">搜索</button>
   </form>
-  <div class="tips" id="tips"><span>试试</span><button>海里冲浪的人</button><button>大象在河边喝水</button><button>日落时的雪地</button></div>
+  <div class="tips" id="tips"><span>试试</span><button>海里冲浪的人</button><button>大象在河边喝水</button><button>日落时的雪地</button><button id="spokenTip" hidden>摄影比赛</button></div>
  </section>
  <section id="progress" hidden aria-live="polite"><div class="row"><div><strong id="phase"></strong><div id="detail"></div></div><button id="cancel">取消</button></div><progress id="bar"></progress></section>
  <div id="notice" role="status" hidden></div>
@@ -72,15 +72,19 @@
   <div class="row sectionLine"><h2>添加到媒体库</h2><button id="example" class="link" hidden>试用示例库 <svg class="ico"><use href="#more"/></svg></button></div>
   <div class="choices">
    <button data-action="album"><span class="tile"><svg class="ico"><use href="#album"/></svg></span><span><b>选择相册文件夹</b><small>包含子文件夹里的照片</small></span><svg class="ico"><use href="#add"/></svg></button>
-   <button data-action="video"><span class="tile"><svg class="ico"><use href="#video"/></svg></span><span><b>添加长视频</b><small>可以一次选择多个视频</small></span><svg class="ico"><use href="#add"/></svg></button>
+   <button data-action="video"><span class="tile"><svg class="ico"><use href="#video"/></svg></span><span><b>添加长视频</b><small>支持画面、对白和字幕检索</small></span><svg class="ico"><use href="#add"/></svg></button>
   </div>
   <p class="privacy"><svg class="ico"><use href="#lock"/></svg>本机建立索引，保留原文件。首次添加需要一些时间。</p>
  </section>
  <section id="collection" hidden>
   <div class="row tools">
-   <div class="tabs" role="group" aria-label="按内容筛选"><button data-kind="all" aria-pressed="true">全部</button><button data-kind="album" aria-pressed="false">照片</button><button data-kind="video" aria-pressed="false">视频</button></div>
-   <div class="actions"><select id="source" aria-label="限定来源"><option value="">所有来源</option></select><button id="addBtn" class="secondary"><svg class="ico"><use href="#add"/></svg>添加</button></div>
+   <div class="tabs" role="group" aria-label="按内容筛选"><button data-kind="all" aria-pressed="true">全部</button><button data-kind="album" aria-pressed="false">照片</button><button data-kind="video" aria-pressed="false">视频画面</button><button data-kind="words" aria-pressed="false">对白与字幕</button></div>
+   <div class="actions settings">
+    <select id="level" aria-label="照片保留标准" title="照片保留标准"><option value="strict">筛选 · 严格</option><option value="balanced" selected>筛选 · 均衡</option><option value="wide">筛选 · 宽松</option></select>
+    <select id="channel" aria-label="文字来源" hidden><option value="words">对白和字幕</option><option value="speech">仅对白</option><option value="captions">仅字幕</option></select>
+    <select id="source" aria-label="限定来源"><option value="">所有来源</option></select><button id="addBtn" class="secondary"><svg class="ico"><use href="#add"/></svg>添加</button></div>
   </div>
+  <div class="directions" id="directions" hidden></div>
   <div class="row resultsLine"><h2 id="heading">最近添加</h2><span id="stats" aria-live="polite"></span></div>
   <p id="hint"></p><div id="gallery"></div>
   <button id="next" hidden>显示更多</button>
@@ -91,11 +95,13 @@
  <p>首次添加会保存缩略图和画面特征。原文件变化后，点刷新更新索引。</p>
  <div class="actions"><button data-action="album" class="primary"><svg class="ico"><use href="#album"/></svg>添加相册</button><button data-action="video" class="secondary"><svg class="ico"><use href="#video"/></svg>添加视频</button></div>
  <p class="fine">照片支持 JPG、PNG、WebP、BMP、TIFF。视频支持 MP4、MOV、WebM、MKV 等，浏览器播放推荐 H.264 编码的 MP4。</p>
+ <p id="speechStatus" class="fine"></p>
  <div id="sources"></div>
- <p class="fine">移除只清理本机索引，原文件会保留。查找依据画面内容，不搜索对白和声音。</p>
+ <p class="fine">移除只清理本机索引，原文件会保留。转写文字与缩略图一起保存在本机。</p>
 </dialog>
 <dialog id="viewer" aria-labelledby="file">
  <div class="row"><div><h2 id="file"></h2><p id="sub"></p></div><button data-close class="square" aria-label="关闭预览"><svg class="ico"><use href="#close"/></svg></button></div>
+ <div id="quote" hidden></div>
  <div id="stage"></div>
  <div id="strip" aria-label="命中帧前后的画面" hidden></div>
  <div id="playline" hidden><button id="replay"><svg class="ico"><use href="#play"/></svg>播放片段</button><button id="peak">命中画面</button><span id="range"></span></div>

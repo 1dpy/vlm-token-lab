@@ -57,7 +57,8 @@ def test_incremental_and_persistence(instance,tmp_path):
     assert build(instance,"album",root)==dict(encoded=2,skipped=1,reused=0,removed=0)
     assert build(instance,"album",root)["reused"]==2
     results=lib.search("红色","album","",0)
-    assert results["total"]==2
+    assert results["total"]==1  # The unrelated green photo is below the album cutoff.
+    assert lib.search("","album","",0)["total"]==2
     assert Path(results["items"][0]["name"]).name=="2.png"
     assert lib.search("红色","video","",0)["total"]==0
     assert instance.matcher.text_count==1
@@ -159,7 +160,7 @@ def test_bad_range(header):
 def test_loopback_and_picker(instance,tmp_path,monkeypatch):
     path=tmp_path/"private.mp4"
     path.write_bytes(bytes(range(100)))
-    monkeypatch.setattr(library,"frames",lambda *_:iter([(0,Image.new("RGB",(8,8)),1)]))
+    monkeypatch.setattr(library,"frames",lambda *_:iter([(0,Image.new("RGB",(8,8),"red"),1)]))
     instance.library.picker=lambda kind,stop:[path]
     with studio.server(0,instance) as httpd:
         t=threading.Thread(target=httpd.serve_forever,daemon=True)

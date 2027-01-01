@@ -13,6 +13,9 @@ import threading
 import time
 
 from .get_siglip import available
+from .get_library_speech import ready as speech_ready
+from . import library_captions as captions, library_photos as photos
+from .library_text_search import search as search_words
 from .library import (Cancelled, EXAMPLES, Index, InvalidMedia, VIDEOS, check,
                       jpeg, photo, query_text)
 
@@ -85,7 +88,11 @@ def stream(handler, path, size):
 
 def example_sources():
     folder, film = EXAMPLES/"相册示例", EXAMPLES/"世界片段.mp4"
-    return [("album", folder), ("video", film)] if folder.is_dir() and film.is_file() else []
+    sample = EXAMPLES/"拾景对白练习.mp4"
+    out = [("album", folder), ("video", film)] if folder.is_dir() and film.is_file() else []
+    if sample.is_file():
+        out.append(("video", sample))
+    return out
 
 
 class Library:
@@ -139,7 +146,7 @@ class Library:
         with self.lock:
             current = self.job.copy()
         return dict(job=current, sources=self.index.sources(), example=bool(example_sources()),
-                    ready=available(), explorer=sys.platform == "win32")
+                    ready=available(), speech=speech_ready(), explorer=sys.platform == "win32")
 
     def encoder(self):
         # The same instance and lock as the studio prevent a second model allocation.
@@ -153,11 +160,15 @@ class Library:
             self.app.matcher = Matcher(device)
         return self.app.matcher
 
+    def _videos(self):
+        with self.index.db() as db:
+            return [(key,Path(root)) for key,root in db.execute("SELECT id,root FROM sources WHERE kind='video'")]
+
     def _worker(self, action, key):
-        counts = dict(encoded=0, reused=0, skipped=0, removed=0)
+        counts = dict(encoded=0, reused=0, skipped=0, removed=0, cues=0)
         failures = []
         try:
-            if action == "refresh":
+            if action in ("refresh","speech","ocr","captions"):
                 sources = [self.index.source(key)]
             elif action == "example":
                 sources = example_sources()
@@ -173,9 +184,15 @@ class Library:
                     check(self.stop)
                     self.progress(phase="wait")
                 try:
-                    report = self.index.build(kind,root,self.encoder,self.stop,self.progress)
-                    for name,v in report.items():
-                        counts[name] += v
+                    if action not in ("speech","ocr","captions"):
+                        report = self.index.build(kind,root,self.encoder,self.stop,self.progress)
+                        for name,v in report.items():
+                            counts[name] += v
+                    if kind=="video":
+                        sid=next((k for k,p in self._videos() if p==root.absolute()),None)
+                        mode=action if action in ("ocr","speech","captions") else "auto"
+                        if sid:
+                            counts["cues"] += captions.update(self.index,sid,self.stop,self.progress,mode)
                 except InvalidMedia as exc:
                     failures.append(f"{root.name} · {exc}")
                 except (OSError,ValueError):
@@ -200,9 +217,18 @@ class Library:
             threading.Thread(target=self._worker,args=(action,key),daemon=True).start()
             return self.job.copy()
 
-    def search(self, q, scope, key, offset):
+    def search(self, q, scope, key, offset, mode="balanced", channel="visual"):
         begin = time.perf_counter()
         vector = None
+        if q and (channel!="visual" or scope=="all" and captions.SPOKEN.search(q)):
+            channel = channel if channel!="visual" else "words"
+            needle = captions.extract(q)
+            rows = search_words(self.index,needle,key,channel)
+            if not rows and needle!=q:
+                rows = search_words(self.index,q,key,channel)
+                if rows:
+                    needle=q
+            return self.page_results(rows,offset,begin,channel,needle)
         q = query_text(q)
         if q:
             with self.lock:
@@ -212,28 +238,32 @@ class Library:
                     raise InvalidMedia("正在处理其他任务，请完成或取消后再搜。")
                 try:
                     # Reuse one inference thread instead of recreating the CPU kernel team per request.
-                    vector = self.text_worker.submit(lambda: self.encoder().texts([q])[0]).result()
+                    vector = self.text_worker.submit(lambda: photos.encode(self.encoder(),q)).result()
                     with self.lock:
                         self.queries[q] = vector
                         if len(self.queries)>48:
                             self.queries.popitem(last=False)
                 finally:
                     self.app.lock.release()
-        matches = self.index.rank(vector,scope,key)
+        full,photo = vector if vector is not None else (None,None)
+        matches = self.index.rank(full,scope,key,photo_vector=photo,mode=mode)
+        return self.page_results(matches,offset,begin,"visual",q)
+
+    def page_results(self, matches, offset, begin, channel, needle):
         items = matches[offset:offset+36]
         for x in items:
             x.update(thumb=self.url("thumb",x["id"]),view=self.url("view",x["id"]))
-        return dict(items=items,total=len(matches),elapsed=round((time.perf_counter()-begin)*1000,1))
+        return dict(items=items,total=len(matches),channel=channel,needle=needle,elapsed=round((time.perf_counter()-begin)*1000,1))
 
     def action(self, data):
-        if not isinstance(data,dict) or not set(data) <= {"action","key","q","scope","offset","id"}:
+        if not isinstance(data,dict) or not set(data) <= {"action","key","q","scope","offset","id","mode","channel"}:
             raise InvalidMedia("请求格式有误。")
         action,key = data.get("action"),data.get("key","")
         if not isinstance(key,str) or key and not re.fullmatch("[0-9a-f]{32}",key):
             raise InvalidMedia("来源无效。")
         if action == "state":
             return self.state()
-        if action in ("album","video","refresh","example"):
+        if action in ("album","video","refresh","example","speech","ocr","captions"):
             return self.start(action,key)
         if action == "cancel":
             with self.lock:
@@ -251,7 +281,10 @@ class Library:
             if (not isinstance(query,str) or len(query)>240 or scope not in ("album","video","all") or
                     type(offset) is not int or offset<0):
                 raise InvalidMedia("请用 240 字以内的文字描述画面。")
-            return self.search(query,scope,key,offset)
+            mode,channel=data.get("mode","balanced"),data.get("channel","visual")
+            if mode not in tuple(photos.PRESETS) or channel not in ("visual","words","speech","captions"):
+                raise InvalidMedia("筛选方式无效。")
+            return self.search(query,scope,key,offset,mode,channel)
         if action == "neighbors" and type(data.get("id")) is int:
             return [dict(point=t,thumb=self.url("thumb",sid))
                     for sid,t in self.index.neighbors(data["id"])]

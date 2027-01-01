@@ -206,6 +206,9 @@ class Index:
                           id INTEGER PRIMARY KEY AUTOINCREMENT, src TEXT REFERENCES sources(id)
                           ON DELETE CASCADE, name TEXT, bytes INTEGER, mtime INTEGER,
                           sec REAL, vector BLOB, preview BLOB, UNIQUE(src,name,sec));
+                        CREATE TABLE IF NOT EXISTS tracks(
+                          src TEXT REFERENCES sources(id) ON DELETE CASCADE, kind TEXT, stamp TEXT,
+                          count INTEGER, payload TEXT, PRIMARY KEY(src,kind));
                     """)
                 finally:
                     con.close()
@@ -222,7 +225,10 @@ class Index:
         with self.db() as db:
             rows = db.execute("""SELECT s.id,root,kind,duration,count(i.id),updated FROM sources s
                     JOIN samples i ON s.id=i.src GROUP BY s.id ORDER BY updated DESC""").fetchall()
-        return [dict(id=k, name=Path(path).name or path, kind=kind, duration=d, count=n,
+            tracks = {}
+            for src,track,count in db.execute("SELECT src,kind,count FROM tracks"):
+                tracks.setdefault(src,{})[track]=count
+        return [dict(id=k, name=Path(path).name or path, kind=kind, duration=d, count=n, tracks=tracks.get(k,{}),
                      example=Path(path).parent == EXAMPLES.absolute()) for k,path,kind,d,n,_ in rows]
 
     def source(self, key):
@@ -261,6 +267,8 @@ class Index:
                 return dict(encoded=0, reused=len(old), skipped=0, removed=0)
             db.execute("INSERT OR IGNORE INTO sources VALUES (?,?,?,?,?)",
                        (key, str(root), kind, 0., time.time()))
+            if movie:
+                db.execute("DELETE FROM tracks WHERE src=?", (key,))
             deleted = set(old)-unchanged
             db.executemany("DELETE FROM samples WHERE src=? AND name=?", [(key,n) for n in deleted])
             batch, meta = [], []
@@ -370,12 +378,13 @@ class Index:
             self.cache = banks
             return banks
 
-    def rank(self, text_vector=None, scope="all", source=""):
+    def rank(self, text_vector=None, scope="all", source="", *, photo_vector=None, mode="balanced"):
         results = []
         for key,title,kind,duration,ids,names,times,vectors in self.banks():
             if scope not in ("all",kind) or source and key != source:
                 continue
-            scores = (np.einsum("ij,j->i", vectors, text_vector) if text_vector is not None
+            query = photo_vector if kind=="album" and photo_vector is not None else text_vector
+            scores = (np.einsum("ij,j->i", vectors, query) if query is not None
                       else np.zeros(len(ids)))
             if kind == "video":
                 if text_vector is None:
@@ -389,4 +398,14 @@ class Index:
                              name=names[i] or title, point=times[i], start=start, end=end, duration=duration)))
         if text_vector is not None:
             results.sort(key=lambda pair: -pair[0])
+        if photo_vector is not None:
+            from .library_photos import shortlist
+            if scope=="all":
+                # Do not fill a mixed album search with unrelated video suggestions.
+                # The video-only tab still exposes its full set of candidate intervals.
+                from .library_photos import PRESETS
+                floor,gap,_=PRESETS[mode]
+                best=next((s for s,r in results if r["kind"]=="video"),0.)
+                results=[(s,r) for s,r in results if r["kind"]!="video" or s>=max(floor,best-gap)]
+            return shortlist(results, mode)
         return [r for _,r in results]

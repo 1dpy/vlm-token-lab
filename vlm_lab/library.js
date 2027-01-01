@@ -19,6 +19,7 @@ function clock(seconds){
   const two=x=>String(x).padStart(2,"0");
   return (h?two(h)+":":"")+two(Math.floor(n/60)%60)+":"+two(n%60);
 }
+const exactTime=s=>clock(Math.round(s*10)/10)+"."+Math.round(s*10)%10;
 const interval=x=>clock(x.start)+" – "+clock(Math.ceil(x.end));
 const movie=x=>x.kind==="video";
 const label=x=>x.name.split(/[\\/]/).pop();
@@ -40,7 +41,7 @@ function jobView(job){
   [...all("[data-action]"),$("example"),$("go"),$("cancel")].forEach(b=>b.disabled=!!job.active);
   $("cancel").disabled=false;
   if(!job.active)return;
-  const title={pick:"请在系统窗口中选择文件",scan:"正在检查文件",wait:"等待实验台完成推理",index:"正在建立本地索引"};
+  const title={captions:"读取内嵌和同名字幕",speech:"正在本机转写对白",ocr:"识别画面下方的字幕",pick:"请在系统窗口中选择文件",scan:"正在检查文件",wait:"等待实验台完成推理",index:"正在建立本地索引"};
   $("phase").textContent=title[job.phase]||"准备中";
   let detail=job.name||"";
   if(job.size>1)detail=job.num+" / "+job.size+"　"+detail;
@@ -55,6 +56,11 @@ function jobView(job){
 }
 function setScope(value){
   scope=value;
+  $("channel").hidden=scope!=="words";
+  $("level").hidden=scope==="video"||scope==="words";
+  $("query").placeholder=scope==="words"?"输入一句台词或几个关键词":"比如，海边有人站在冲浪板上";
+  $("directions").hidden=scope!=="words";
+  $("directions").textContent="输入原话关键词，例如「摄影比赛」。画面里的硬字幕请先在媒体库中识别。";
   all("[data-kind]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.kind===value)));
 }
 function updateLibrary(){
@@ -65,9 +71,11 @@ function updateLibrary(){
   $("first").hidden=has;$("collection").hidden=!has;
   $("example").hidden=!state.example;
   $("tips").hidden=has&&!sources.some(s=>s.example);
+  $("spokenTip").hidden=!sources.some(s=>s.example&&s.tracks?.speech);
   const chosen=$("source").value;
   $("source").replaceChildren(new Option("所有来源",""));
   $("sources").replaceChildren();
+  $("speechStatus").textContent=state.speech?"添加视频时自动转写第一条音轨，读取内嵌字幕和同名字幕文件。画面内的字幕可按需识别。":"可搜索内嵌和同名字幕。安装离线语音组件后，刷新视频即可识别对白。";
   for(const s of sources){
     $("source").add(new Option(s.name,s.id));
     const row=el("div","origin"), name=el("div",null,s.name);
@@ -84,6 +92,19 @@ function updateLibrary(){
       }catch(err){$("drawer").close();report(err)}
     };
     row.append(icon(s.kind),name,refresh,remove);$("sources").append(row);
+    if(movie(s)){
+      const tracks=s.tracks||{};
+      const count=el("small","counts","对白 "+(tracks.speech||0)+" · 字幕 "+(tracks.captions||0)+" · 画面文字 "+(tracks.ocr||0));
+      name.append(count);
+      const group=el("div","trackActions");
+      for(const [kind,text] of [["speech","识别对白"],["ocr","识别画面字幕"]]){
+        if(kind in tracks||kind==="speech"&&!state.speech)continue;
+        const button=el("button","",text);
+        button.disabled=!!state.job.active;
+        button.onclick=()=>start(kind,s.id);group.append(button);
+      }
+      if(group.childElementCount)$("sources").append(group);
+    }
   }
   if(sources.some(s=>s.id===chosen))$("source").value=chosen;
   $("reveal").hidden=!state.explorer;
@@ -94,6 +115,7 @@ function completed(j){
   if(j.phase==="cancelled")return notice("已取消，之前完成的索引仍可用。");
   const r=j.report;
   const lines=["索引已更新。新增或重算 "+r.encoded+" 个画面，复用 "+r.reused+" 个文件。"];
+  if(r.cues)lines.push("已写入 "+r.cues+" 条带时间的文字。");
   if(r.skipped)lines.push("跳过 "+r.skipped+" 张无法读取的图片。");
   if(r.removed)lines.push("清理了 "+r.removed+" 条已移走的文件记录。");
   if(j.errors.length&&r.encoded+r.reused===0)lines.length=0;
@@ -124,7 +146,7 @@ async function readState(initial=false){
 }
 async function start(action,key=""){
   $("drawer").close();notice();
-  if(action!=="refresh"){setScope("all");$("source").value=""}
+  if(!key){setScope("all");$("source").value=""}
   if(!state.sources.length&&$("query").value.trim())pendingQuery=true;
   try{
     const job=await api(action,{key});activeJob=job.number;jobView(job);
@@ -135,9 +157,12 @@ function card(x,index){
   const tile=el("button","result"), preview=el("span","preview"), img=new Image();
   img.loading="lazy";img.alt="";img.src=x.thumb;preview.append(img);
   const bottom=el("span","caption");
-  const desc=movie(x)?(query?"命中 "+clock(x.point)+" · 全长 "+clock(x.duration):"视频 · "+clock(x.duration)):x.title;
+  const desc=x.text?x.label+" · "+exactTime(x.point):movie(x)?(query?"命中 "+clock(x.point)+" · 全长 "+clock(x.duration):"视频 · "+clock(x.duration)):x.title+(x.similarity==null?"":" · 相似度 "+x.similarity.toFixed(3));
   bottom.append(el("b",null,label(x)),el("small",null,desc));
-  if(index===0&&query){preview.append(el("span","best","最相似"))}
+  if(x.text){
+    bottom.append(el("span","excerpt",x.text));
+    preview.append(el("span","best",x.exact?"原文命中":"近似匹配"));
+  }else if(index===0&&query){preview.append(el("span","best","最相似"))}
   if(movie(x)){
     const tag=el("span","tag",query?interval(x):clock(x.duration));tag.prepend(icon("play"));preview.append(tag);
     if(query){
@@ -160,17 +185,24 @@ async function show(more=false){
     }
   },230);
   try{
-    const data=await api("search",{q:query,scope,key:$("source").value,offset:more?results.length:0});
+    const data=await api("search",{q:query,scope:scope==="words"?"video":scope,
+      channel:scope==="words"?$("channel").value:"visual",mode:$("level").value,
+      key:$("source").value,offset:more?results.length:0});
     if(serial!==requestNumber)return;
     if(!more){results=[];$("gallery").replaceChildren()}
     for(const x of data.items){
       $("gallery").append(card(x,results.length));results.push(x);
     }
     $("next").hidden=results.length>=data.total;
-    $("heading").textContent=query?"“"+query+"” 的相关画面":"媒体浏览";
+    const words=data.channel!=="visual";
+    if(words&&scope!=="words"){setScope("words");$("channel").value=data.channel}
+    $("heading").textContent=query?"“"+(words?data.needle:query)+"” 的"+(words?"时间位置":"相关画面"):"媒体浏览";
     $("stats").textContent=query?data.total+" 个候选 · 检索 "+data.elapsed+" ms":data.total+" 个文件";
-    $("hint").textContent=!results.length?"当前筛选下没有素材，试试其他来源。":
-      query?(data.items.some(movie)?"按画面相似度排序，视频时间段为估计范围。":"按画面相似度排序，点开照片可定位原文件。"):"输入中文描述查找画面，或直接点开文件。";
+    const policy={strict:"严格 · 最低 0.105，最多 4 张",balanced:"均衡 · 最低 0.080，最多 8 张",wide:"宽松 · 最低 0.055，最多 16 张"};
+    $("hint").textContent=!query?"选择来源或直接搜索。":words?
+      (results.length?"按匹配程度和时间排序，点开可从原话附近播放。":"没有匹配的台词。试试更短的原话，或到媒体库刷新视频、识别画面字幕。"):
+      !results.length?"没有符合条件的结果。可降低筛选标准或换个描述。":scope==="video"?
+      "时间段为估计范围，点开可查看前后画面。":"照片"+policy[$("level").value]+"。相似度是排序分数，不代表命中概率。";
   }catch(err){if(serial===requestNumber){$("stats").textContent="";report(err)}}
   finally{clearTimeout(waiting);if(serial===requestNumber)$("gallery").removeAttribute("aria-busy")}
 }
@@ -198,8 +230,9 @@ async function filmstrip(x,media){
   const targets=[start,(start+x.point)/2,x.point,(x.point+end)/2,end];
   const frames=new Set(targets.map(sec=>nearby.reduce((best,f)=>
     Math.abs(f.point-sec)<Math.abs(best.point-sec)?f:best)));
+  const nearest=nearby.reduce((a,b)=>Math.abs(a.point-x.point)<Math.abs(b.point-x.point)?a:b);
   for(const f of frames){
-    const b=el("button",f.point===x.point?"hit":""),img=new Image();
+    const b=el("button",f===nearest?"hit":""),img=new Image();
     img.src=f.thumb;img.alt="";
     b.append(img,el("span",null,clock(f.point)));
     b.title="查看 "+clock(f.point);
@@ -217,6 +250,8 @@ function openItem(index){
   clearViewer();
   focusIndex=index;
   const x=results[index],video=movie(x);
+  $("quote").hidden=!x.text;
+  $("quote").textContent=x.text?x.label+"　"+exactTime(x.point)+" – "+exactTime(x.matchEnd)+"　"+x.text:"";
   $("file").textContent=label(x);
   $("sub").textContent=video?(query?"建议片段 "+interval(x)+"　·　":"")+"全长 "+clock(x.duration):x.title+" / "+x.name;
   $("number").textContent=(index+1)+" / "+results.length;
@@ -245,7 +280,7 @@ function openItem(index){
     media.onseeking=()=>{if(media.currentTime<x.start-.1||media.currentTime>x.end+.1)limited=false};
     $("range").textContent="拖动进度条可看完整视频";
     $("replay").onclick=()=>jump(x.start,true);
-    $("peak").textContent="命中 "+clock(x.point);
+    $("peak").textContent="命中 "+(x.text?exactTime(x.point):clock(x.point));
     $("peak").onclick=()=>{limited=false;media.pause();media.currentTime=x.point};
   }else media.alt=x.name;
   $("stage").append(media);media.src=x.view;
@@ -263,14 +298,24 @@ $("cancel").onclick=()=>api("cancel").catch(report);
 $("queryBox").onsubmit=e=>{e.preventDefault();submit()};
 $("query").oninput=()=>{$("reset").hidden=!$("query").value};
 $("reset").onclick=()=>{$("query").value="";$("query").focus();$("reset").hidden=true;query="";pendingQuery=false;notice();show()};
-all("#tips button").forEach(b=>b.onclick=()=>{$("query").value=b.textContent;submit()});
+all("#tips button").forEach(b=>b.onclick=()=>{
+  if(b.id==="spokenTip"){
+    setScope("words");$("channel").value="words";$("source").value="";
+  }else if(scope==="words")setScope("all");
+  $("query").value=b.textContent;submit();
+});
 all("[data-kind]").forEach(b=>b.onclick=()=>{
   setScope(b.dataset.kind);
   const selected=state.sources.find(s=>s.id===$("source").value);
-  if(selected&&scope!=="all"&&scope!==selected.kind)$("source").value="";
+  if(selected&&scope!=="all"&&(scope==="words"?"video":scope)!==selected.kind)$("source").value="";
   show();
 });
-$("source").onchange=()=>{setScope("all");show()};
+$("source").onchange=()=>{
+  const selected=state.sources.find(s=>s.id===$("source").value);
+  if(selected&&scope!=="all"&&(scope==="words"?"video":scope)!==selected.kind)setScope("all");
+  show();
+};
+$("level").onchange=$("channel").onchange=()=>show();
 $("next").onclick=()=>show(true);
 $("prevItem").onclick=()=>openItem(focusIndex-1);
 $("nextItem").onclick=()=>openItem(focusIndex+1);
