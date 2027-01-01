@@ -1,0 +1,1046 @@
+{
+  "gallery": {
+    "train": {
+      "size": 48,
+      "fingerprint": "7d9aa9f8607a162b1096d43b2a8d2cc95b70df950600ded256f3981bbad1ffe6"
+    },
+    "dog": {
+      "size": 48,
+      "fingerprint": "12e4d17d56a92b40090d46ed824bb1d759c77b6686ee302b42b504942764e9cd"
+    },
+    "pizza": {
+      "size": 48,
+      "fingerprint": "0f526d0e8976f03bec6d74e4f30e036f30d9d1a28045d9c046dfb6e741f5e2a0"
+    },
+    "umbrella": {
+      "size": 48,
+      "fingerprint": "843e2275731c31171790c417ff79cad0b86957b358e1a0bd889a9c40e01c1435"
+    },
+    "skateboard": {
+      "size": 48,
+      "fingerprint": "a7223c7be2af30d6e0e82d9b71d88f20bc3a899dcf95501a74eb62d2839fa692"
+    },
+    "airplane": {
+      "size": 48,
+      "fingerprint": "cb42fa1c1a50604a370510d4c3e7b15d765a1086dde98a1a0ef89f2356f9724d"
+    },
+    "elephant": {
+      "size": 48,
+      "fingerprint": "5e13f7c3b9f3f0eb3ed86a0b262555a87786809cb63f9c7c1b524715f81f6e64"
+    },
+    "surfboard": {
+      "size": 48,
+      "fingerprint": "914c76dbd8b0d5bb9bc3aa007ddc03d9e159d5aaf8ca4cc2e53526207cb1cee9"
+    }
+  },
+  "cases": [
+    {
+      "topic": "train",
+      "group": "spoken",
+      "target": "2331892.jpg",
+      "q": "帮忙翻翻我手机里那张，天快黑了，站台灯把火车头边上照得橙红橙红的",
+      "detail": ""
+    },
+    {
+      "topic": "train",
+      "group": "spoken",
+      "target": "2411295.jpg",
+      "q": "我记得有张黄脑袋的火车拐弯过来，边上紧挨着小楼来着，能找到吗",
+      "detail": ""
+    },
+    {
+      "topic": "train",
+      "group": "spoken",
+      "target": "2405676.jpg",
+      "q": "就是从车窗边往前拍的，远处铁轨上有个红色车头的那张",
+      "detail": ""
+    },
+    {
+      "topic": "train",
+      "group": "vague",
+      "target": "2318637.jpg",
+      "q": "模模糊糊记得有个两层的火车",
+      "detail": "是张黑白照，能看到敞开的一扇车门"
+    },
+    {
+      "topic": "train",
+      "group": "vague",
+      "target": "2371739.jpg",
+      "q": "之前拍的雪地上有个人在滑雪",
+      "detail": "离镜头很近，侧着身子，身后扬起了雪"
+    },
+    {
+      "topic": "train",
+      "group": "vague",
+      "target": "2364274.jpg",
+      "q": "大概是在高处拍的，火车在公路中间",
+      "detail": "两侧公路都是直的，路旁有两排秋天的树"
+    },
+    {
+      "topic": "train",
+      "group": "mistaken",
+      "target": "2410596.jpg",
+      "q": "火车在一堆电线下面跑，后面拖着集装箱，车头好像是蓝色的",
+      "detail": ""
+    },
+    {
+      "topic": "train",
+      "group": "mistaken",
+      "target": "2326972.jpg",
+      "q": "山里那趟老式蒸汽火车，旁边是秋天的树林，车厢可能是绿色的",
+      "detail": ""
+    },
+    {
+      "topic": "train",
+      "group": "mistaken",
+      "target": "2317391.jpg",
+      "q": "远处一列红色的客运列车从弯道驶来，左边有信号灯",
+      "detail": ""
+    },
+    {
+      "topic": "train",
+      "group": "precise",
+      "target": "2327927.jpg",
+      "q": "暖黄色阳光下两排橙红色列车中间有一截低矮的站台",
+      "detail": ""
+    },
+    {
+      "topic": "train",
+      "group": "precise",
+      "target": "2364283.jpg",
+      "q": "正面拍的黑色老式蒸汽机车，左边是黄色小屋，有游客在旁边",
+      "detail": ""
+    },
+    {
+      "topic": "train",
+      "group": "precise",
+      "target": "2342074.jpg",
+      "q": "有日文的红色倒三角停车牌，上面是黄色的火车警示牌",
+      "detail": ""
+    },
+    {
+      "topic": "train",
+      "group": "near",
+      "target": "",
+      "q": "我记得车站里有人把一辆红色自行车往火车上搬",
+      "detail": ""
+    },
+    {
+      "topic": "train",
+      "group": "near",
+      "target": "",
+      "q": "有人在铁路桥下面划着黄色的皮划艇",
+      "detail": ""
+    },
+    {
+      "topic": "train",
+      "group": "near",
+      "target": "",
+      "q": "夜晚城市里有亮着彩灯的火车过江，水面上还有烟花",
+      "detail": ""
+    },
+    {
+      "topic": "train",
+      "group": "near",
+      "target": "",
+      "q": "冒烟的蒸汽火车从开满向日葵的田地旁经过",
+      "detail": ""
+    },
+    {
+      "topic": "train",
+      "group": "near",
+      "target": "",
+      "q": "飞机在落日里起飞，近处有个男人比着剪刀手",
+      "detail": ""
+    },
+    {
+      "topic": "train",
+      "group": "absent",
+      "target": "",
+      "q": "好像有张游乐园里小孩坐过山车的照片",
+      "detail": ""
+    },
+    {
+      "topic": "dog",
+      "group": "spoken",
+      "target": "2368390.jpg",
+      "q": "我手机里是不是有这么一张照片，小狗就自己坐在一面特大的脏墙下面",
+      "detail": ""
+    },
+    {
+      "topic": "dog",
+      "group": "spoken",
+      "target": "2378723.jpg",
+      "q": "能帮我翻翻那张不，树底下停了好几排火车，人可以在中间走",
+      "detail": ""
+    },
+    {
+      "topic": "dog",
+      "group": "spoken",
+      "target": "2329590.jpg",
+      "q": "上次出去玩拍的，狗子把脑袋探出车窗了，是从后视镜里看到的那张",
+      "detail": ""
+    },
+    {
+      "topic": "dog",
+      "group": "vague",
+      "target": "2327453.jpg",
+      "q": "我就记得挺多人在外面晒太阳",
+      "detail": "有棕榈树，有个人撑着把粉紫色的伞站在草地上"
+    },
+    {
+      "topic": "dog",
+      "group": "vague",
+      "target": "2344439.jpg",
+      "q": "隐约记得有个人在房子外头遛狗",
+      "detail": "是张黑白照，左手边是一整面带格子的窗户"
+    },
+    {
+      "topic": "dog",
+      "group": "vague",
+      "target": "2371139.jpg",
+      "q": "好像拍过一张牵着狗往前走的背影",
+      "detail": "金色大狗在右边叼着个橙色的圈，左边有铁栏杆"
+    },
+    {
+      "topic": "dog",
+      "group": "mistaken",
+      "target": "2328568.jpg",
+      "q": "草地上那只卷尾巴的狗，后面停着一架飞机，我印象里狗好像是黑的",
+      "detail": ""
+    },
+    {
+      "topic": "dog",
+      "group": "mistaken",
+      "target": "2371386.jpg",
+      "q": "逆光拍的女人站在几个行李箱中间，可能穿了件红上衣",
+      "detail": ""
+    },
+    {
+      "topic": "dog",
+      "group": "mistaken",
+      "target": "2335178.jpg",
+      "q": "撑伞笑的女人怀里抱着小白狗",
+      "detail": ""
+    },
+    {
+      "topic": "dog",
+      "group": "precise",
+      "target": "2335550.jpg",
+      "q": "一只毛茸茸的深色狗两只前爪搭在打开的笔记本电脑旁边",
+      "detail": ""
+    },
+    {
+      "topic": "dog",
+      "group": "precise",
+      "target": "2416422.jpg",
+      "q": "黑白照片里白色小狗坐在消防栓前，后面是纽约出租车",
+      "detail": ""
+    },
+    {
+      "topic": "dog",
+      "group": "precise",
+      "target": "2344687.jpg",
+      "q": "一只黑色的狗张着嘴站在黑白格子的地面上",
+      "detail": ""
+    },
+    {
+      "topic": "dog",
+      "group": "near",
+      "target": "",
+      "q": "盖着蓝色印花被子睡在床上的金毛，旁边蜷着一只白猫",
+      "detail": ""
+    },
+    {
+      "topic": "dog",
+      "group": "near",
+      "target": "",
+      "q": "厨房里黑狗把前爪搭在水槽边喝水",
+      "detail": ""
+    },
+    {
+      "topic": "dog",
+      "group": "near",
+      "target": "",
+      "q": "帮我找一张两只柯基同时在空中抢橙色飞盘的",
+      "detail": ""
+    },
+    {
+      "topic": "dog",
+      "group": "near",
+      "target": "",
+      "q": "小白狗躺在粉色的儿童行李箱里，箱子上画着蝴蝶",
+      "detail": ""
+    },
+    {
+      "topic": "dog",
+      "group": "near",
+      "target": "",
+      "q": "两只狗戴着红围巾在羊圈里追着羊跑",
+      "detail": ""
+    },
+    {
+      "topic": "dog",
+      "group": "absent",
+      "target": "",
+      "q": "我记得有只胖橘猫趴在鱼缸上往下看",
+      "detail": ""
+    },
+    {
+      "topic": "pizza",
+      "group": "spoken",
+      "target": "2364604.jpg",
+      "q": "你帮我看看啊，哪个披萨上头摆了一圈切成瓣的水煮蛋来着",
+      "detail": ""
+    },
+    {
+      "topic": "pizza",
+      "group": "spoken",
+      "target": "2339910.jpg",
+      "q": "有没有拍过一张椭圆形的披萨，就放在蓝色盘子里的",
+      "detail": ""
+    },
+    {
+      "topic": "pizza",
+      "group": "spoken",
+      "target": "2346114.jpg",
+      "q": "上回吃饭拍的娃儿双手拿着一大块披萨往嘴里送的照片，帮忙找一下",
+      "detail": ""
+    },
+    {
+      "topic": "pizza",
+      "group": "vague",
+      "target": "2404154.jpg",
+      "q": "记不清了，就记得有两块披萨摆一起",
+      "detail": "旁边是可乐和两个透明调料瓶"
+    },
+    {
+      "topic": "pizza",
+      "group": "vague",
+      "target": "2349334.jpg",
+      "q": "我们之前几个人一起在店里吃饭的那张",
+      "detail": "墙上挂了好多牌子，右边有个男的笑着坐在披萨旁"
+    },
+    {
+      "topic": "pizza",
+      "group": "vague",
+      "target": "2320395.jpg",
+      "q": "有个女的带着小朋友在做饭",
+      "detail": "她系着围裙在做披萨，旁边的小女孩张大嘴"
+    },
+    {
+      "topic": "pizza",
+      "group": "mistaken",
+      "target": "2404712.jpg",
+      "q": "两大盘披萨一前一后放着，前面那盘铺满了香肠片，后面好像有杯橙汁",
+      "detail": ""
+    },
+    {
+      "topic": "pizza",
+      "group": "mistaken",
+      "target": "2351444.jpg",
+      "q": "那个在烤炉旁竖大拇指的小哥，衣服应该是黑色的",
+      "detail": ""
+    },
+    {
+      "topic": "pizza",
+      "group": "mistaken",
+      "target": "2358715.jpg",
+      "q": "晚上隔着江拍对岸那几栋特别高的楼，前头有一艘货船",
+      "detail": ""
+    },
+    {
+      "topic": "pizza",
+      "group": "precise",
+      "target": "2397674.jpg",
+      "q": "只拍了穿外套的人下半张脸和拿着披萨的手，里面还有衬衫领带",
+      "detail": ""
+    },
+    {
+      "topic": "pizza",
+      "group": "precise",
+      "target": "2413251.jpg",
+      "q": "两个穿蓝衣服的小男孩把打开的披萨盒子举给镜头看",
+      "detail": ""
+    },
+    {
+      "topic": "pizza",
+      "group": "precise",
+      "target": "2385903.jpg",
+      "q": "芝士披萨边缘的特写，放在一块木板上，照片四周比较暗",
+      "detail": ""
+    },
+    {
+      "topic": "pizza",
+      "group": "near",
+      "target": "",
+      "q": "俩人拿着筷子在夹同一片青椒披萨",
+      "detail": ""
+    },
+    {
+      "topic": "pizza",
+      "group": "near",
+      "target": "",
+      "q": "长方形的披萨上用番茄酱画了个爱心，放在绿色盒子里",
+      "detail": ""
+    },
+    {
+      "topic": "pizza",
+      "group": "near",
+      "target": "",
+      "q": "黑白照片里一个卷发小女孩正在切带洋葱的披萨",
+      "detail": ""
+    },
+    {
+      "topic": "pizza",
+      "group": "near",
+      "target": "",
+      "q": "有人把蘑菇披萨放在汽车方向盘上拍的那张",
+      "detail": ""
+    },
+    {
+      "topic": "pizza",
+      "group": "near",
+      "target": "",
+      "q": "餐盘旁边有一只金毛在偷吃披萨，地上是黑白格子",
+      "detail": ""
+    },
+    {
+      "topic": "pizza",
+      "group": "absent",
+      "target": "",
+      "q": "想找个在室内游泳池跳水的镜头",
+      "detail": ""
+    },
+    {
+      "topic": "umbrella",
+      "group": "spoken",
+      "target": "2320611.jpg",
+      "q": "哎上次我拍的那个好看的天花板，一堆粉红色的伞倒着挂在那儿",
+      "detail": ""
+    },
+    {
+      "topic": "umbrella",
+      "group": "spoken",
+      "target": "2355069.jpg",
+      "q": "想翻翻那张小姐姐打着伞，旁边树枝垂下来还有白花的",
+      "detail": ""
+    },
+    {
+      "topic": "umbrella",
+      "group": "spoken",
+      "target": "2387278.jpg",
+      "q": "帮忙找找呗，海边那条长椅后头几个小朋友探着脑袋的那张",
+      "detail": ""
+    },
+    {
+      "topic": "umbrella",
+      "group": "vague",
+      "target": "2407671.jpg",
+      "q": "印象里有个沙滩，一排伞",
+      "detail": "遮阳伞是蓝的，镜头正上方也有一把大伞的边"
+    },
+    {
+      "topic": "umbrella",
+      "group": "vague",
+      "target": "1592403.jpg",
+      "q": "有个人撑着伞在摩托旁边",
+      "detail": "穿橙色衣服，旁边树下还有好多花伞挂在摊位上"
+    },
+    {
+      "topic": "umbrella",
+      "group": "vague",
+      "target": "2406733.jpg",
+      "q": "好像是有人拿着伞在卖东西",
+      "detail": "穿蓝色花纹衣服的人站在好几把黄褐色纸伞旁边"
+    },
+    {
+      "topic": "umbrella",
+      "group": "mistaken",
+      "target": "2326502.jpg",
+      "q": "有小孩子穿雨靴打着一把大伞在路上走，伞可能是绿色的",
+      "detail": ""
+    },
+    {
+      "topic": "umbrella",
+      "group": "mistaken",
+      "target": "2325221.jpg",
+      "q": "我记得有一张黑白照，俩人靠墙合撑一把伞，好像穿着长雨衣",
+      "detail": ""
+    },
+    {
+      "topic": "umbrella",
+      "group": "mistaken",
+      "target": "2323947.jpg",
+      "q": "俯视雪地上一个撑红伞的人在遛狗",
+      "detail": ""
+    },
+    {
+      "topic": "umbrella",
+      "group": "precise",
+      "target": "2366569.jpg",
+      "q": "撑着格子伞穿长外套的人走在铺石子的路上，右侧停了好几辆车",
+      "detail": ""
+    },
+    {
+      "topic": "umbrella",
+      "group": "precise",
+      "target": "2341451.jpg",
+      "q": "一个戴蓝头盔的男人骑一辆摩托车，身前坐着个小朋友，旁边停满汽车",
+      "detail": ""
+    },
+    {
+      "topic": "umbrella",
+      "group": "precise",
+      "target": "2353264.jpg",
+      "q": "从高处看一个人撑蓝伞穿过黑白相间的斑马线",
+      "detail": ""
+    },
+    {
+      "topic": "umbrella",
+      "group": "near",
+      "target": "",
+      "q": "从伞底下拍的院子，雨水里有几只黄色的小鸭子",
+      "detail": ""
+    },
+    {
+      "topic": "umbrella",
+      "group": "near",
+      "target": "",
+      "q": "穿白裙的女人打着伞在雪山前跳起来",
+      "detail": ""
+    },
+    {
+      "topic": "umbrella",
+      "group": "near",
+      "target": "",
+      "q": "两个穿校服的男孩蹲在路边共用一把紫色雨伞",
+      "detail": ""
+    },
+    {
+      "topic": "umbrella",
+      "group": "near",
+      "target": "",
+      "q": "下雨的路上有人一手撑黑白格子伞，一手牵着白狗",
+      "detail": ""
+    },
+    {
+      "topic": "umbrella",
+      "group": "near",
+      "target": "",
+      "q": "湖里有一排小船，岸上有个人打着橙色的伞在钓鱼",
+      "detail": ""
+    },
+    {
+      "topic": "umbrella",
+      "group": "absent",
+      "target": "",
+      "q": "有张在屋里跟圣诞树合影的，能找着吗",
+      "detail": ""
+    },
+    {
+      "topic": "skateboard",
+      "group": "spoken",
+      "target": "2333036.jpg",
+      "q": "找下那个没穿上衣的小哥玩滑板，背后全是树，傍晚拍的样子",
+      "detail": ""
+    },
+    {
+      "topic": "skateboard",
+      "group": "spoken",
+      "target": "2369074.jpg",
+      "q": "你帮我翻一下，拍滑板飞到空中就拍到腿和鞋，白袜子特别显眼",
+      "detail": ""
+    },
+    {
+      "topic": "skateboard",
+      "group": "spoken",
+      "target": "2321046.jpg",
+      "q": "我记得有个穿黑短袖戴头盔的，踩着板子绕绿色小锥筒来着",
+      "detail": ""
+    },
+    {
+      "topic": "skateboard",
+      "group": "vague",
+      "target": "2380658.jpg",
+      "q": "有几个人在台阶那玩滑板",
+      "detail": "蓝天底下，画面左边有个背对镜头穿黑衣的人"
+    },
+    {
+      "topic": "skateboard",
+      "group": "vague",
+      "target": "2417665.jpg",
+      "q": "以前拍的滑板场吧，看得到楼",
+      "detail": "场地是灰的，两个人离得挺远，楼旁边有棵红叶树"
+    },
+    {
+      "topic": "skateboard",
+      "group": "vague",
+      "target": "2404068.jpg",
+      "q": "好像是晚上在看别人玩滑板",
+      "detail": "室内的木色弧形坡道上有人滑过，其他人站在上面看"
+    },
+    {
+      "topic": "skateboard",
+      "group": "mistaken",
+      "target": "2363765.jpg",
+      "q": "我印象中是涂鸦墙前一个滑板男孩压低身体，可能穿的红裤子",
+      "detail": ""
+    },
+    {
+      "topic": "skateboard",
+      "group": "mistaken",
+      "target": "2340385.jpg",
+      "q": "拿滑板的那个人衣服拉链里藏着小动物，外套好像是浅灰色",
+      "detail": ""
+    },
+    {
+      "topic": "skateboard",
+      "group": "mistaken",
+      "target": "1159693.jpg",
+      "q": "穿黄色短袖的男孩张开手臂踩着滑板，板子横在两块矮木台上",
+      "detail": ""
+    },
+    {
+      "topic": "skateboard",
+      "group": "precise",
+      "target": "2319339.jpg",
+      "q": "黑白照片中穿印花白上衣的男孩在水边表演滑板",
+      "detail": ""
+    },
+    {
+      "topic": "skateboard",
+      "group": "precise",
+      "target": "2401435.jpg",
+      "q": "穿黑短袖浅色长裤的滑板手在碗池中间腾空，脚下的滑板翻了过来",
+      "detail": ""
+    },
+    {
+      "topic": "skateboard",
+      "group": "precise",
+      "target": "2371278.jpg",
+      "q": "长头发的人穿黑色上衣和牛仔裤站在滑板上，紧挨着一截金属扶手",
+      "detail": ""
+    },
+    {
+      "topic": "skateboard",
+      "group": "near",
+      "target": "",
+      "q": "椰子树下有人一边滑滑板一边举着彩虹旗",
+      "detail": ""
+    },
+    {
+      "topic": "skateboard",
+      "group": "near",
+      "target": "",
+      "q": "在结冰的湖面上玩滑板绕橙色障碍物的小男孩",
+      "detail": ""
+    },
+    {
+      "topic": "skateboard",
+      "group": "near",
+      "target": "",
+      "q": "有人站在画满涂鸦的滑板池里吹萨克斯",
+      "detail": ""
+    },
+    {
+      "topic": "skateboard",
+      "group": "near",
+      "target": "",
+      "q": "晚上滑板手从一辆黄色出租车顶上跳下来",
+      "detail": ""
+    },
+    {
+      "topic": "skateboard",
+      "group": "near",
+      "target": "",
+      "q": "两个人穿着白色婚纱坐在同一块滑板上",
+      "detail": ""
+    },
+    {
+      "topic": "skateboard",
+      "group": "absent",
+      "target": "",
+      "q": "给我翻翻上次去滑冰馆看花样滑冰拍的",
+      "detail": ""
+    },
+    {
+      "topic": "airplane",
+      "group": "spoken",
+      "target": "2407097.jpg",
+      "q": "你能帮我找一下嘛，两架小飞机贴得很近一个正着一个倒着飞的",
+      "detail": ""
+    },
+    {
+      "topic": "airplane",
+      "group": "spoken",
+      "target": "2346146.jpg",
+      "q": "有张照片那个飞机下面像装了两条船，尾巴绿的，就找它",
+      "detail": ""
+    },
+    {
+      "topic": "airplane",
+      "group": "spoken",
+      "target": "2385218.jpg",
+      "q": "上次那种登机的照片，人背着大包往飞机那儿走，尾巴底下还放了行李",
+      "detail": ""
+    },
+    {
+      "topic": "airplane",
+      "group": "vague",
+      "target": "2393966.jpg",
+      "q": "印象里就是好多架飞机排着",
+      "detail": "最左边那架是黄色的，照片很宽，上面有大朵白云"
+    },
+    {
+      "topic": "airplane",
+      "group": "vague",
+      "target": "2395537.jpg",
+      "q": "从玻璃窗后面拍的机场，有点发黄",
+      "detail": "飞机停在登机桥边，旁边有辆白车拖着好多行李"
+    },
+    {
+      "topic": "airplane",
+      "group": "vague",
+      "target": "2345299.jpg",
+      "q": "天上飞的一架螺旋桨飞机",
+      "detail": "银白机身上画了个星星，尾巴和机头都有红色"
+    },
+    {
+      "topic": "airplane",
+      "group": "mistaken",
+      "target": "2393797.jpg",
+      "q": "上次去的那个展馆，头顶吊着好几架飞机，里面好像有架绿色的直升机",
+      "detail": ""
+    },
+    {
+      "topic": "airplane",
+      "group": "mistaken",
+      "target": "2402110.jpg",
+      "q": "天上那几架红色小飞机在表演拉烟，应该是六架",
+      "detail": ""
+    },
+    {
+      "topic": "airplane",
+      "group": "mistaken",
+      "target": "2351589.jpg",
+      "q": "从飞机座位拍到的机翼，末端是红色的，外面能看到跑道",
+      "detail": ""
+    },
+    {
+      "topic": "airplane",
+      "group": "precise",
+      "target": "2357861.jpg",
+      "q": "小飞机停在山脚下的机场，前景有粉色的花",
+      "detail": ""
+    },
+    {
+      "topic": "airplane",
+      "group": "precise",
+      "target": "2368908.jpg",
+      "q": "一群背着降落伞包的人站在白色蓝尾巴的小飞机旁边",
+      "detail": ""
+    },
+    {
+      "topic": "airplane",
+      "group": "precise",
+      "target": "2399462.jpg",
+      "q": "蓝色客机机身上写着Air Tahiti Nui，后方有红色的袋鼠标志",
+      "detail": ""
+    },
+    {
+      "topic": "airplane",
+      "group": "near",
+      "target": "",
+      "q": "两架墨绿色客机在蓝天上并排飞行，左边的正在放起落架",
+      "detail": ""
+    },
+    {
+      "topic": "airplane",
+      "group": "near",
+      "target": "",
+      "q": "机场跑道边上站着好几个穿荧光绿衣服的小孩在看飞机",
+      "detail": ""
+    },
+    {
+      "topic": "airplane",
+      "group": "near",
+      "target": "",
+      "q": "老式飞机博物馆里有一辆红色敞篷车摆在大飞机机翼下面",
+      "detail": ""
+    },
+    {
+      "topic": "airplane",
+      "group": "near",
+      "target": "",
+      "q": "黑白照片，一架老飞机机头前站着两排飞行员合影",
+      "detail": ""
+    },
+    {
+      "topic": "airplane",
+      "group": "near",
+      "target": "",
+      "q": "机场里一排红尾巴的飞机，停机坪上积了很厚的雪",
+      "detail": ""
+    },
+    {
+      "topic": "airplane",
+      "group": "absent",
+      "target": "",
+      "q": "一大群穿橙色救生衣的人在漂流的照片想看看",
+      "detail": ""
+    },
+    {
+      "topic": "elephant",
+      "group": "spoken",
+      "target": "2326385.jpg",
+      "q": "我想找之前拍的大象，侧过身子站在绿草里，鼻子跟个钩子似的",
+      "detail": ""
+    },
+    {
+      "topic": "elephant",
+      "group": "spoken",
+      "target": "2359471.jpg",
+      "q": "你看下动物园拍的，前面有头象在走，后面居然还有长颈鹿",
+      "detail": ""
+    },
+    {
+      "topic": "elephant",
+      "group": "spoken",
+      "target": "2382062.jpg",
+      "q": "有一张我隔着好高的草拍的那头小象，特别远，差点看不见了",
+      "detail": ""
+    },
+    {
+      "topic": "elephant",
+      "group": "vague",
+      "target": "2353795.jpg",
+      "q": "只记得侧面拍了大象，鼻子有点卷",
+      "detail": "从它鼻子里喷出一片沙土，旁边地上全是灰"
+    },
+    {
+      "topic": "elephant",
+      "group": "vague",
+      "target": "2352231.jpg",
+      "q": "有只小象跟着一只大象在外面走",
+      "detail": "四周都是枯草，小象在左边，大象只拍到前半截"
+    },
+    {
+      "topic": "elephant",
+      "group": "vague",
+      "target": "2365195.jpg",
+      "q": "印象中是空旷草地上吃东西的大象",
+      "detail": "近处这头颜色很深，左上角还看得到一头离得很远的象"
+    },
+    {
+      "topic": "elephant",
+      "group": "mistaken",
+      "target": "2414858.jpg",
+      "q": "一个女的隔着栏杆在摸象鼻子，衣服可能是白色的",
+      "detail": ""
+    },
+    {
+      "topic": "elephant",
+      "group": "mistaken",
+      "target": "2377889.jpg",
+      "q": "那头把鼻子伸到树丛里摘叶子的大象，好像旁边还有一辆吉普车",
+      "detail": ""
+    },
+    {
+      "topic": "elephant",
+      "group": "mistaken",
+      "target": "2327746.jpg",
+      "q": "象群边上有一棵倒下的大树，两只小象鼻子搭在一起，旁边站着个饲养员",
+      "detail": ""
+    },
+    {
+      "topic": "elephant",
+      "group": "precise",
+      "target": "2324718.jpg",
+      "q": "一大一小两头浑身是红泥的象站在金属围栏旁边",
+      "detail": ""
+    },
+    {
+      "topic": "elephant",
+      "group": "precise",
+      "target": "2371245.jpg",
+      "q": "两头沾满粉红色泥土的大象挤在一起，前面那头跪在地上",
+      "detail": ""
+    },
+    {
+      "topic": "elephant",
+      "group": "precise",
+      "target": "2321795.jpg",
+      "q": "一群大象排成一排在河岸上往右走，有一只特别小的小象",
+      "detail": ""
+    },
+    {
+      "topic": "elephant",
+      "group": "near",
+      "target": "",
+      "q": "我之前拍的那个穿蓝色裙子的小女孩自己骑在大象背上，还撑着红伞",
+      "detail": ""
+    },
+    {
+      "topic": "elephant",
+      "group": "near",
+      "target": "",
+      "q": "大象伸着长鼻子接游客递过来的一整个西瓜",
+      "detail": ""
+    },
+    {
+      "topic": "elephant",
+      "group": "near",
+      "target": "",
+      "q": "有一大群象在城里过红绿灯，旁边堵着黄色大巴车",
+      "detail": ""
+    },
+    {
+      "topic": "elephant",
+      "group": "near",
+      "target": "",
+      "q": "马戏团的大象用前脚踩着一个红白相间的大球",
+      "detail": ""
+    },
+    {
+      "topic": "elephant",
+      "group": "near",
+      "target": "",
+      "q": "在非洲草原上拍到大象旁边趴着一头狮子",
+      "detail": ""
+    },
+    {
+      "topic": "elephant",
+      "group": "absent",
+      "target": "",
+      "q": "记得有粉色樱花开满枝头的照片，下面有石灯笼",
+      "detail": ""
+    },
+    {
+      "topic": "surfboard",
+      "group": "spoken",
+      "target": "2368264.jpg",
+      "q": "翻翻之前那张海水特别蓝的，一个人拽着几根绳子在水上滑，远处还有个小人",
+      "detail": ""
+    },
+    {
+      "topic": "surfboard",
+      "group": "spoken",
+      "target": "2374484.jpg",
+      "q": "我记得有个人坐在浪花里，蓝色板子从水里翘起来的，你找找看",
+      "detail": ""
+    },
+    {
+      "topic": "surfboard",
+      "group": "spoken",
+      "target": "2376358.jpg",
+      "q": "想看那张冲浪的，白色浪花中间有个人小得像个点，上面好多云彩",
+      "detail": ""
+    },
+    {
+      "topic": "surfboard",
+      "group": "vague",
+      "target": "2358637.jpg",
+      "q": "好像就一个人弯着腰在浪上滑",
+      "detail": "竖着拍的，海面颜色灰灰的，快到岸边了能看到倒影"
+    },
+    {
+      "topic": "surfboard",
+      "group": "vague",
+      "target": "2372917.jpg",
+      "q": "有人抱着板子沿海边走",
+      "detail": "黑白照，后面有个深入海里的栈桥"
+    },
+    {
+      "topic": "surfboard",
+      "group": "vague",
+      "target": "2415213.jpg",
+      "q": "我只记得有人趴在水上",
+      "detail": "穿蓝色上衣趴在一块板上，水面很暗，没什么浪"
+    },
+    {
+      "topic": "surfboard",
+      "group": "mistaken",
+      "target": "2369981.jpg",
+      "q": "海边俩人拿着冲浪板，天上有风筝，背景好像是好多高楼",
+      "detail": ""
+    },
+    {
+      "topic": "surfboard",
+      "group": "mistaken",
+      "target": "2380022.jpg",
+      "q": "有个趴在板子上的人顺着浪往下冲，板子应该是黄色的",
+      "detail": ""
+    },
+    {
+      "topic": "surfboard",
+      "group": "mistaken",
+      "target": "2378264.jpg",
+      "q": "戴着红帽子的人站在桨板上，后面有艘红色皮划艇",
+      "detail": ""
+    },
+    {
+      "topic": "surfboard",
+      "group": "precise",
+      "target": "2374178.jpg",
+      "q": "穿红上衣的冲浪者在浪尖腾空，身体几乎和海面平行",
+      "detail": ""
+    },
+    {
+      "topic": "surfboard",
+      "group": "precise",
+      "target": "2394960.jpg",
+      "q": "两个人逆着阳光往海里走，头顶乌云间有几只风筝",
+      "detail": ""
+    },
+    {
+      "topic": "surfboard",
+      "group": "precise",
+      "target": "2397985.jpg",
+      "q": "一个穿深色衣服的人在海上冲浪，身体往后仰一只手举起来，浪花向左溅开",
+      "detail": ""
+    },
+    {
+      "topic": "surfboard",
+      "group": "near",
+      "target": "",
+      "q": "光着膀子冲浪的人肩膀上站着一只鹦鹉",
+      "detail": ""
+    },
+    {
+      "topic": "surfboard",
+      "group": "near",
+      "target": "",
+      "q": "海边一对新人举着一块写了结婚日期的蓝色冲浪板",
+      "detail": ""
+    },
+    {
+      "topic": "surfboard",
+      "group": "near",
+      "target": "",
+      "q": "在木栈桥下面冲浪的人，头顶上有个红色救生圈",
+      "detail": ""
+    },
+    {
+      "topic": "surfboard",
+      "group": "near",
+      "target": "",
+      "q": "一条海豚从正在冲浪的女孩身后跃出海面",
+      "detail": ""
+    },
+    {
+      "topic": "surfboard",
+      "group": "near",
+      "target": "",
+      "q": "躺在沙滩椅上看书的人旁边有只黑狗叼着冲浪板",
+      "detail": ""
+    },
+    {
+      "topic": "surfboard",
+      "group": "absent",
+      "target": "",
+      "q": "我想找一张大雪天在院子里堆雪人的合影",
+      "detail": ""
+    }
+  ]
+}
