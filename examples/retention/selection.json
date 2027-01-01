@@ -1,0 +1,1 @@
+{"improved": false, "method": "contrast", "stats": {"contrast": {"hits": 210, "loss": 0.4041304732, "r32": 153, "r33": 57}, "coverage": {"hits": 205, "loss": 0.4341869911, "r32": 148, "r33": 57}, "r34": {"hits": 210, "loss": 0.4276408721, "r32": 150, "r33": 60}}}
