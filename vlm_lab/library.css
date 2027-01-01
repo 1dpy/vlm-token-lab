@@ -79,3 +79,7 @@ h2{font-size:18px}.tools{margin:18px 0;gap:8px;flex-wrap:wrap;padding-bottom:13p
 #reviewNote{line-height:1.6}
 #reviewRow[aria-busy=true] #reviewNote{color:var(--accent)}
 @media(max-width:570px){.sorts{width:100%}.sorts button{flex:1;padding:0 3px}#reviewNote{font-size:12px}}
+#weakPanel{margin:17px 0 4px;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:17px 20px;border:1px solid #dbddee;border-radius:16px;background:#fff}
+#weakPanel strong{font-size:15px}#weakText{font-size:13px;line-height:1.7;color:var(--sub);margin:5px 0 0}
+#weakToggle{white-space:nowrap;font-size:13px;color:var(--accent);background:var(--soft);border-color:transparent;min-height:36px}
+@media(max-width:575px){#weakPanel{align-items:flex-start;flex-direction:column;padding:14px}.sorts button{font-size:12px;white-space:nowrap;padding:0 2px}}

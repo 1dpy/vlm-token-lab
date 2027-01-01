@@ -17,6 +17,7 @@ from .get_library_speech import ready as speech_ready
 from . import library_captions as captions, library_photos as photos
 from .library_text_search import search as search_words
 from .library_rerank import Reranker, METHODS
+from .library_match import verify
 from .library import (Cancelled, EXAMPLES, Index, InvalidMedia, VIDEOS, check,
                       jpeg, photo, query_text)
 
@@ -147,7 +148,7 @@ class Library:
     def state(self):
         with self.lock:
             current = self.job.copy()
-        return dict(job=current, sources=self.index.sources(), example=bool(example_sources()), photoReview=True,
+        return dict(job=current, sources=self.index.sources(), example=bool(example_sources()), photoReview=True, matchCheck=True,
                     ready=available(), speech=speech_ready(), explorer=sys.platform == "win32")
 
     def encoder(self):
@@ -251,7 +252,10 @@ class Library:
         matches = self.index.rank(full,scope,key,photo_vector=photo,mode=mode)
         review = None
         if q and scope=="album" and rerank!="off":
-            matches,review = self.reranker.apply(matches,q,rerank)
+            if rerank=="verify":
+                matches,review = verify(self,matches,q)
+            else:
+                matches,review = self.reranker.apply(matches,q,rerank)
         return dict(self.page_results(matches,offset,begin,"visual",q), review=review)
 
     def page_results(self, matches, offset, begin, channel, needle):
@@ -290,7 +294,7 @@ class Library:
             if mode not in tuple(photos.PRESETS) or channel not in ("visual","words","speech","captions"):
                 raise InvalidMedia("筛选方式无效。")
             method=data.get("rerank","off")
-            if method not in METHODS:
+            if method not in (*METHODS,"verify"):
                 raise InvalidMedia("精排方式无效。")
             return self.search(query,scope,key,offset,mode,channel,method)
         if action == "neighbors" and type(data.get("id")) is int:

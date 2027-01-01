@@ -92,8 +92,13 @@
       <button data-sort="off" aria-pressed="true">原排序</button>
       <button data-sort="light" aria-pressed="false" title="检查颜色和分句匹配">轻量精排</button>
       <button data-sort="qwen" aria-pressed="false" title="用本机千问复核颜色、动作、数量和位置关系">千问复核</button>
+      <button data-sort="verify" hidden aria-pressed="false" title="用本机千问检查是否有匹配项，只有一张也能检查">检查匹配</button>
     </div>
     <span id="reviewNote" role="status"></span>
+  </div>
+  <div id="weakPanel" hidden>
+    <div><strong id="weakTitle"></strong><p id="weakText"></p></div>
+    <button id="weakToggle" aria-controls="gallery" aria-expanded="false"></button>
   </div>
   <div id="gallery"></div>
   <button id="next" hidden>显示更多</button>
