@@ -124,12 +124,25 @@
       <div aria-live="polite"><strong id="askTitle"></strong><p id="askInfo"></p></div>
     </div>
     <div class="askChoices" id="askChoices" role="group" aria-labelledby="askTitle"></div>
+    <form id="replyForm" hidden>
+      <label for="replyText">也可以用自己的话回答</label>
+      <div class="replyField">
+        <input id="replyText" type="text" maxlength="64" autocomplete="off" aria-describedby="replyNote">
+        <button class="primary" id="replyApply" type="submit">按回答排序</button>
+      </div>
+      <p id="replyNote" role="status"></p>
+    </form>
   </section>
   <div id="weakPanel" hidden>
     <div><strong id="weakTitle"></strong><p id="weakText"></p></div>
     <button id="weakToggle" aria-controls="gallery" aria-expanded="false"></button>
   </div>
   <div id="gallery"></div>
+  <div id="extraPanel" hidden>
+    <div class="row"><strong>补找的照片</strong><button id="closeExtra" class="link">收起补找</button></div>
+    <p id="extraInfo" role="status"></p>
+    <div id="extraGallery"></div>
+  </div>
   <button id="next" hidden>显示更多</button>
  </section>
 </main>

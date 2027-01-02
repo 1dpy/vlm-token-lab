@@ -127,3 +127,17 @@ h2{font-size:18px}.tools{margin:18px 0;gap:8px;flex-wrap:wrap;padding-bottom:13p
   .askChoices{width:100%;gap:6px}
   #askChoices button{flex:auto;padding:0 8px}
 }
+#replyForm{width:100%;border-top:1px solid #dcdcf3;padding-top:12px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#replyForm label,#replyNote,#extraInfo{font-size:13px}
+#replyForm label{color:var(--ink)}
+.replyField{display:flex;align-items:center;gap:6px;flex:auto;background:white;border:1px solid #d4d5ef;border-radius:11px;padding:4px 4px 4px 12px}
+.replyField:focus-within{border-color:var(--accent)}
+#replyText{flex:1;min-width:65px;border:0;padding:0;font-size:14px;outline:none;background:transparent}
+#replyApply{min-height:32px;padding:0 12px;font-size:13px;border-radius:8px}
+#replyNote{line-height:1.5}
+#replyTier{font-size:13px;min-height:36px;color:#4e4b72;background:white;border-color:#d3d2f6;padding:0 6px}
+#extraPanel{border:1px dashed #c8caed;padding:15px 18px;background:#fff;border-radius:16px;margin-top:14px}
+#extraGallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:600px}
+#extraGallery:not(:empty){margin-top:10px}
+#extraInfo{line-height:1.6}
+@media(max-width:620px){.replyField{width:100%}#extraPanel{padding:12px}#replyForm{gap:6px}#replyTier{max-width:100%}}

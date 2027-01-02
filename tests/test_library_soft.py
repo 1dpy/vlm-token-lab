@@ -88,3 +88,57 @@ def test_ticket_expires_on_new_search_and_verification(monkeypatch):
     lib.app.clear()
     with pytest.raises(InvalidMedia):
         lib.action(req)
+
+
+def test_frozen_gallery_disjoint():
+    import json
+    from vlm_lab.library import query_text
+    from vlm_lab.library_ask_data import PUBLIC
+    from vlm_lab.library_soft_eval import manifest
+    groups,cases,names = manifest()
+    assert len(names)==384 and len(groups)==8
+    texts = {query_text(c["q"]) for c in cases}
+    previous = set()
+    for prefix in ("ask","memory","abstain","rerank","expand"):
+        old = json.loads((PUBLIC/(prefix+"-queries.json")).read_bytes())
+        if prefix=="ask":
+            assert not set(names) & {i for v in old["gallery"].values() for i in v["ids"]}
+        rows = old["cases"]
+        if isinstance(rows,dict):
+            rows = sum(rows.values(),[])
+        previous.update(query_text(c.get("q",c.get("query",""))) for c in rows)
+    assert len(previous)==648 and not previous & texts
+
+
+def test_server_only_issues_supplement_for_unreviewed_questions(monkeypatch):
+    lib=Studio().library
+    lib.queries["小船"]=(None,np.ones(2))
+    rows=[dict(id=i,kind="album",similarity=.13) for i in (1,2)]
+    monkeypatch.setattr(lib.index,"rank",lambda *a,**kw:rows)
+    monkeypatch.setattr(soft,"suggest",lambda *a:[dict(key="water")])
+    monkeypatch.setattr("vlm_lab.library_http.verify",lambda *a:(rows,dict(weak=False)))
+    assert "ticket" not in lib.search("小船","album","",0,rerank="verify",clarify=True)
+    assert "ticket" not in lib.search("小船","album","",0)
+    for payload in (dict(action="reply",axis="bad",text="test"),
+                    dict(action="reply",axis="water",text="是"*65),
+                    dict(action="supplement",ticket="unknown",axis="water",side=1,strength="likely")):
+        with pytest.raises(InvalidMedia):
+            lib.action(payload)
+
+
+def test_paired_release_decisions():
+    import json
+    from vlm_lab.library_soft_check import PUBLIC,report
+    rows=[json.loads(line) for line in (PUBLIC/"soft-results.jsonl").read_bytes().splitlines()]
+    result=report(rows)
+    fast,checked=result["fast"],result["checked"]
+    assert fast["regular"]==dict(likely=True,low=True)
+    assert not any(checked["regular"].values())
+    assert fast["counts"]["skip"]==[74,88,100]
+    assert [fast["counts"][k][0] for k in ("sure_wrong","likely_wrong","low_wrong")]==[42,52,64]
+    assert (fast["fp"],checked["fp"])==(25,1)
+    assert checked["neg_asked"]==0
+    r=result["supplement"]["sure"]
+    assert not r["regular"] and r["missing"]==28 and r["neg_worst"]==12
+    assert len(r["recovered"])==len(r["raw"])==4
+    assert not result["supplement"]["likely"]["regular"]

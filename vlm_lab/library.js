@@ -272,7 +272,19 @@ function reviewPanel(meta,pending=false){
 // Only permute the current visible cards. Neither a reply nor undo touches the model.
 // The held-out benefit met the release rule only for fast recall-by-description.
 const automaticQuestions=method=>byMemory&&method==="off";
+const regularReplies=["likely","low"];
+const regularRecovery=false;
+let softTrial=location.hash==="#soft";
+const replyExamples={
+  inside:"比如，应该是室外",people:"比如，我记得好像没人",water:"比如，可能有水面",
+  green:"比如，大概率是绿色的",blue:"比如，大概率是蓝色",red:"比如，可能没有红色",
+  light:"比如，应该偏暗",shape:"比如，可能是竖图",mono:"比如，好像是彩色的"
+};
 function clearQuestions(){
+  $("replyForm").onsubmit=null;
+  $("extraPanel").hidden=true;
+  $("extraGallery").replaceChildren();
+  $("closeExtra").onclick=null;
   $("askPanel").hidden=$("askStart").hidden=true;
   $("askChoices").replaceChildren();
   $("askStart").onclick=null;
@@ -290,43 +302,126 @@ function offerQuestion(data,method,requested){
     $("gallery").replaceChildren(...cards);
     if(best)cards[0].querySelector(".preview").append(best);
   }
+  const serial=requestNumber,form=$("replyForm"),input=$("replyText");
+  let step=0;
+  function clearExtra(){
+    $("extraPanel").hidden=true;
+    $("extraGallery").replaceChildren();
+    $("closeExtra").onclick=null;
+    results.length=original.length;
+  }
   function message(title,info){
+    step++;
     start.hidden=true;
     panel.hidden=false;
     $("askTitle").textContent=title;
     $("askInfo").textContent=info;
     choices.replaceChildren();
+    form.hidden=true;
+    form.onsubmit=null;
+    input.value="";
+    $("replyNote").textContent="";
+    $("replyApply").disabled=false;
   }
   function button(label,handler,alt=false){
     const b=el("button",alt?"alt":"",label);
     b.onclick=handler;choices.append(b);
+    return b;
   }
   function dismiss(){
+    step++;
     panel.hidden=true;
     start.hidden=!questions.length;
     if(!start.hidden)start.focus();
   }
   function ask(index,focus=true){
     const item=questions[index];
-    message(item.question,"对比了 "+original.length+" 张照片。不确定可以跳过，不会减少候选。");
-    function answer(yes){
-      const order=yes?item.yesOrder:item.noOrder;
+    const enabled=method==="off"?regularReplies:[];
+    const levels=["sure",...(softTrial?["likely","low"]:enabled)];
+    const graded=levels.length>1;
+    const labels={sure:"确定",likely:"大概率",low:"可能"};
+    message(item.question,"对比了 "+original.length+" 张照片。不确定可以跳过，原图都会保留。");
+    const select=el("select");
+    select.id="replyTier";
+    select.setAttribute("aria-label","回答的把握程度");
+    for(const value of levels)select.add(new Option(labels[value],value));
+    if(graded)choices.append(select);
+    function answer(yes,level){
+      const chosen=level==="sure"?item:item[level];
+      const order=yes?chosen.yesOrder:chosen.noOrder;
       changeOrder(order);
       const moved=order.some((j,i)=>j!==i);
       if(best)best.textContent=moved?"线索优先":caption;
       message(item.question+"　"+(yes?item.yes:item.no),
-        (moved?"已按回答调整排序":"顺序未变")+"，保留全部 "+original.length+" 张。");
-      button("撤销回答",()=>{
+        (graded?labels[level]+" · ":"")+(moved?"已调整排序":"顺序未变")+"，保留全部 "+original.length+" 张。");
+      const undo=button("撤销回答",()=>{
+        clearExtra();
         changeOrder(original.map((_,i)=>i));
         if(best)best.textContent=caption;
         ask(index);
       });
-      choices.firstElementChild.focus({preventScroll:true});
+      if(data.ticket&&level!=="low"&&(regularRecovery||softTrial)){
+        let cache=null;
+        const more=button(regularRecovery?"按线索补找":"补找照片 · 试用",async()=>{
+          const turn=step;
+          more.disabled=true;
+          $("extraPanel").hidden=false;
+          $("extraInfo").textContent="正在原相册里查找其他照片…";
+          $("closeExtra").onclick=()=>{ step++;clearExtra();more.disabled=false;more.focus() };
+          try{
+            cache=cache||await api("supplement",{axis:item.key,side:yes?1:-1,strength:level,ticket:data.ticket});
+            if(serial!==requestNumber||turn!==step)return;
+            const list=cache.items;
+            $("extraInfo").textContent=list.length?"降低了初筛门槛，仅供参考 · "+list.length+" 张 · "+timeCost(cache.ms)
+                :"没有找到符合线索的其他照片，原结果已保留。";
+            for(const x of list){
+              $("extraGallery").append(card(x,results.length,false));
+              results.push(x);
+            }
+            $("extraPanel").scrollIntoView({block:"nearest"});
+          }catch(err){
+            if(serial===requestNumber&&turn===step)$("extraInfo").textContent=err.message;
+          }
+        });
+      }
+      undo.focus({preventScroll:true});
     }
-    button(item.yes,()=>answer(true));
-    button(item.no,()=>answer(false));
+    button(item.yes,()=>answer(true,select.value));
+    button(item.no,()=>answer(false,select.value));
     if(index+1<questions.length)button("换个问题",()=>ask(index+1),true);
     button("记不清，跳过",dismiss,true);
+    if(!softTrial&&(!regularRecovery||enabled.length<2)){
+      button(data.ticket?"试用补找":"试用容错追问",()=>{softTrial=true;ask(index)},true);
+    }else if(softTrial){
+      button("退出试用",()=>{softTrial=false;ask(index)},true);
+    }
+    if(graded){
+      form.hidden=false;
+      input.placeholder=replyExamples[item.key];
+      $("replyNote").textContent=softTrial?(data.ticket?"试用中 · 确定或大概率可补找":"试用中 · 复核后仅调整顺序"):"按措辞判断把握程度";
+      form.onsubmit=async e=>{
+        e.preventDefault();
+        const text=input.value.trim();
+        if(!text){input.focus();return}
+        const turn=step;
+        $("replyApply").disabled=true;
+        try{
+          const resp=await api("reply",{axis:item.key,text});
+          if(serial!==requestNumber||turn!==step||input.value.trim()!==text)return;
+          const r=resp.reply;
+          if(!r){$("replyNote").textContent="没分清你的意思，请选上面的答案或换个说法。";return}
+          if(!r.side){dismiss();return}
+          if(!levels.includes(r.strength)){
+            $("replyNote").textContent="这档把握程度仅在试用中开放。原顺序未变。";return
+          }
+          answer(r.side===1,r.strength);
+        }catch(err){
+          if(serial===requestNumber&&turn===step)$("replyNote").textContent=err.message;
+        }finally{
+          if(serial===requestNumber&&turn===step)$("replyApply").disabled=false;
+        }
+      };
+    }
     if(focus)choices.firstElementChild.focus({preventScroll:true});
   }
   start.onclick=()=>{
