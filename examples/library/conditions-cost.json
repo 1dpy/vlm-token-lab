@@ -1,0 +1,1 @@
+{"sig": "adaaf0ca7fa51cd99e7c3680cfd22751bcb8afd1f35bdfc6cac4961ffbaa70f2", "device": "NVIDIA GeForce RTX 4060 Laptop GPU", "torch": "2.8.0+cu128", "encoder_s": 8.52, "qwen_ms": 17677.435, "warm_ms": 2613.473, "setup_peak": 3721.5}
