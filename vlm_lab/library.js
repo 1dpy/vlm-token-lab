@@ -91,7 +91,7 @@ function memoryView(hints){
   $("memoryRow").hidden=!allowed;
   $("memoryToggle").setAttribute("aria-pressed",String(byMemory));
   $("memoryBody").hidden=!allowed||!byMemory||!query||!hints;
-  $("memoryHelp").textContent=byMemory?"选中搜索框里可能记错的字词，就能暂时忽略。":"细节记不清？用「好像」「可能」标出不确定的部分。";
+  $("memoryHelp").textContent=byMemory?"有明显差异时会追问。选中搜索框里记错的字词可暂时忽略。":"细节记不清？用「好像」「可能」标出不确定的部分。";
   if(!hints)return;
   $("mainCue").textContent=hints.main;
   $("softLine").hidden=!hints.optional;
@@ -184,7 +184,7 @@ async function readState(initial=false){
   if(initial||!j.active){
     if(state.sources.length)await show(false);
     else{
-      requestNumber++;results=[];resetCheck();$("reviewRow").hidden=true;$("gallery").replaceChildren();
+      requestNumber++;results=[];clearQuestions();resetCheck();$("reviewRow").hidden=true;$("gallery").replaceChildren();
       $("heading").textContent="最近添加";query="";
     }
   }
@@ -255,8 +255,8 @@ function reviewPanel(meta,pending=false){
     button.hidden=sort==="verify"?!state.matchCheck:sort!=="off"&&results.length<2;
     button.setAttribute("aria-pressed",String(button.dataset.sort===method));
   });
-  let note="前两张分数接近时，最多复核 4 张。千问首次加载约需 9–16 秒。";
-  if(state.matchCheck)note="检查匹配会核对前 "+Math.min(4,results.length)+" 张，收起证据不足的结果。千问首次加载可能需要十几秒。";
+  let note="前两张分数接近时，最多复核 4 张。首次使用需加载本机模型。";
+  if(state.matchCheck)note="检查匹配会核对前 "+Math.min(4,results.length)+" 张，收起证据不足的结果。首次使用需加载本机模型。";
   if(pending)note=method==="qwen"||method==="verify"?"千问正在本机核对照片，首次加载请稍候…":"正在核对颜色和分句…";
   else if(meta?.reason){
     const why={lead:"首张的初筛分数已明显领先",short:"描述太短",few:"候选不足两张",
@@ -269,14 +269,88 @@ function reviewPanel(meta,pending=false){
   }
   $("reviewNote").textContent=note;
 }
-async function show(more=false,method="off"){
+// Only permute the current visible cards. Neither a reply nor undo touches the model.
+// The held-out benefit met the release rule only for fast recall-by-description.
+const automaticQuestions=method=>byMemory&&method==="off";
+function clearQuestions(){
+  $("askPanel").hidden=$("askStart").hidden=true;
+  $("askChoices").replaceChildren();
+  $("askStart").onclick=null;
+}
+function offerQuestion(data,method,requested){
+  if(!state.clarification||scope!=="album"||!query||results.length<2||data.review?.weak)return;
+  const questions=data.questions||[];
+  const start=$("askStart"),panel=$("askPanel"),choices=$("askChoices");
+  const original=results.slice(),tiles=all("#gallery .result");
+  const best=$("gallery").querySelector(".best"),caption=best?.textContent;
+  function changeOrder(indices){
+    results=indices.map(j=>original[j]);
+    const cards=indices.map(j=>tiles[j]);
+    cards.forEach((tile,i)=>tile.onclick=()=>openItem(i));
+    $("gallery").replaceChildren(...cards);
+    if(best)cards[0].querySelector(".preview").append(best);
+  }
+  function message(title,info){
+    start.hidden=true;
+    panel.hidden=false;
+    $("askTitle").textContent=title;
+    $("askInfo").textContent=info;
+    choices.replaceChildren();
+  }
+  function button(label,handler,alt=false){
+    const b=el("button",alt?"alt":"",label);
+    b.onclick=handler;choices.append(b);
+  }
+  function dismiss(){
+    panel.hidden=true;
+    start.hidden=!questions.length;
+    if(!start.hidden)start.focus();
+  }
+  function ask(index,focus=true){
+    const item=questions[index];
+    message(item.question,"对比了 "+original.length+" 张照片。不确定可以跳过，不会减少候选。");
+    function answer(yes){
+      const order=yes?item.yesOrder:item.noOrder;
+      changeOrder(order);
+      const moved=order.some((j,i)=>j!==i);
+      if(best)best.textContent=moved?"线索优先":caption;
+      message(item.question+"　"+(yes?item.yes:item.no),
+        (moved?"已按回答调整排序":"顺序未变")+"，保留全部 "+original.length+" 张。");
+      button("撤销回答",()=>{
+        changeOrder(original.map((_,i)=>i));
+        if(best)best.textContent=caption;
+        ask(index);
+      });
+      choices.firstElementChild.focus({preventScroll:true});
+    }
+    button(item.yes,()=>answer(true));
+    button(item.no,()=>answer(false));
+    if(index+1<questions.length)button("换个问题",()=>ask(index+1),true);
+    button("记不清，跳过",dismiss,true);
+    if(focus)choices.firstElementChild.focus({preventScroll:true});
+  }
+  start.onclick=()=>{
+    if(query!==$("query").value.trim()){submit();return}
+    if(questions.length)ask(0);
+    else show(false,method,true);
+  };
+  if(questions.length)ask(0,requested);
+  else if(requested){
+    message("暂时没有明显的差异可问","保留当前排序。可以在「按印象找」里补充确定的细节。");
+    button("知道了",dismiss,true);
+  }else if(!automaticQuestions(method)){
+    start.hidden=original[0].similarity-original[1].similarity>.0220001;
+  }
+}
+async function show(more=false,method="off",requested=false){
+  clearQuestions();
   const serial=++requestNumber;
   if(method!=="off")reviewPanel({method},true);
   else { $("reviewRow").hidden=true;resetCheck() }
   if(!state.sources.length)return;
   const waiting=setTimeout(()=>{
     if(requestNumber===serial){
-      $("stats").textContent=method==="off"?"正在匹配画面，首次加载模型可能需要几十秒…":"正在复核候选…";
+      $("stats").textContent=requested?"正在比较这些照片…":method==="off"?"正在匹配画面，首次加载模型可能需要几十秒…":"正在复核候选…";
       $("gallery").setAttribute("aria-busy","true");
     }
   },230);
@@ -284,6 +358,7 @@ async function show(more=false,method="off"){
     const data=await api("search",{q:query,scope:scope==="words"?"video":scope,
       channel:scope==="words"?$("channel").value:"visual",mode:$("level").value,
       key:$("source").value,offset:more?results.length:0,
+      ...(scope==="album"&&query&&state.clarification&&(requested||automaticQuestions(method))?{clarify:true}:{}),
       ...(scope==="album"&&byMemory&&state.memorySearch?{recall:true,detail:clue}:{}),
       ...(scope==="album"&&method!=="off"&&state.photoReview?{rerank:method}:{})});
     if(serial!==requestNumber)return;
@@ -296,6 +371,7 @@ async function show(more=false,method="off"){
     if(words&&scope!=="words"){setScope("words");$("channel").value=data.channel}
     memoryView(data.hints);
     reviewPanel(data.review);
+    offerQuestion(data,method,requested);
     $("heading").textContent=query?"“"+(words?data.needle:query)+"” 的"+(words?"时间位置":"相关画面"):"媒体浏览";
     $("stats").textContent=query?data.total+" 个候选 · 本次耗时 "+timeCost(data.elapsed):data.total+" 个文件";
     const policy={strict:"严格 · 最低 0.105，最多 4 张",balanced:"均衡 · 最低 0.080，最多 8 张",wide:"宽松 · 最低 0.055，最多 16 张"};

@@ -106,3 +106,24 @@ h2{font-size:18px}.tools{margin:18px 0;gap:8px;flex-wrap:wrap;padding-bottom:13p
 .memoryHead{flex-wrap:wrap;gap:5px 12px}
 #omitPiece,#undoPiece{padding:0 10px;min-height:30px;color:var(--accent);font-size:12px}
 #memoryHelp{flex:1;min-width:min(100%,180px)}
+#askStart,#askChoices button{min-height:35px;font-size:13px;border-radius:11px;color:var(--accent);padding:0 14px}
+#askStart{background:var(--soft);border-color:#d9d4ff;gap:5px}
+#askStart:hover{background:#e4e1ff}
+#askStart .ico{width:15px;height:15px}
+#askPanel{padding:16px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-top:16px;border-radius:17px;background:linear-gradient(108deg,#efecff,#f4f5ff 55%,#eaf4ff);border:1px solid #dadbf7}
+.askLead,.askChoices{display:flex;align-items:center;gap:12px}
+.askLead svg{flex:none}
+#askInfo{font-size:13px;line-height:1.6;margin-top:3px}
+#askTitle{line-height:1.5;font-size:16px}
+.askChoices{gap:7px;flex-wrap:wrap}
+#askChoices button{border:1px solid #d3d2f6;background:white;min-height:37px}
+#askChoices button:hover{border-color:var(--accent)}
+#askChoices button.alt{background:transparent;color:#575b76;border-color:transparent;padding:0 7px}
+#askChoices button.alt:hover{background:#fff}
+@media(max-width:620px){
+  #askPanel{padding:13px;gap:10px}
+  #askInfo{font-size:12px}#askTitle{font-size:15px}
+  .askLead{gap:9px}.askLead svg{width:31px;height:31px}
+  .askChoices{width:100%;gap:6px}
+  #askChoices button{flex:auto;padding:0 8px}
+}
