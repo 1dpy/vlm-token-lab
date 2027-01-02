@@ -18,7 +18,7 @@ from . import library_captions as captions, library_photos as photos
 from .library_text_search import search as search_words
 from .library_rerank import Reranker, METHODS
 from .library_match import verify
-from . import library_memory as memory, library_ask as ask
+from . import library_memory as memory, library_soft as soft
 from .library import (Cancelled, EXAMPLES, Index, InvalidMedia, VIDEOS, check,
                       jpeg, photo, query_text)
 
@@ -107,6 +107,8 @@ class Library:
         self.job = dict(active=False, phase="idle")
         self.queries = OrderedDict()
         self.ask_probes = None
+        self.reply_context = None
+        self.reply_epoch = 0
         self.reranker = Reranker(self)
         self.picker = select_files
         self.text_worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix='media-query')
@@ -150,7 +152,7 @@ class Library:
     def state(self):
         with self.lock:
             current = self.job.copy()
-        return dict(job=current, sources=self.index.sources(), example=bool(example_sources()), photoReview=True, matchCheck=True, memorySearch=True, clarification=True,
+        return dict(job=current, sources=self.index.sources(), example=bool(example_sources()), photoReview=True, matchCheck=True, memorySearch=True, clarification=True, gradedReplies=True,
                     ready=available(), speech=speech_ready(), explorer=sys.platform == "win32")
 
     def encoder(self):
@@ -212,7 +214,14 @@ class Library:
             self.progress(active=False,phase="error",error=str(e) if isinstance(e,InvalidMedia)
                           else "索引中断，请检查可用空间、模型和文件权限。")
 
+    def expire_reply(self):
+        with self.lock:
+            self.reply_context = None
+            self.reply_epoch += 1
+            return self.reply_epoch
+
     def start(self, action, key=""):
+        self.expire_reply()
         with self.lock:
             if self.job["active"]:
                 raise InvalidMedia("正在建立索引，请等当前任务完成。")
@@ -224,6 +233,7 @@ class Library:
 
     def search(self, q, scope, key, offset, mode="balanced", channel="visual", rerank="off", recall=False, detail="", clarify=False):
         begin = time.perf_counter()
+        epoch = self.expire_reply()
         vector = None
         if q and (channel!="visual" or scope=="all" and captions.SPOKEN.search(q)):
             channel = channel if channel!="visual" else "words"
@@ -266,11 +276,13 @@ class Library:
                 matches,review = self.reranker.apply(matches,q,rerank)
         questions = []
         if clarify and q and scope=="album" and offset==0:
-            questions = ask.suggest(self, matches, hints.full if hints else q,
+            questions = soft.suggest(self, matches, hints.full if hints else q,
                                     bool(review and review.get("weak")))
         result=dict(self.page_results(matches,offset,begin,"visual",q), review=review)
         if questions:
             result["questions"]=questions
+            if rerank=="off":
+                result["ticket"]=soft.remember(self,epoch,questions,matches,photo,key,mode)
         if hints:
             result["hints"]=dict(main=hints.main,optional=hints.optional)
         return result
@@ -282,6 +294,10 @@ class Library:
         return dict(items=items,total=len(matches),channel=channel,needle=needle,elapsed=round((time.perf_counter()-begin)*1000,1))
 
     def action(self, data):
+        if isinstance(data,dict) and data.get("action")=="reply" and set(data)=={"action","axis","text"}:
+            return {"reply":soft.parse(data["axis"],data["text"])}
+        if isinstance(data,dict) and data.get("action")=="supplement" and set(data)=={"action","axis","side","strength","ticket"}:
+            return soft.supplement(self,data)
         if not isinstance(data,dict) or not set(data) <= {"action","key","q","scope","offset","id","mode","channel","rerank","recall","detail","clarify"}:
             raise InvalidMedia("请求格式有误。")
         action,key = data.get("action"),data.get("key","")
@@ -297,6 +313,7 @@ class Library:
                     self.stop.set()
             return {}
         if action == "remove":
+            self.expire_reply()
             with self.lock:
                 if self.job["active"]:
                     raise InvalidMedia("请先完成索引。")

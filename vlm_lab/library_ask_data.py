@@ -14,34 +14,34 @@ TOPICS = ("bus", "cat", "horse", "bench", "boat", "clock", "laptop", "bird")
 MANIFEST = PUBLIC / "ask-queries.json"
 
 
-def prior():
+def prior(album=ALBUM):
     return [p for p in sorted(Path("data").rglob("*.jpg"))
-            if p.stem.isdigit() and p.parent != ALBUM]
+            if p.stem.isdigit() and p.parent != album]
 
 
-def select():
+def select(album=ALBUM, topics=TOPICS, seed='ask-2f28731'):
     graphs = json.loads(Path("data/gqa/val_sceneGraphs.json").read_bytes())
-    reserved = {p.stem for p in prior()}
+    reserved = {p.stem for p in prior(album)}
     members = {}
-    for topic in TOPICS:
+    for topic in topics:
         matches = [k for k, g in graphs.items() if k not in reserved
                    and any(o["name"] == topic for o in g["objects"].values())]
-        matches.sort(key=lambda k:sha256(f"ask-2f28731/{topic}/{k}".encode()).digest())
+        matches.sort(key=lambda k:sha256(f"{seed}/{topic}/{k}".encode()).digest())
         assert len(matches) >= 48
         members[topic] = matches[:48]
         reserved.update(members[topic])
     return members
 
 
-def fetch(members):
+def fetch(members, album=ALBUM):
     from . import r33_data
-    ALBUM.mkdir(exist_ok=True, parents=True)
-    missing = [k for names in members.values() for k in names if not (ALBUM/(k+".jpg")).exists()]
+    album.mkdir(exist_ok=True, parents=True)
+    missing = [k for names in members.values() for k in names if not (album/(k+".jpg")).exists()]
     if not missing:
         return
     dest = r33_data.ROOT
     try:
-        r33_data.ROOT = ALBUM
+        r33_data.ROOT = album
         print("New GQA images", len(missing), flush=True)
         read = r33_data.downloader()
         with ThreadPoolExecutor(max_workers=5) as pool:
@@ -59,8 +59,8 @@ def save(path, value):
         path.write_text(json.dumps(value, ensure_ascii=False, indent=2)+"\n", encoding="utf8")
 
 
-def screen(members):
-    paths = prior()
+def screen(members, album=ALBUM, root=ROOT):
+    paths = prior(album)
     hashes = [fingerprint(p) for p in paths]
     seen = {sha256(p.read_bytes()).hexdigest() for p in paths}
     known = {p.stem for p in paths}
@@ -69,7 +69,7 @@ def screen(members):
     for topic, ids in members.items():
         kept = []
         for name in ids:
-            path = ALBUM/(name+".jpg")
+            path = album/(name+".jpg")
             digest = sha256(path.read_bytes()).hexdigest()
             ph = fingerprint(path)
             if name in known or digest in seen or any((h ^ ph).bit_count() < 7 for h in hashes):
@@ -80,16 +80,16 @@ def screen(members):
             hashes.append(ph)
         assert len(kept) >= 32
         groups[topic] = dict(ids=[k for k, _ in kept], fingerprint=sha256(json.dumps(kept).encode()).hexdigest())
-    save(ROOT/"gallery.json", groups)
+    save(root/"gallery.json", groups)
     return groups
 
 
-def attach(lib, groups, build=False):
+def attach(lib, groups, build=False, album=ALBUM, root=ROOT):
     names = {n+".jpg" for g in groups.values() for n in g["ids"]}
     assert len(names) == sum(len(g["ids"]) for g in groups.values())
-    lib.index = AuditIndex(ROOT/"index", names)
+    lib.index = AuditIndex(root/"index", names)
     if build:
-        print(lib.index.build("album", ALBUM, lib.encoder, lib.stop, lambda **kw:None), flush=True)
+        print(lib.index.build("album", album, lib.encoder, lib.stop, lambda **kw:None), flush=True)
     lib.index.banks()
 
 

@@ -72,6 +72,7 @@ class Studio:
         self.matcher = self.bank = None
         self.library.reranker.memo.clear()
         self.library.queries.clear()
+        self.library.expire_reply()
         if self.engine is not None:
             self.engine.clear(unload=True)
 
