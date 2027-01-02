@@ -1,0 +1,1562 @@
+{
+  "gallery": {
+    "skateboard": {
+      "ids": [
+        "2380370",
+        "2317321",
+        "2340652",
+        "2375157",
+        "2398973",
+        "2347114",
+        "2338120",
+        "2395906",
+        "2363073",
+        "2370737",
+        "2370986",
+        "2372158",
+        "2326646",
+        "2360109",
+        "2334246",
+        "2416057",
+        "2405913",
+        "2364895",
+        "2345833",
+        "2333294",
+        "2369488",
+        "2334672",
+        "2403358",
+        "2412602",
+        "2328856",
+        "2328193",
+        "2404140",
+        "2371005",
+        "2400262",
+        "2370948",
+        "2401657",
+        "2393007",
+        "2371451",
+        "2319110",
+        "2371223",
+        "2359504",
+        "2352537",
+        "2330973",
+        "2413913",
+        "2363085"
+      ],
+      "fingerprint": "d3a2098279105233ce74c823809b94dee8f5b195bcba407bd98d4f8278c8326f"
+    },
+    "dog": {
+      "ids": [
+        "2402906",
+        "2385341",
+        "2412382",
+        "2362262",
+        "2352743",
+        "2350958",
+        "2391808",
+        "2337950",
+        "2367819",
+        "2400016",
+        "2411357",
+        "2373170",
+        "2416348",
+        "2341891",
+        "2402286",
+        "2355612",
+        "2383996",
+        "2316450",
+        "2406999",
+        "2315441",
+        "2376541",
+        "2405542",
+        "2402114",
+        "2361391",
+        "2380239",
+        "2408487",
+        "2343086",
+        "2377557",
+        "2352122",
+        "2349814",
+        "2340173",
+        "2398190",
+        "2375586",
+        "2411734",
+        "2366017",
+        "2391559",
+        "2404844",
+        "2345168",
+        "2377695",
+        "2417844"
+      ],
+      "fingerprint": "c7ccac5f002202dcab9d2fe4989a45550ff991062b5d9b7ca7798af1d9464585"
+    },
+    "bus": {
+      "ids": [
+        "2330221",
+        "2403304",
+        "2409312",
+        "2416744",
+        "2324153",
+        "2350826",
+        "2365868",
+        "2332111",
+        "2364689",
+        "2410867",
+        "1592937",
+        "2366698",
+        "2374087",
+        "2319290",
+        "2407559",
+        "2361918",
+        "2384598",
+        "2387283",
+        "285690",
+        "2405682",
+        "2352909",
+        "2352009",
+        "2348877",
+        "2368487",
+        "2355481",
+        "2340858",
+        "2380732",
+        "2391160",
+        "2396968",
+        "1159437",
+        "1592755",
+        "2317788",
+        "1592398",
+        "2372383",
+        "2400314",
+        "2347622",
+        "2345482",
+        "2395881",
+        "2415921",
+        "1591817"
+      ],
+      "fingerprint": "e8d84a2b86cce21eb43d805ac1462dc224bf54e900eace8277f322bf811da8ce"
+    },
+    "horse": {
+      "ids": [
+        "2383321",
+        "2362824",
+        "2319137",
+        "2405401",
+        "2345207",
+        "2343999",
+        "2414738",
+        "2378566",
+        "3611",
+        "2357684",
+        "2392268",
+        "2367555",
+        "2327922",
+        "2405085",
+        "2331328",
+        "2382123",
+        "2326388",
+        "2396578",
+        "2357014",
+        "2364830",
+        "2334013",
+        "2315497",
+        "2344193",
+        "2354603",
+        "2371466",
+        "2327683",
+        "2410585",
+        "2350854",
+        "2364795",
+        "2337774",
+        "2416372",
+        "2366894",
+        "1159372",
+        "2353016",
+        "2358553",
+        "2358708",
+        "2385988",
+        "2414039",
+        "2360778",
+        "2322673"
+      ],
+      "fingerprint": "9195bd4e14e90e47d7af187e71935b957b9c68289bb7bcf3df048361f683cdb1"
+    }
+  },
+  "cases": [
+    {
+      "group": "positive",
+      "axis": "object",
+      "topic": "skateboard",
+      "pair": 0,
+      "q": "穿条纹上衣的人踩着滑板转弯，旁边是水泥台子",
+      "ref": "2380370",
+      "target": "2380370"
+    },
+    {
+      "group": "hard",
+      "axis": "object",
+      "topic": "skateboard",
+      "pair": 0,
+      "q": "穿条纹上衣的人踩着滑板转弯，旁边是长木凳",
+      "ref": "2380370",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "color",
+      "topic": "skateboard",
+      "pair": 1,
+      "q": "红色滑板在空中翻起来，后面有树",
+      "ref": "2317321",
+      "target": "2317321"
+    },
+    {
+      "group": "hard",
+      "axis": "color",
+      "topic": "skateboard",
+      "pair": 1,
+      "q": "绿色滑板在空中翻起来，后面有树",
+      "ref": "2317321",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "action",
+      "topic": "skateboard",
+      "pair": 2,
+      "q": "戴蓝色帽子的人在滑板比赛上跳起来，后面坐满了观众",
+      "ref": "2340652",
+      "target": "2340652"
+    },
+    {
+      "group": "hard",
+      "axis": "action",
+      "topic": "skateboard",
+      "pair": 2,
+      "q": "戴蓝色帽子的人在滑板比赛上摔倒在地，后面坐满了观众",
+      "ref": "2340652",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "scene",
+      "topic": "skateboard",
+      "pair": 3,
+      "q": "黑白照片里有人在矮墙上玩滑板，远处是水面",
+      "ref": "2375157",
+      "target": "2375157"
+    },
+    {
+      "group": "hard",
+      "axis": "scene",
+      "topic": "skateboard",
+      "pair": 3,
+      "q": "黑白照片里有人在矮墙上玩滑板，远处是雪山",
+      "ref": "2375157",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "object",
+      "topic": "skateboard",
+      "pair": 4,
+      "q": "只拍到浅色裤腿和滑板，脚上是运动鞋",
+      "ref": "2398973",
+      "target": "2398973"
+    },
+    {
+      "group": "hard",
+      "axis": "object",
+      "topic": "skateboard",
+      "pair": 4,
+      "q": "只拍到浅色裤腿和滑板，脚上是凉鞋",
+      "ref": "2398973",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "color",
+      "topic": "skateboard",
+      "pair": 5,
+      "q": "光着上身的男生穿灰色短裤，在涂鸦斜坡上玩滑板",
+      "ref": "2347114",
+      "target": "2347114"
+    },
+    {
+      "group": "hard",
+      "axis": "color",
+      "topic": "skateboard",
+      "pair": 5,
+      "q": "光着上身的男生穿黄色短裤，在涂鸦斜坡上玩滑板",
+      "ref": "2347114",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "action",
+      "topic": "skateboard",
+      "pair": 6,
+      "q": "戴帽子的人在有顶棚的滑板场腾空",
+      "ref": "2338120",
+      "target": "2338120"
+    },
+    {
+      "group": "hard",
+      "axis": "action",
+      "topic": "skateboard",
+      "pair": 6,
+      "q": "戴帽子的人在有顶棚的滑板场坐下休息",
+      "ref": "2338120",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "scene",
+      "topic": "skateboard",
+      "pair": 7,
+      "q": "白色头盔的人蹲着滑长板，背景是树林",
+      "ref": "2395906",
+      "target": "2395906"
+    },
+    {
+      "group": "hard",
+      "axis": "scene",
+      "topic": "skateboard",
+      "pair": 7,
+      "q": "白色头盔的人蹲着滑长板，背景是沙滩",
+      "ref": "2395906",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "object",
+      "topic": "skateboard",
+      "pair": 8,
+      "q": "夜里有人踩着滑板，身上穿着格子衬衫",
+      "ref": "2363073",
+      "target": "2363073"
+    },
+    {
+      "group": "hard",
+      "axis": "object",
+      "topic": "skateboard",
+      "pair": 8,
+      "q": "夜里有人踩着滑板，身上穿着连帽卫衣",
+      "ref": "2363073",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "color",
+      "topic": "skateboard",
+      "pair": 9,
+      "q": "穿黑色上衣的人背对镜头滑滑板，地上摆着一排锥桶",
+      "ref": "2370737",
+      "target": "2370737"
+    },
+    {
+      "group": "hard",
+      "axis": "color",
+      "topic": "skateboard",
+      "pair": 9,
+      "q": "穿红色上衣的人背对镜头滑滑板，地上摆着一排锥桶",
+      "ref": "2370737",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "action",
+      "topic": "skateboard",
+      "pair": 10,
+      "q": "蓝天下玩滑板的人单手抓住板子，身后看不到观众",
+      "ref": "2370986",
+      "target": "2370986"
+    },
+    {
+      "group": "hard",
+      "axis": "action",
+      "topic": "skateboard",
+      "pair": 10,
+      "q": "蓝天下玩滑板的人双手抱着膝盖，身后看不到观众",
+      "ref": "2370986",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "scene",
+      "topic": "skateboard",
+      "pair": 11,
+      "q": "有人下了滑板在旁边走，后面是草坪",
+      "ref": "2372158",
+      "target": "2372158"
+    },
+    {
+      "group": "hard",
+      "axis": "scene",
+      "topic": "skateboard",
+      "pair": 11,
+      "q": "有人下了滑板在旁边走，后面是海滩",
+      "ref": "2372158",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "object",
+      "topic": "skateboard",
+      "pair": 12,
+      "q": "从上往下拍的黑白滑板照，地上能看到人影",
+      "ref": "2326646",
+      "target": "2326646"
+    },
+    {
+      "group": "hard",
+      "axis": "object",
+      "topic": "skateboard",
+      "pair": 12,
+      "q": "从上往下拍的黑白滑板照，地上能看到水坑",
+      "ref": "2326646",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "color",
+      "topic": "skateboard",
+      "pair": 13,
+      "q": "穿黑色衣服的男生踩着滑板跳过一排东西，两边围满了人",
+      "ref": "2360109",
+      "target": "2360109"
+    },
+    {
+      "group": "hard",
+      "axis": "color",
+      "topic": "skateboard",
+      "pair": 13,
+      "q": "穿黄色衣服的男生踩着滑板跳过一排东西，两边围满了人",
+      "ref": "2360109",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "action",
+      "topic": "skateboard",
+      "pair": 14,
+      "q": "滑板和双脚的特写，两只脚站在板子上",
+      "ref": "2334246",
+      "target": "2334246"
+    },
+    {
+      "group": "hard",
+      "axis": "action",
+      "topic": "skateboard",
+      "pair": 14,
+      "q": "滑板和双脚的特写，两只脚都已经离开板子",
+      "ref": "2334246",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "scene",
+      "topic": "skateboard",
+      "pair": 15,
+      "q": "戴蓝色头盔的小孩蹲着滑板过弯，后面是公园的路",
+      "ref": "2416057",
+      "target": "2416057"
+    },
+    {
+      "group": "hard",
+      "axis": "scene",
+      "topic": "skateboard",
+      "pair": 15,
+      "q": "戴蓝色头盔的小孩蹲着滑板过弯，后面是室内的走廊",
+      "ref": "2416057",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "object",
+      "topic": "dog",
+      "pair": 16,
+      "q": "小狗把下巴贴在印着字的纸上，眼睛睁得很大",
+      "ref": "2402906",
+      "target": "2402906"
+    },
+    {
+      "group": "hard",
+      "axis": "object",
+      "topic": "dog",
+      "pair": 16,
+      "q": "小狗把下巴贴在打开的笔记本电脑上，眼睛睁得很大",
+      "ref": "2402906",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "color",
+      "topic": "dog",
+      "pair": 17,
+      "q": "一只棕色狗在草地上跳得很高，场边拉着小旗",
+      "ref": "2385341",
+      "target": "2385341"
+    },
+    {
+      "group": "hard",
+      "axis": "color",
+      "topic": "dog",
+      "pair": 17,
+      "q": "一只白色狗在草地上跳得很高，场边拉着小旗",
+      "ref": "2385341",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "action",
+      "topic": "dog",
+      "pair": 18,
+      "q": "黑狗和白狗挨着一个圆形时钟，黑狗趴着",
+      "ref": "2412382",
+      "target": "2412382"
+    },
+    {
+      "group": "hard",
+      "axis": "action",
+      "topic": "dog",
+      "pair": 18,
+      "q": "黑狗和白狗挨着一个圆形时钟，黑狗腾空跳起来",
+      "ref": "2412382",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "scene",
+      "topic": "dog",
+      "pair": 19,
+      "q": "两只狗挤在一起叼着黄色飞盘，脚下是草地",
+      "ref": "2362262",
+      "target": "2362262"
+    },
+    {
+      "group": "hard",
+      "axis": "scene",
+      "topic": "dog",
+      "pair": 19,
+      "q": "两只狗挤在一起叼着黄色飞盘，脚下是沙滩",
+      "ref": "2362262",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "object",
+      "topic": "dog",
+      "pair": 20,
+      "q": "白色小狗躺在主人腿上，旁边有笔记本电脑",
+      "ref": "2352743",
+      "target": "2352743"
+    },
+    {
+      "group": "hard",
+      "axis": "object",
+      "topic": "dog",
+      "pair": 20,
+      "q": "白色小狗躺在主人腿上，旁边有吉他",
+      "ref": "2352743",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "color",
+      "topic": "dog",
+      "pair": 21,
+      "q": "桌椅下面趴着一只狗，地上有个红色玩具",
+      "ref": "2350958",
+      "target": "2350958"
+    },
+    {
+      "group": "hard",
+      "axis": "color",
+      "topic": "dog",
+      "pair": 21,
+      "q": "桌椅下面趴着一只狗，地上有个绿色玩具",
+      "ref": "2350958",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "action",
+      "topic": "dog",
+      "pair": 22,
+      "q": "狗隔着红色窗框的玻璃向外看",
+      "ref": "2391808",
+      "target": "2391808"
+    },
+    {
+      "group": "hard",
+      "axis": "action",
+      "topic": "dog",
+      "pair": 22,
+      "q": "狗隔着红色窗框的玻璃闭眼睡觉",
+      "ref": "2391808",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "scene",
+      "topic": "dog",
+      "pair": 23,
+      "q": "皱皮狗的前腿搭在扶手上，拍照地点在室内沙发上",
+      "ref": "2337950",
+      "target": "2337950"
+    },
+    {
+      "group": "hard",
+      "axis": "scene",
+      "topic": "dog",
+      "pair": 23,
+      "q": "皱皮狗的前腿搭在扶手上，拍照地点在户外长椅上",
+      "ref": "2337950",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "object",
+      "topic": "dog",
+      "pair": 24,
+      "q": "男孩在水边钓鱼，两只狗站在木栈桥上，后面停着小船",
+      "ref": "2367819",
+      "target": "2367819"
+    },
+    {
+      "group": "hard",
+      "axis": "object",
+      "topic": "dog",
+      "pair": 24,
+      "q": "男孩在水边钓鱼，两只狗站在木栈桥上，后面停着公交车",
+      "ref": "2367819",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "color",
+      "topic": "dog",
+      "pair": 25,
+      "q": "隔着橱窗能看到一只白色小狗和一双靴子",
+      "ref": "2400016",
+      "target": "2400016"
+    },
+    {
+      "group": "hard",
+      "axis": "color",
+      "topic": "dog",
+      "pair": 25,
+      "q": "隔着橱窗能看到一只黑色小狗和一双靴子",
+      "ref": "2400016",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "action",
+      "topic": "dog",
+      "pair": 26,
+      "q": "戴项圈的狗在厨房里盯着烤箱",
+      "ref": "2411357",
+      "target": "2411357"
+    },
+    {
+      "group": "hard",
+      "axis": "action",
+      "topic": "dog",
+      "pair": 26,
+      "q": "戴项圈的狗在厨房里用爪子扒烤箱门",
+      "ref": "2411357",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "scene",
+      "topic": "dog",
+      "pair": 27,
+      "q": "一只狗叼着红色飞盘，站在草坪上",
+      "ref": "2373170",
+      "target": "2373170"
+    },
+    {
+      "group": "hard",
+      "axis": "scene",
+      "topic": "dog",
+      "pair": 27,
+      "q": "一只狗叼着红色飞盘，站在雪地里",
+      "ref": "2373170",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "object",
+      "topic": "dog",
+      "pair": 28,
+      "q": "沙滩上有一只浅色狗，它旁边躺着黑狗",
+      "ref": "2416348",
+      "target": "2416348"
+    },
+    {
+      "group": "hard",
+      "axis": "object",
+      "topic": "dog",
+      "pair": 28,
+      "q": "沙滩上有一只浅色狗，它旁边躺着灰猫",
+      "ref": "2416348",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "color",
+      "topic": "dog",
+      "pair": 29,
+      "q": "狗把头靠在棕色床垫上，身上盖着浅色被子",
+      "ref": "2341891",
+      "target": "2341891"
+    },
+    {
+      "group": "hard",
+      "axis": "color",
+      "topic": "dog",
+      "pair": 29,
+      "q": "狗把头靠在绿色床垫上，身上盖着浅色被子",
+      "ref": "2341891",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "action",
+      "topic": "dog",
+      "pair": 30,
+      "q": "穿白衣服的男人坐在草地上，身边的狗跳起来接飞盘",
+      "ref": "2402286",
+      "target": "2402286"
+    },
+    {
+      "group": "hard",
+      "axis": "action",
+      "topic": "dog",
+      "pair": 30,
+      "q": "穿白衣服的男人坐在草地上，身边的狗趴在地上啃飞盘",
+      "ref": "2402286",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "scene",
+      "topic": "dog",
+      "pair": 31,
+      "q": "有人抱着小狗坐在冲浪板上，背景是海边",
+      "ref": "2355612",
+      "target": "2355612"
+    },
+    {
+      "group": "hard",
+      "axis": "scene",
+      "topic": "dog",
+      "pair": 31,
+      "q": "有人抱着小狗坐在冲浪板上，背景是室内游泳池",
+      "ref": "2355612",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "object",
+      "topic": "bus",
+      "pair": 32,
+      "q": "红色巴士在树荫下，左边的人骑着自行车",
+      "ref": "2330221",
+      "target": "2330221"
+    },
+    {
+      "group": "hard",
+      "axis": "object",
+      "topic": "bus",
+      "pair": 32,
+      "q": "红色巴士在树荫下，左边的人骑着三轮车",
+      "ref": "2330221",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "color",
+      "topic": "bus",
+      "pair": 33,
+      "q": "有吉他广告的巴士，车身上是蓝色底的大字",
+      "ref": "2403304",
+      "target": "2403304"
+    },
+    {
+      "group": "hard",
+      "axis": "color",
+      "topic": "bus",
+      "pair": 33,
+      "q": "有吉他广告的巴士，车身上是红色底的大字",
+      "ref": "2403304",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "action",
+      "topic": "bus",
+      "pair": 34,
+      "q": "从巴士后排往前拍，有乘客坐在座位上",
+      "ref": "2409312",
+      "target": "2409312"
+    },
+    {
+      "group": "hard",
+      "axis": "action",
+      "topic": "bus",
+      "pair": 34,
+      "q": "从巴士后排往前拍，有乘客站在座位上挥手",
+      "ref": "2409312",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "scene",
+      "topic": "bus",
+      "pair": 35,
+      "q": "绿色巴士停着，旁边是路边的站台",
+      "ref": "2416744",
+      "target": "2416744"
+    },
+    {
+      "group": "hard",
+      "axis": "scene",
+      "topic": "bus",
+      "pair": 35,
+      "q": "绿色巴士停着，旁边是海边的码头",
+      "ref": "2416744",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "object",
+      "topic": "bus",
+      "pair": 36,
+      "q": "夜里巴士旁边有棵树，树干上挂着警示牌",
+      "ref": "2324153",
+      "target": "2324153"
+    },
+    {
+      "group": "hard",
+      "axis": "object",
+      "topic": "bus",
+      "pair": 36,
+      "q": "夜里巴士旁边有棵树，树干上挂着时钟",
+      "ref": "2324153",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "color",
+      "topic": "bus",
+      "pair": 37,
+      "q": "俯拍方形草坪旁的街道上有辆红色双层巴士",
+      "ref": "2332111",
+      "target": "2332111"
+    },
+    {
+      "group": "hard",
+      "axis": "color",
+      "topic": "bus",
+      "pair": 37,
+      "q": "俯拍方形草坪旁的街道上有辆黄色双层巴士",
+      "ref": "2332111",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "action",
+      "topic": "bus",
+      "pair": 38,
+      "q": "红色双层巴士靠近水边，车前门关着",
+      "ref": "2364689",
+      "target": "2364689"
+    },
+    {
+      "group": "hard",
+      "axis": "action",
+      "topic": "bus",
+      "pair": 38,
+      "q": "红色双层巴士靠近水边，车前门敞开着",
+      "ref": "2364689",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "scene",
+      "topic": "bus",
+      "pair": 39,
+      "q": "巴士下层的行李舱打开了，旁边是有顶棚的站台",
+      "ref": "2410867",
+      "target": "2410867"
+    },
+    {
+      "group": "hard",
+      "axis": "scene",
+      "topic": "bus",
+      "pair": 39,
+      "q": "巴士下层的行李舱打开了，旁边是海滩",
+      "ref": "2410867",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "object",
+      "topic": "bus",
+      "pair": 40,
+      "q": "照片是横倒的，红色巴士的后面有个背着背包的行人",
+      "ref": "1592937",
+      "target": "1592937"
+    },
+    {
+      "group": "hard",
+      "axis": "object",
+      "topic": "bus",
+      "pair": 40,
+      "q": "照片是横倒的，红色巴士的后面有个背着吉他的行人",
+      "ref": "1592937",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "color",
+      "topic": "bus",
+      "pair": 41,
+      "q": "写着黄石英文名字的黄色大巴沿着弯道停着",
+      "ref": "2366698",
+      "target": "2366698"
+    },
+    {
+      "group": "hard",
+      "axis": "color",
+      "topic": "bus",
+      "pair": 41,
+      "q": "写着黄石英文名字的绿色大巴沿着弯道停着",
+      "ref": "2366698",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "action",
+      "topic": "bus",
+      "pair": 42,
+      "q": "路口有绿色路牌，黄色公交车正对镜头",
+      "ref": "2374087",
+      "target": "2374087"
+    },
+    {
+      "group": "hard",
+      "axis": "action",
+      "topic": "bus",
+      "pair": 42,
+      "q": "路口有绿色路牌，黄色公交车背对镜头",
+      "ref": "2374087",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "scene",
+      "topic": "bus",
+      "pair": 43,
+      "q": "白色长途客车停在高架桥下，旁边有人",
+      "ref": "2319290",
+      "target": "2319290"
+    },
+    {
+      "group": "hard",
+      "axis": "scene",
+      "topic": "bus",
+      "pair": 43,
+      "q": "白色长途客车停在树林里的小路上，旁边有人",
+      "ref": "2319290",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "object",
+      "topic": "bus",
+      "pair": 44,
+      "q": "隔着大窗户看到红色双层巴士，窗户边有座位",
+      "ref": "2407559",
+      "target": "2407559"
+    },
+    {
+      "group": "hard",
+      "axis": "object",
+      "topic": "bus",
+      "pair": 44,
+      "q": "隔着大窗户看到红色双层巴士，窗户边有盆栽",
+      "ref": "2407559",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "color",
+      "topic": "bus",
+      "pair": 45,
+      "q": "草地边有车站和两辆红色巴士，旁边有大树",
+      "ref": "2361918",
+      "target": "2361918"
+    },
+    {
+      "group": "hard",
+      "axis": "color",
+      "topic": "bus",
+      "pair": 45,
+      "q": "草地边有车站和两辆蓝色巴士，旁边有大树",
+      "ref": "2361918",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "action",
+      "topic": "bus",
+      "pair": 46,
+      "q": "路口红灯亮着，一辆红色双层巴士车身直立",
+      "ref": "2384598",
+      "target": "2384598"
+    },
+    {
+      "group": "hard",
+      "axis": "action",
+      "topic": "bus",
+      "pair": 46,
+      "q": "路口红灯亮着，一辆红色双层巴士侧躺在地上",
+      "ref": "2384598",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "scene",
+      "topic": "bus",
+      "pair": 47,
+      "q": "白绿公交车开着车门，车门边有人，地点在城市街道",
+      "ref": "2387283",
+      "target": "2387283"
+    },
+    {
+      "group": "hard",
+      "axis": "scene",
+      "topic": "bus",
+      "pair": 47,
+      "q": "白绿公交车开着车门，车门边有人，地点在雪山脚下",
+      "ref": "2387283",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "object",
+      "topic": "horse",
+      "pair": 48,
+      "q": "一匹白马在田野里低头吃草，远处还有黑色的牛",
+      "ref": "2383321",
+      "target": "2383321"
+    },
+    {
+      "group": "hard",
+      "axis": "object",
+      "topic": "horse",
+      "pair": 48,
+      "q": "一匹白马在田野里低头吃草，远处还有白色的羊群",
+      "ref": "2383321",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "color",
+      "topic": "horse",
+      "pair": 49,
+      "q": "有几名骑警骑马经过人群，骑警穿黑色制服",
+      "ref": "2362824",
+      "target": "2362824"
+    },
+    {
+      "group": "hard",
+      "axis": "color",
+      "topic": "horse",
+      "pair": 49,
+      "q": "有几名骑警骑马经过人群，骑警穿红色制服",
+      "ref": "2362824",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "action",
+      "topic": "horse",
+      "pair": 50,
+      "q": "孩子站在马厩外的栏杆边，一匹马把头伸出栏杆",
+      "ref": "2319137",
+      "target": "2319137"
+    },
+    {
+      "group": "hard",
+      "axis": "action",
+      "topic": "horse",
+      "pair": 50,
+      "q": "孩子站在马厩外的栏杆边，一匹马跳过栏杆",
+      "ref": "2319137",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "scene",
+      "topic": "horse",
+      "pair": 51,
+      "q": "两匹马头上有粉色装饰，站在铺好的路面上",
+      "ref": "2405401",
+      "target": "2405401"
+    },
+    {
+      "group": "hard",
+      "axis": "scene",
+      "topic": "horse",
+      "pair": 51,
+      "q": "两匹马头上有粉色装饰，站在沙滩上",
+      "ref": "2405401",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "object",
+      "topic": "horse",
+      "pair": 52,
+      "q": "几个人戴着宽檐帽骑马走在林子里，路边立着指示牌",
+      "ref": "2345207",
+      "target": "2345207"
+    },
+    {
+      "group": "hard",
+      "axis": "object",
+      "topic": "horse",
+      "pair": 52,
+      "q": "几个人戴着宽檐帽骑马走在林子里，路边立着红绿灯",
+      "ref": "2345207",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "color",
+      "topic": "horse",
+      "pair": 53,
+      "q": "一匹棕色的马独自在浅色地面上低着头",
+      "ref": "2343999",
+      "target": "2343999"
+    },
+    {
+      "group": "hard",
+      "axis": "color",
+      "topic": "horse",
+      "pair": 53,
+      "q": "一匹白色的马独自在浅色地面上低着头",
+      "ref": "2343999",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "action",
+      "topic": "horse",
+      "pair": 54,
+      "q": "统一着装的骑手从拱门前经过，几匹马在往前走",
+      "ref": "2414738",
+      "target": "2414738"
+    },
+    {
+      "group": "hard",
+      "axis": "action",
+      "topic": "horse",
+      "pair": 54,
+      "q": "统一着装的骑手从拱门前经过，几匹马都跪在地上",
+      "ref": "2414738",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "scene",
+      "topic": "horse",
+      "pair": 55,
+      "q": "小孩隔着铁丝网喂马，远处是树林",
+      "ref": "2378566",
+      "target": "2378566"
+    },
+    {
+      "group": "hard",
+      "axis": "scene",
+      "topic": "horse",
+      "pair": 55,
+      "q": "小孩隔着铁丝网喂马，远处是高楼",
+      "ref": "2378566",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "object",
+      "topic": "horse",
+      "pair": 56,
+      "q": "一个女人伏在棕色马背上，头顶有白云",
+      "ref": "3611",
+      "target": "3611"
+    },
+    {
+      "group": "hard",
+      "axis": "object",
+      "topic": "horse",
+      "pair": 56,
+      "q": "一个女人伏在棕色马背上，头顶有热气球",
+      "ref": "3611",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "color",
+      "topic": "horse",
+      "pair": 57,
+      "q": "黑白照片里围栏旁边，靠右的大马是黑色的",
+      "ref": "2357684",
+      "target": "2357684"
+    },
+    {
+      "group": "hard",
+      "axis": "color",
+      "topic": "horse",
+      "pair": 57,
+      "q": "黑白照片里围栏旁边，靠右的大马是白色的",
+      "ref": "2357684",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "action",
+      "topic": "horse",
+      "pair": 58,
+      "q": "一匹棕色的马在绿色草坡上低头吃草",
+      "ref": "2392268",
+      "target": "2392268"
+    },
+    {
+      "group": "hard",
+      "axis": "action",
+      "topic": "horse",
+      "pair": 58,
+      "q": "一匹棕色的马在绿色草坡上抬起前腿跳跃",
+      "ref": "2392268",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "scene",
+      "topic": "horse",
+      "pair": 59,
+      "q": "几匹棕色的马面对镜头，背景是树林",
+      "ref": "2367555",
+      "target": "2367555"
+    },
+    {
+      "group": "hard",
+      "axis": "scene",
+      "topic": "horse",
+      "pair": 59,
+      "q": "几匹棕色的马面对镜头，背景是雪山",
+      "ref": "2367555",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "object",
+      "topic": "horse",
+      "pair": 60,
+      "q": "草地上有一匹浅色鬃毛的马，和它鼻子贴在一起的是另一匹马",
+      "ref": "2327922",
+      "target": "2327922"
+    },
+    {
+      "group": "hard",
+      "axis": "object",
+      "topic": "horse",
+      "pair": 60,
+      "q": "草地上有一匹浅色鬃毛的马，和它鼻子贴在一起的是一只山羊",
+      "ref": "2327922",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "color",
+      "topic": "horse",
+      "pair": 61,
+      "q": "骑手穿着白色裤子骑黑白花马，后面有辆汽车",
+      "ref": "2405085",
+      "target": "2405085"
+    },
+    {
+      "group": "hard",
+      "axis": "color",
+      "topic": "horse",
+      "pair": 61,
+      "q": "骑手穿着黄色裤子骑黑白花马，后面有辆汽车",
+      "ref": "2405085",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "action",
+      "topic": "horse",
+      "pair": 62,
+      "q": "戴头盔的选手骑着棕色的马在围栏内小跑",
+      "ref": "2331328",
+      "target": "2331328"
+    },
+    {
+      "group": "hard",
+      "axis": "action",
+      "topic": "horse",
+      "pair": 62,
+      "q": "戴头盔的选手骑着棕色的马在围栏内跳过障碍",
+      "ref": "2331328",
+      "target": ""
+    },
+    {
+      "group": "positive",
+      "axis": "scene",
+      "topic": "horse",
+      "pair": 63,
+      "q": "两个人骑着马走在浅水里，远处是落日的海面",
+      "ref": "2382123",
+      "target": "2382123"
+    },
+    {
+      "group": "hard",
+      "axis": "scene",
+      "topic": "horse",
+      "pair": 63,
+      "q": "两个人骑着马走在浅水里，远处是夜晚的城市",
+      "ref": "2382123",
+      "target": ""
+    },
+    {
+      "group": "soft_true",
+      "topic": "skateboard",
+      "target": "2405913",
+      "q": "有人在很暗的斜坡上滑板，可能是黑白照片"
+    },
+    {
+      "group": "soft_wrong",
+      "topic": "skateboard",
+      "target": "2364895",
+      "q": "背着包的人蹲在滑板上，好像戴了红色头盔"
+    },
+    {
+      "group": "soft_true",
+      "topic": "skateboard",
+      "target": "2345833",
+      "q": "穿灰衣服的人滑到坡道边缘，旁边好像有蓝色广告"
+    },
+    {
+      "group": "soft_wrong",
+      "topic": "skateboard",
+      "target": "2333294",
+      "q": "穿背心的人张开双臂在台阶旁滑滑板，应该是晚上拍的"
+    },
+    {
+      "group": "soft_true",
+      "topic": "skateboard",
+      "target": "2369488",
+      "q": "滑板旁边有人双手撑地，我记得好像穿黑色衣服"
+    },
+    {
+      "group": "soft_wrong",
+      "topic": "skateboard",
+      "target": "2334672",
+      "q": "穿橙色上衣在台子边玩滑板，背景可能是大海"
+    },
+    {
+      "group": "soft_true",
+      "topic": "dog",
+      "target": "2406999",
+      "q": "戴着护目镜的狗坐在摩托车上，摩托车好像是红色的"
+    },
+    {
+      "group": "soft_wrong",
+      "topic": "dog",
+      "target": "2315441",
+      "q": "两只小狗趴在床上，床单可能是蓝色的"
+    },
+    {
+      "group": "soft_true",
+      "topic": "dog",
+      "target": "2376541",
+      "q": "店铺橱窗外蜷缩着一只狗，好像有些红色包装盒"
+    },
+    {
+      "group": "soft_wrong",
+      "topic": "dog",
+      "target": "2405542",
+      "q": "远处有一群牛，狗坐在路边看着它们，似乎下雪了"
+    },
+    {
+      "group": "soft_true",
+      "topic": "dog",
+      "target": "2402114",
+      "q": "有人骑车拉着小车参加游行，旁边好像有一条白狗"
+    },
+    {
+      "group": "soft_wrong",
+      "topic": "dog",
+      "target": "2361391",
+      "q": "长耳朵的小狗在电脑后面，可能是在草地上"
+    },
+    {
+      "group": "soft_true",
+      "topic": "bus",
+      "target": "285690",
+      "q": "一辆橙红色大巴迎面开来，天上好像有大片白云"
+    },
+    {
+      "group": "soft_wrong",
+      "topic": "bus",
+      "target": "2405682",
+      "q": "一群人在白色长途客车旁，后面可能是森林"
+    },
+    {
+      "group": "soft_true",
+      "topic": "bus",
+      "target": "2352909",
+      "q": "前面一辆自行车，远处路口有辆巴士，草地上好像开着黄花"
+    },
+    {
+      "group": "soft_wrong",
+      "topic": "bus",
+      "target": "2348877",
+      "q": "大钟楼下经过一辆巴士，可能是绿色的"
+    },
+    {
+      "group": "soft_true",
+      "topic": "bus",
+      "target": "2368487",
+      "q": "有个人沿着巴士旁的车道骑车，路边好像有树"
+    },
+    {
+      "group": "soft_wrong",
+      "topic": "bus",
+      "target": "2355481",
+      "q": "车头斜对镜头的长公交车在高楼中间，记不清了，好像路上有积雪"
+    },
+    {
+      "group": "soft_true",
+      "topic": "horse",
+      "target": "2326388",
+      "q": "小女孩站在马厩边摸马，好像是黑白照"
+    },
+    {
+      "group": "soft_wrong",
+      "topic": "horse",
+      "target": "2396578",
+      "q": "几个人围在马身边检查马蹄，有人好像穿着红色外套"
+    },
+    {
+      "group": "soft_true",
+      "topic": "horse",
+      "target": "2357014",
+      "q": "长鬃毛的马头特写，远处似乎有水"
+    },
+    {
+      "group": "soft_wrong",
+      "topic": "horse",
+      "target": "2364830",
+      "q": "几个人骑着马穿过山谷，可能在下大雪"
+    },
+    {
+      "group": "soft_true",
+      "topic": "horse",
+      "target": "2334013",
+      "q": "两匹白马并排拉车，头上好像有红色羽毛"
+    },
+    {
+      "group": "soft_wrong",
+      "topic": "horse",
+      "target": "2315497",
+      "q": "黑色赛马上有个穿制服的骑手，号码可能是九号"
+    },
+    {
+      "group": "absent",
+      "q": "小女孩在冰场滑冰，后面挂着奖牌",
+      "target": ""
+    },
+    {
+      "group": "absent",
+      "q": "水族馆里有人隔着玻璃看海豚",
+      "target": ""
+    },
+    {
+      "group": "absent",
+      "q": "白色飞机正在跑道上降落，旁边有接驳梯",
+      "target": ""
+    },
+    {
+      "group": "absent",
+      "q": "橙色救生艇上的人正在海上划桨",
+      "target": ""
+    },
+    {
+      "group": "absent",
+      "q": "两只熊猫坐在竹林里啃竹子",
+      "target": ""
+    },
+    {
+      "group": "absent",
+      "q": "黑色钢琴旁边站着一个穿婚纱的女人",
+      "target": ""
+    },
+    {
+      "group": "absent",
+      "q": "地铁站台上旅客正在等银色列车",
+      "target": ""
+    },
+    {
+      "group": "absent",
+      "q": "小孩穿着黄色雨衣在雨中踩水坑",
+      "target": ""
+    },
+    {
+      "group": "absent",
+      "q": "潜水员在水底靠近一群热带鱼",
+      "target": ""
+    },
+    {
+      "group": "absent",
+      "q": "戴白色帽子的厨师正在切洋葱",
+      "target": ""
+    },
+    {
+      "group": "absent",
+      "q": "红色跑车停在地下车库里",
+      "target": ""
+    },
+    {
+      "group": "absent",
+      "q": "穿防护服的人在实验室看显微镜",
+      "target": ""
+    },
+    {
+      "group": "absent",
+      "q": "草原上的狮子在追一只斑马",
+      "target": ""
+    },
+    {
+      "group": "absent",
+      "q": "几只企鹅挤在冰山前的一块浮冰上",
+      "target": ""
+    },
+    {
+      "group": "absent",
+      "q": "古装演员站在戏台上打着折扇",
+      "target": ""
+    },
+    {
+      "group": "absent",
+      "q": "一群人在教室里围着黑板讨论",
+      "target": ""
+    }
+  ]
+}
